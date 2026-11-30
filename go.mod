@@ -4,7 +4,7 @@ go 1.27.3
 
 require (
 	github.com/Nadim147c/material/v3 v3.1.2
-	github.com/dmikalova/project-standards v1.37.2
+	github.com/dmikalova/project-standards v1.39.1
 	golang.org/x/image v0.48.0
 )
 
