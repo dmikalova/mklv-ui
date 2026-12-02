@@ -12,6 +12,7 @@
 //	  "variant": "fidelity",
 //	  "cookie": {"name": "kf-theme", "domain": "keyforge.cards"},
 //	  "themes": [{"name": "default", "label": "Default", "seed": "#f5a623"}],
+//	  "emoji": {"url": "https://example.com/fonts/noto-color-emoji/v50/"},
 //	  "out": {"css": "theme.css", "script": "theme.js",
 //	          "tailwind": "theme.tailwind.css", "preview": "tmp/preview.html"}
 //	}
@@ -44,7 +45,13 @@ type config struct {
 	Variant theme.Variant `json:"variant"`
 	Cookie  theme.Cookie  `json:"cookie"`
 	Themes  []theme.Spec  `json:"themes"`
-	Out     struct {
+	// Emoji turns on the self-hosted emoji font. If it is set, the CSS also
+	// gets the @font-face rules of theme.WriteEmojiCSS.
+	Emoji *struct {
+		// URL is the base URL of one font version.
+		URL string `json:"url"`
+	} `json:"emoji"`
+	Out struct {
 		CSS      string `json:"css"`
 		Script   string `json:"script"`
 		Tailwind string `json:"tailwind"`
@@ -100,7 +107,12 @@ func build(path string, stdout io.Writer) error {
 		path  string
 		write func(io.Writer) error
 	}{
-		{cfg.Out.CSS, func(w io.Writer) error { return theme.WriteCSS(w, themes, cfg.Default) }},
+		{cfg.Out.CSS, func(w io.Writer) error {
+			if err := theme.WriteCSS(w, themes, cfg.Default); err != nil || cfg.Emoji == nil {
+				return err
+			}
+			return theme.WriteEmojiCSS(w, cfg.Emoji.URL)
+		}},
 		{
 			cfg.Out.Script,
 			func(w io.Writer) error { return theme.WriteScript(w, themes, cfg.Default, cfg.Cookie) },

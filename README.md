@@ -91,6 +91,55 @@ The script keeps the choice in a cookie on `cookie.domain`. Every site on that
 domain and its subdomains reads the same cookie. On another host, such as
 `localhost`, the cookie is for that host only.
 
+### Use the self-hosted emoji font
+
+The emoji font is optional. It shows emoji in the Noto Color Emoji style on
+every system, not in the style of the system emoji font. To turn it on, add
+`emoji.url` to the config. The URL is one version of the font files:
+
+```json
+{
+  "emoji": {
+    "url": "https://storage.googleapis.com/mklv-keyforge-cards-public/fonts/noto-color-emoji/v50/"
+  }
+}
+```
+
+The CSS then gets `@font-face` rules for two families. Each rule is one
+chunk of the font with its `unicode-range`, so a browser downloads only the
+chunks that a page uses. Each rule gives two files:
+
+| Browser         | File                                                     |
+| --------------- | -------------------------------------------------------- |
+| Chrome, Firefox | `colrv1/<n>.woff2`, with `tech(color-COLRv1)`            |
+| Safari          | `svg/<n>.woff2` (OpenType-SVG). Safari skips the COLRv1. |
+
+Put both families in each font stack. Put `"Noto Color Emoji First"` first
+and `"Noto Color Emoji"` after the text fonts, before the generic family:
+
+```css
+body {
+  font-family:
+    "Noto Color Emoji First", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, "Noto Color Emoji", sans-serif;
+}
+```
+
+- `"Noto Color Emoji First"` has only the code points that show as emoji with
+  no variation selector, such as 🟨 and 😀. It does not take digits, `#`,
+  `©`, `™` or arrows from the text font. It must be first: Safari gives
+  `-apple-system` and `system-ui` the Apple emoji font, and never reaches a
+  family after them.
+- `"Noto Color Emoji"` has every code point of the font. In Chrome and
+  Firefox it gives the Noto glyph to text-style symbols with an emoji
+  variation selector, such as ❤️ and ☀️, where the text font has none.
+- Safari shows the text-style symbols, such as ❤️ and ☀️, with the Apple
+  emoji font.
+
+The chunk table in `theme/emoji_data.go` is for version v50 of the font on
+Google Fonts. Do not point `emoji.url` at another version without a new
+table.
+
 ### Get seeds from an image
 
 ```bash

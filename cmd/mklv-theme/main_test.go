@@ -7,6 +7,7 @@ import (
 	"image/png"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -43,6 +44,53 @@ func TestBuild(t *testing.T) {
 	}
 	if !bytes.Contains(out.Bytes(), []byte("wrote")) {
 		t.Errorf("output = %q", out.String())
+	}
+}
+
+func TestBuildEmoji(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	base := `{
+  "mode": "dark",
+  "default": "a",
+  "cookie": {"name": "t", "domain": "example.com"},
+  "themes": [{"name": "a", "label": "A", "seed": "#f5a623"}],
+  %s
+  "out": {"css": "t.css"}
+}`
+	for _, tc := range []struct {
+		name, emoji string
+		faces       bool
+	}{
+		{"off", "", false},
+		{"on", `"emoji": {"url": "https://example.com/fonts/v50/"},`, true},
+	} {
+		path := filepath.Join(dir, tc.name+".json")
+		cfg := []byte(strings.Replace(base, "%s", tc.emoji, 1))
+		if err := os.WriteFile(path, cfg, 0o600); err != nil {
+			t.Fatal(err)
+		}
+		if err := run([]string{"build", path}, &bytes.Buffer{}); err != nil {
+			t.Fatal(err)
+		}
+		css, err := os.ReadFile(filepath.Join(dir, "t.css"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := bytes.Contains(css, []byte("@font-face")); got != tc.faces {
+			t.Errorf("%s: CSS has @font-face rules = %v, want %v", tc.name, got, tc.faces)
+		}
+		if !bytes.Contains(css, []byte("--primary:")) {
+			t.Errorf("%s: CSS has no theme rules", tc.name)
+		}
+	}
+	path := filepath.Join(dir, "bad.json")
+	bad := []byte(strings.Replace(base, "%s", `"emoji": {"url": ""},`, 1))
+	if err := os.WriteFile(path, bad, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := run([]string{"build", path}, &bytes.Buffer{}); err == nil {
+		t.Error("build accepted an empty emoji URL")
 	}
 }
 
