@@ -69,6 +69,11 @@ templ Head(s *Site, p Page) {
 	for _, st := range s.Styles {
 		<link rel="stylesheet" href={ s.asset(st) }/>
 	}
+	if s.TZ && s.TZDomain != "" {
+		<script src={ s.asset(assets.TZ) } data-domain={ s.TZDomain }></script>
+	} else if s.TZ {
+		<script src={ s.asset(assets.TZ) }></script>
+	}
 	<script src={ s.asset(assets.UI) } defer></script>
 	if s.Feedback {
 		<script src={ s.asset(assets.Feedback) } defer></script>

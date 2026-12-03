@@ -154,6 +154,33 @@ func TestShellHead(t *testing.T) {
 	if strings.Contains(html, `theme.js?v=`+s.Files.Version(theme.ScriptFile)+`" defer`) {
 		t.Error("the theme script is deferred")
 	}
+
+	if strings.Contains(html, "tz.js") {
+		t.Error("a site without TZ loads tz.js")
+	}
+}
+
+func TestShellTZ(t *testing.T) {
+	t.Parallel()
+
+	s := testSite(t)
+	s.TZ = true
+	s.TZDomain = "keyforge.cards"
+	s.Scripts = []string{"css/app.css"}
+	html := render(t, layout.Shell(s, testPage()))
+
+	tz := `<script src="/static/mklv-ui/js/tz.js?v=` + s.Files.Version(assets.TZ) +
+		`" data-domain="keyforge.cards"></script>`
+	contains(t, html, tz)
+
+	// tz.js runs before the deferred scripts of the site, not deferred.
+	if i, j := strings.Index(html, tz), strings.Index(html, `src="/static/css/app.css`); i > j {
+		t.Error("tz.js comes after the site scripts")
+	}
+
+	s.TZDomain = ""
+	contains(t, render(t, layout.Shell(s, testPage())),
+		`<script src="/static/mklv-ui/js/tz.js?v=`+s.Files.Version(assets.TZ)+`"></script>`)
 }
 
 func TestHeader(t *testing.T) {
@@ -416,4 +443,33 @@ func TestDateNav(t *testing.T) {
 
 	n.IsToday = false
 	contains(t, render(t, layout.DateNavBar(n)), `<a class="mk-datenav-today" href="/"`)
+
+	if strings.Contains(html, "mk-cal-legend") {
+		t.Error("a date nav without a legend has one")
+	}
+
+	contains(t, html, `aria-label="Random" title="Random (r)"`, `<span>Today</span>`)
+}
+
+func TestDateNavLabels(t *testing.T) {
+	t.Parallel()
+
+	n := layout.DateNav{
+		Label:       "Week 48",
+		Today:       "/",
+		TodayLabel:  "This week",
+		Random:      "/random",
+		RandomLabel: "Random week",
+		Calendar:    layout.CalendarFor(day("2026-12-03"), day("2026-12-03"), hooks()),
+		Legend:      []layout.Legend{{Status: "won", Label: "Bingo"}},
+	}
+
+	contains(
+		t,
+		render(t, layout.DateNavBar(n)),
+		`<a class="mk-datenav-today" href="/" aria-label="This week">`,
+		`<span>This week</span>`,
+		`aria-label="Random week" title="Random week (r)"`,
+		`<p class="mk-cal-legend"><span><i class="mk-swatch" data-status="won" aria-hidden="true"></i>Bingo</span>`,
+	)
 }

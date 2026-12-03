@@ -28,12 +28,47 @@ type DateNav struct {
 	// Today is the URL of today's page. IsToday turns the button off.
 	Today   string
 	IsToday bool
+	// TodayLabel is the text of the Today button, such as "This week". The
+	// default is "Today".
+	TodayLabel string
 	// Random is the URL or the action of a random day. RandomAttrs are more
 	// attributes of its button, such as a Datastar action. It is optional.
 	Random      string
 	RandomAttrs templ.Attributes
+	// RandomLabel is the name of the Random button, such as "Random week".
+	// The default is "Random".
+	RandomLabel string
 	// Calendar is the month that the calendar button opens.
 	Calendar Calendar
+	// Legend tells what the status colors of the calendar mean. It is
+	// optional.
+	Legend []Legend
+}
+
+// Legend is one status color of the calendar, such as {"won", "Found"}.
+type Legend struct {
+	// Status is the word of the status hook, such as "won".
+	Status string
+	// Label is the text next to the color.
+	Label string
+}
+
+// todayLabel returns the text of the Today button.
+func (n DateNav) todayLabel() string {
+	if n.TodayLabel == "" {
+		return "Today"
+	}
+
+	return n.TodayLabel
+}
+
+// randomLabel returns the name of the Random button.
+func (n DateNav) randomLabel() string {
+	if n.RandomLabel == "" {
+		return "Random"
+	}
+
+	return n.RandomLabel
 }
 
 // Calendar is one month of the day picker. Build it with NewCalendar.

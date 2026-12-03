@@ -22,23 +22,30 @@ templ DateNavBar(n DateNav) {
 			@icons.ChevronRight(icons.Size(18))
 		}
 		if n.IsToday || n.Today == "" {
-			<button type="button" class="mk-datenav-today" disabled aria-label="Today">
+			<button type="button" class="mk-datenav-today" disabled aria-label={ n.todayLabel() }>
 				@icons.Today(icons.Size(16))
-				<span>Today</span>
+				<span>{ n.todayLabel() }</span>
 			</button>
 		} else {
-			<a class="mk-datenav-today" href={ templ.SafeURL(n.Today) } aria-label="Today">
+			<a class="mk-datenav-today" href={ templ.SafeURL(n.Today) } aria-label={ n.todayLabel() }>
 				@icons.Today(icons.Size(16))
-				<span>Today</span>
+				<span>{ n.todayLabel() }</span>
 			</a>
 		}
 		if n.Random != "" {
-			<a class="mk-icon-btn mk-datenav-random" href={ templ.SafeURL(n.Random) } rel="nofollow" aria-label="Random" title="Random (r)" data-mk-random { n.RandomAttrs... }>
+			<a class="mk-icon-btn mk-datenav-random" href={ templ.SafeURL(n.Random) } rel="nofollow" aria-label={ n.randomLabel() } title={ n.randomLabel() + " (r)" } data-mk-random { n.RandomAttrs... }>
 				@icons.Random(icons.Size(18))
 			</a>
 		}
 		<div id={ n.Calendar.id() + "-pop" } class="mk-calendar-pop" popover>
 			@CalendarMonth(n.Calendar)
+			if len(n.Legend) > 0 {
+				<p class="mk-cal-legend">
+					for _, l := range n.Legend {
+						<span><i class="mk-swatch" data-status={ l.Status } aria-hidden="true"></i>{ l.Label }</span>
+					}
+				</p>
+			}
 		</div>
 	</nav>
 }

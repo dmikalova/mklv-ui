@@ -12,7 +12,8 @@
 // - The theme dialog applies a theme on a click on a tile and stays open.
 //   Its radio buttons set the mode. Both use globalThis.mklvTheme.
 // - The keys: / goes to the [data-mk-search] field, ? opens the help, r
-//   clicks [data-mk-random], t opens the theme dialog, and Esc closes the
+//   clicks [data-mk-random], t opens the theme dialog, ← and → follow the
+//   previous and the next link of the date navigation, and Esc closes the
 //   menu or leaves a field. The keys do nothing while the reader types in a
 //   field or a dialog is open. A site can set its own function for a key in
 //   globalThis.mklvUI.keys, such as keys.r.
@@ -192,11 +193,22 @@
     return true;
   };
 
+  // step follows the previous or the next link of the date navigation. A
+  // page without it, or at the end of the range, does nothing.
+  const step = (cls) => () => {
+    const a = document.querySelector(`.mk-datenav a.${cls}[href]`);
+    if (!a) return false;
+    a.click();
+    return true;
+  };
+
   const standard = {
     "/": focusSearch,
     "?": () => open("mk-help"),
     r: clickRandom,
     t: () => open("mk-theme"),
+    ArrowLeft: step("mk-prev"),
+    ArrowRight: step("mk-next"),
   };
 
   const keys = {};

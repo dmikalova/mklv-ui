@@ -462,6 +462,9 @@ one cookie with every site of the domain:
 <script src="/static/mklv-ui/js/tz.js?v=..." data-domain="keyforge.cards"></script>
 ```
 
+With the page frame, set `layout.Site.TZ` and `TZDomain`. Then `Shell`
+loads the script before the scripts of the site.
+
 - The script writes `tz=<IANA zone>; Path=/; Max-Age=31536000; SameSite=Lax`
   when the zone changed. It adds `Domain=<data-domain>` on that domain and
   its subdomains, and `Secure` on https.
@@ -664,6 +667,8 @@ field or a dialog is open.
 | `?`   | Open the Help dialog.                                              |
 | `r`   | Click the `[data-mk-random]` element (`Site.Random`).              |
 | `t`   | Open the Theme dialog.                                             |
+| `←`   | Follow the previous link of the date navigation.                   |
+| `→`   | Follow the next link of the date navigation.                       |
 | `Esc` | Close the menu or a dialog, or leave a field.                      |
 
 A site can set its own function for a key in `globalThis.mklvUI.keys`, such
@@ -695,7 +700,20 @@ differ between the sites:
 
 Load `assets.Calendar`. Set `globalThis.mklvCalendar.status(day)` to give
 the status of a day, such as `won`, `lost` or `playing`, from the storage
-of the site. The CSS colors each status.
+of the site. The CSS colors each status. Set the hook before
+`assets.Calendar` runs: put the site script first in `Site.Scripts`.
+
+The options of `DateNav`:
+
+| Option        | Use                                                   |
+| ------------- | ----------------------------------------------------- |
+| `TodayLabel`  | The text of the Today button, such as `This week`.    |
+| `RandomLabel` | The name of the Random button, such as `Random week`. |
+| `RandomAttrs` | More attributes of the Random link, such as an action |
+| `Legend`      | The status colors under the calendar                  |
+
+The keys `←` and `→` follow the previous and the next link. Add them to
+`Site.Shortcuts`, so the Help dialog lists them.
 
 ## Development
 

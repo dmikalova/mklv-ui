@@ -656,19 +656,47 @@ a.mk-day:hover {
   outline: 2px solid var(--primary);
 }
 
-.mk-day[data-status="won"] {
+.mk-day[data-status="won"],
+.mk-swatch[data-status="won"] {
   background: var(--primary-container);
   color: var(--on-primary-container);
 }
 
-.mk-day[data-status="lost"] {
+.mk-day[data-status="lost"],
+.mk-swatch[data-status="lost"] {
   background: var(--error-container);
   color: var(--on-error-container);
 }
 
-.mk-day[data-status="playing"] {
+.mk-day[data-status="playing"],
+.mk-swatch[data-status="playing"] {
   background: var(--tertiary-container);
   color: var(--on-tertiary-container);
+}
+
+.mk-cal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3rem 0.8rem;
+  max-width: calc(7 * 2.25rem + 18px);
+  margin: 0.5rem 0 0;
+  color: var(--on-surface-variant);
+  font-size: 0.8rem;
+}
+
+.mk-cal-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.mk-swatch {
+  display: inline-block;
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 1px solid var(--outline-variant);
+  border-radius: 3px;
 }
 
 @media (max-width: 720px) {

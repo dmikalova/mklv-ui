@@ -73,6 +73,14 @@ type Site struct {
 	Scripts []string
 	// Datastar loads the shared Datastar module.
 	Datastar bool
+	// TZ loads the tz cookie script (assets.TZ) before the scripts of the
+	// site, for a daily site. It is not deferred, so mklvTZ is ready for
+	// them.
+	TZ bool
+	// TZDomain is the data-domain of the tz cookie script, such as
+	// "keyforge.cards". Then every site of the domain shares one cookie. It
+	// is optional.
+	TZDomain string
 
 	// Feedback shows the Feedback item and dialog. Turn it on only if the
 	// site serves the feedback handler.
