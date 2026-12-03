@@ -19,6 +19,7 @@ Run `mage ci:fix && mage ci:check` before you call work done. It must print
 | `ratelimit`       | The request limits with the shared exempt paths, and buckets |
 | `assets`          | The embedded browser scripts, such as `js/tz.js`             |
 | `localday`        | The date of a reader from the `tz` cookie, up to UTC+14      |
+| `feedback`        | The feedback form handler and the Discord webhook sender     |
 
 ## Rules
 

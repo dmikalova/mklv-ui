@@ -399,6 +399,65 @@ On the server:
 A page that depends on the cookie must vary by it, so a cache does not give
 the page of one zone to another zone.
 
+## Feedback
+
+The `feedback` package takes the messages of the feedback form of a site
+and sends them to the maintenance Discord channel.
+
+```go
+webhook, err := feedback.ReadWebhook(feedback.DefaultSecretsPath)
+// ...
+fb := feedback.New(feedback.Config{
+    Site:     "keyfordle.keyforge.cards",
+    Sender:   feedback.NewDiscord(webhook),
+    Describe: feedback.Day("Day", "date", nil),
+})
+if fb.Enabled() {
+    mux.Handle("POST /api/feedback", fb)
+}
+```
+
+The form posts a JSON object: `message`, `page` and other string fields,
+such as `date`. The handler does these steps in order:
+
+1. It refuses the post with 503 if the handler is not enabled.
+2. It answers a post with the honeypot field (`website`) as if it worked.
+   People do not see that field, so only bots fill it.
+3. It checks the length of the message: 1 to 1500 characters.
+4. It checks the limit of the client IP: five messages, then one each two
+   minutes.
+5. If `Config.Store` is set, it stores the message. Then a failed send is
+   logged, and the reader gets a success.
+6. It sends the message to Discord as an embed. The title is
+   `<Site> feedback`, with `#<ID>` for a stored message. The fields are
+   `Page` and the fields of `Config.Describe`.
+
+The default answer is 204, or a JSON error `{"error": "..."}`. Set
+`Config.Respond` to write another answer, such as a Datastar patch. The
+`Result` has the `Problem` and a default text.
+
+| Config                            | Use                                                         |
+| --------------------------------- | ----------------------------------------------------------- |
+| `Store`                           | Keep each message, such as in the bingo database.           |
+| `Describe`                        | Add the fields of the site. `feedback.Day` adds the day.    |
+| `Respond`                         | Write the answer. The default is `RespondJSON`.             |
+| `MessageField`, `HoneypotField`   | The JSON fields. The defaults are `message` and `website`.  |
+| `MaxMessage`, `Every`, `Burst`    | The limits. The defaults are 1500, 2 minutes and 5.         |
+| `Title`, `Origins`                | The title and the page URL prefixes. They come from `Site`. |
+
+`feedback.Discord` posts to a webhook. It tries again after a timeout, a 429
+or a 5xx, up to three tries in all. Discord does not act on a mention in a
+message. The webhook URL never appears in an error.
+
+### The form script
+
+`assets.Feedback` posts a form with `id="feedback-form"`. The form needs a
+`#feedback-text` text area, a `#feedback-status` element and a submit button.
+The script sends the message, the page URL and each `data-*` attribute of the
+form, such as `data-date`. `data-endpoint` changes the URL from
+`/api/feedback`. After a success, the script closes the dialog of the form
+and sends the event `mklv:feedback-sent` on the form.
+
 ## Development
 
 Run `mage ci:fix && mage ci:check`. It must print `ALL GREEN`.

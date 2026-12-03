@@ -38,3 +38,24 @@ func TestTZ(t *testing.T) {
 		}
 	}
 }
+
+// TestFeedback pins the parts of the feedback script that the feedback
+// package and the sites rely on.
+func TestFeedback(t *testing.T) {
+	js := read(t, assets.Feedback)
+
+	for _, want := range []string{
+		`form.id !== "feedback-form"`,
+		`getElementById("feedback-text")`,
+		`getElementById("feedback-status")`,
+		`endpoint || "/api/feedback"`,
+		`page: location.href`,
+		`[name=website]`,
+		`JSON.parse(raw).error`,
+		`"mklv:feedback-sent"`,
+	} {
+		if !strings.Contains(js, want) {
+			t.Errorf("feedback.js has no %s", want)
+		}
+	}
+}

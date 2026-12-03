@@ -18,6 +18,8 @@ const Prefix = "mklv-ui/"
 const (
 	// TZ writes the tz cookie that the localday package reads.
 	TZ = Prefix + "js/tz.js"
+	// Feedback posts the feedback form to the feedback package.
+	Feedback = Prefix + "js/feedback.js"
 )
 
 // FS holds the files. The names have no Prefix, such as "js/tz.js".

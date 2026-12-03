@@ -28,3 +28,8 @@
 | tz cookie | The IANA time zone of the reader. `assets/js/tz.js` writes it. `localday` reads it.    |
 | Local day | The date in the zone of the reader. It is never after the latest day.                  |
 | Latest    | The date at UTC+14. A later date has not started anywhere, so a site hides it.         |
+| Feedback  | A message from the feedback form of a site. A bingo suggestion is feedback too.        |
+| Sender    | The place that `feedback` posts a message to. `Discord` posts to a channel webhook.    |
+| Store     | An optional place where a site keeps each message, such as the bingo database.         |
+| Honeypot  | A form field that people do not see. A post that fills it is from a bot.               |
+| Problem   | The reason that a feedback post did not go through, such as `ProblemTooMany`.          |
