@@ -140,6 +140,59 @@ The chunk table in `theme/emoji_data.go` is for version v50 of the font on
 Google Fonts. Do not point `emoji.url` at another version without a new
 table.
 
+### See all the themes on one page
+
+```bash
+go run github.com/dmikalova/mklv-ui/cmd/mklv-theme@latest preview themes.json tmp/preview.html
+```
+
+The page shows each theme next to the others: sample text and controls on
+the theme's surfaces, every color role, the input colors, and the lowest
+contrast ratios. If a theme has a `source` image URL, the page shows the
+image too. The `build` command also writes this page if the config sets
+`out.preview`.
+
+### Sample colors from regions of images
+
+Use `sample` if the colors are at a known place in a set of images, such as
+the title banner of a card frame. Write a sample file:
+
+```json
+{
+  "themes": "themes.json",
+  "regions": {
+    "seed": [0.12, 0.545, 0.88, 0.58],
+    "accent": [0.4, 0.612, 0.6, 0.63]
+  },
+  "images": {
+    "untamed": [
+      "https://example.com/cards/388.webp",
+      "https://example.com/cards/354.webp"
+    ]
+  }
+}
+```
+
+- `themes` is the config file to update. The path is relative to the sample
+  file.
+- `regions` maps a theme color (`seed`, `accent` or `neutral`) to a box:
+  `[x0, y0, x1, y1]`, as fractions of the image's width and height.
+- `images` maps a theme name to its images: URLs, or paths relative to the
+  sample file.
+
+Run the command:
+
+```bash
+go run github.com/dmikalova/mklv-ui/cmd/mklv-theme@latest sample samples.json
+```
+
+For each theme and region, the command puts the region's pixels of all the
+theme's images together. The color is the seed of the heaviest hue family,
+so white text and dark shading do not count. If the region has no hue
+family, such as a gray band, the color is the most common cluster. The
+command writes the colors into the config file, and sets the theme's
+`source` to its first image URL. Then run `build`.
+
 ### Get seeds from an image
 
 ```bash

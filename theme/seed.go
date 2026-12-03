@@ -2,6 +2,7 @@ package theme
 
 import (
 	"cmp"
+	"fmt"
 	"image"
 	"math"
 	"sort"
@@ -24,10 +25,19 @@ type Swatch struct {
 // and its hue families, heaviest first (see Families). It skips pixels that
 // are mostly transparent, so an icon's background does not count.
 func Seeds(img image.Image, clusters int) (all []Swatch, families []Family) {
-	b := img.Bounds()
-	px := make([]color.ARGB, 0, b.Dx()*b.Dy())
-	for y := b.Min.Y; y < b.Max.Y; y++ {
-		for x := b.Min.X; x < b.Max.X; x++ {
+	all = swatches(pixels(nil, img, img.Bounds()), clusters)
+	if all == nil {
+		return nil, nil
+	}
+	return all, Families(all)
+}
+
+// pixels appends the opaque pixels of the rectangle r of img to px. It skips
+// pixels that are mostly transparent.
+func pixels(px []color.ARGB, img image.Image, r image.Rectangle) []color.ARGB {
+	r = r.Intersect(img.Bounds())
+	for y := r.Min.Y; y < r.Max.Y; y++ {
+		for x := r.Min.X; x < r.Max.X; x++ {
 			c := color.ARGBFromInterface(img.At(x, y))
 			if c.Alpha() < 0xc0 {
 				continue
@@ -35,14 +45,20 @@ func Seeds(img image.Image, clusters int) (all []Swatch, families []Family) {
 			px = append(px, c|0xff000000)
 		}
 	}
+	return px
+}
+
+// swatches quantizes the pixels and returns the clusters, most common first.
+func swatches(px []color.ARGB, clusters int) []Swatch {
 	if len(px) == 0 {
-		return nil, nil
+		return nil
 	}
 	q := quantize(px, clusters)
 	swatch := func(c color.ARGB) Swatch {
 		h := c.ToHct()
 		return Swatch{hex(c), float64(q[c]) / float64(len(px)), h.Hue, h.Chroma, h.Tone}
 	}
+	all := make([]Swatch, 0, len(q))
 	for c := range q {
 		all = append(all, swatch(c))
 	}
@@ -52,7 +68,62 @@ func Seeds(img image.Image, clusters int) (all []Swatch, families []Family) {
 		}
 		return all[i].Color < all[j].Color
 	})
-	return all, Families(all)
+	return all
+}
+
+// Region is a box in an image, as fractions of the image's width and height:
+// x0, y0, x1, y1. [0, 0, 1, 1] is the whole image. A region in fractions
+// fits every size of the same layout, such as card scans at two
+// resolutions.
+type Region [4]float64
+
+// Rect returns the region's pixels in the bounds b.
+func (r Region) Rect(b image.Rectangle) image.Rectangle {
+	at := func(f float64, lo, size int) int { return lo + int(math.Round(f*float64(size))) }
+	return image.Rect(
+		at(r[0], b.Min.X, b.Dx()), at(r[1], b.Min.Y, b.Dy()),
+		at(r[2], b.Min.X, b.Dx()), at(r[3], b.Min.Y, b.Dy()),
+	)
+}
+
+func (r Region) valid() bool {
+	for _, f := range r {
+		if f < 0 || f > 1 {
+			return false
+		}
+	}
+	return r[0] < r[2] && r[1] < r[3]
+}
+
+// sampleClusters is the number of clusters that Sample looks for. A region
+// is a small, flat area, such as a banner, so a few clusters hold its color,
+// its shading and the text on it.
+const sampleClusters = 8
+
+// Sample returns the main color of the same region in each image. Use it
+// to read a color that a set of images share at one place, such as the
+// title banner of a card frame. It puts the region's pixels of all the
+// images together, then:
+//
+//   - returns the Seed of the heaviest hue family (see Families), so white
+//     text and dark shading on the region do not count;
+//   - or, if the region has no hue family, returns the most common cluster.
+func Sample(imgs []image.Image, r Region) (Swatch, error) {
+	if !r.valid() {
+		return Swatch{}, fmt.Errorf("bad region %v", r)
+	}
+	var px []color.ARGB
+	for _, img := range imgs {
+		px = pixels(px, img, r.Rect(img.Bounds()))
+	}
+	all := swatches(px, sampleClusters)
+	if len(all) == 0 {
+		return Swatch{}, fmt.Errorf("region %v has no opaque pixels", r)
+	}
+	if fs := Families(all); len(fs) > 0 {
+		return fs[0].Seed, nil
+	}
+	return all[0], nil
 }
 
 // FamilyMinChroma is the lowest chroma that a cluster needs to join a hue

@@ -72,6 +72,10 @@ type Spec struct {
 	Neutral string `json:"neutral,omitempty"`
 	// Variant is the Material scheme variant. The default is TonalSpot.
 	Variant Variant `json:"variant,omitempty"`
+	// Source is an optional URL of an image that the colors come from, such
+	// as the image that Sample read. WritePreview shows it next to the
+	// theme. Build does not read it.
+	Source string `json:"source,omitempty"`
 }
 
 // NeutralChromaMax is the highest chroma that a Neutral color gives the

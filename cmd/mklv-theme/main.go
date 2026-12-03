@@ -1,8 +1,10 @@
 // Command mklv-theme builds a site's themes and reads seed colors from
 // images.
 //
-//	mklv-theme build <config.json>   write the CSS, script and preview
-//	mklv-theme seeds <image>...      print the color clusters of each image
+//	mklv-theme build <config.json>               write the CSS, script and preview
+//	mklv-theme preview <config.json> <out.html>  write only the preview page
+//	mklv-theme sample <samples.json>             set colors from image regions
+//	mklv-theme seeds <image>...                  print each image's color clusters
 //
 // The config file is JSON:
 //
@@ -32,6 +34,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 
 	_ "golang.org/x/image/webp"
 
@@ -42,7 +45,7 @@ type config struct {
 	Mode    theme.Mode `json:"mode"`
 	Default string     `json:"default"`
 	// Variant is the variant of every theme that does not set its own.
-	Variant theme.Variant `json:"variant"`
+	Variant theme.Variant `json:"variant,omitempty"`
 	Cookie  theme.Cookie  `json:"cookie"`
 	Themes  []theme.Spec  `json:"themes"`
 	// Emoji turns on the self-hosted emoji font. If it is set, the CSS also
@@ -50,12 +53,12 @@ type config struct {
 	Emoji *struct {
 		// URL is the base URL of one font version.
 		URL string `json:"url"`
-	} `json:"emoji"`
+	} `json:"emoji,omitempty"`
 	Out struct {
-		CSS      string `json:"css"`
-		Script   string `json:"script"`
-		Tailwind string `json:"tailwind"`
-		Preview  string `json:"preview"`
+		CSS      string `json:"css,omitempty"`
+		Script   string `json:"script,omitempty"`
+		Tailwind string `json:"tailwind,omitempty"`
+		Preview  string `json:"preview,omitempty"`
 	} `json:"out"`
 }
 
@@ -68,13 +71,18 @@ func main() {
 
 func run(args []string, stdout io.Writer) error {
 	if len(args) < 2 {
-		return errors.New(
-			"usage: mklv-theme build <config.json> | mklv-theme seeds <image> [image]",
-		)
+		return errors.New(usage)
 	}
 	switch args[0] {
 	case "build":
 		return build(args[1], stdout)
+	case "preview":
+		if len(args) != 3 {
+			return errors.New(usage)
+		}
+		return preview(args[1], args[2], stdout)
+	case "sample":
+		return sample(args[1], stdout)
 	case "seeds":
 		return seeds(args[1:], stdout)
 	default:
@@ -82,23 +90,75 @@ func run(args []string, stdout io.Writer) error {
 	}
 }
 
-func build(path string, stdout io.Writer) error {
+const usage = `usage:
+  mklv-theme build <config.json>
+  mklv-theme preview <config.json> <out.html>
+  mklv-theme sample <samples.json>
+  mklv-theme seeds <image> [image]`
+
+// decodeStrict decodes a JSON file and rejects unknown fields.
+func decodeStrict(path string, v any) error {
 	raw, err := os.ReadFile(filepath.Clean(path))
 	if err != nil {
 		return err
 	}
 	dec := json.NewDecoder(bytes.NewReader(raw))
 	dec.DisallowUnknownFields()
-	var cfg config
-	if err := dec.Decode(&cfg); err != nil {
+	if err := dec.Decode(v); err != nil {
 		return fmt.Errorf("%s: %w", path, err)
 	}
-	for i := range cfg.Themes {
-		if cfg.Themes[i].Variant == "" {
-			cfg.Themes[i].Variant = cfg.Variant
+	return nil
+}
+
+// load reads a config file and builds its themes.
+func load(path string) (config, []theme.Theme, error) {
+	var cfg config
+	if err := decodeStrict(path, &cfg); err != nil {
+		return cfg, nil, err
+	}
+	return loadConfig(cfg)
+}
+
+// loadConfig builds the themes of a config. A theme with no variant gets the
+// config's variant.
+func loadConfig(cfg config) (config, []theme.Theme, error) {
+	specs := slices.Clone(cfg.Themes)
+	for i := range specs {
+		if specs[i].Variant == "" {
+			specs[i].Variant = cfg.Variant
 		}
 	}
-	themes, err := theme.BuildAll(cfg.Themes, cfg.Mode)
+	themes, err := theme.BuildAll(specs, cfg.Mode)
+	return cfg, themes, err
+}
+
+// preview builds the themes of a config file and writes only the preview
+// page, to out.
+func preview(path, out string, stdout io.Writer) error {
+	_, themes, err := load(path)
+	if err != nil {
+		return err
+	}
+	var b bytes.Buffer
+	if err := theme.WritePreview(&b, themes); err != nil {
+		return err
+	}
+	return writeFile(filepath.Clean(out), b.Bytes(), stdout)
+}
+
+func writeFile(p string, data []byte, stdout io.Writer) error {
+	if err := os.MkdirAll(filepath.Dir(p), 0o750); err != nil {
+		return err
+	}
+	if err := os.WriteFile(p, data, 0o600); err != nil {
+		return err
+	}
+	_, _ = fmt.Fprintln(stdout, "wrote", p)
+	return nil
+}
+
+func build(path string, stdout io.Writer) error {
+	cfg, themes, err := load(path)
 	if err != nil {
 		return err
 	}
@@ -128,14 +188,9 @@ func build(path string, stdout io.Writer) error {
 		if err := o.write(&b); err != nil {
 			return err
 		}
-		p := filepath.Join(dir, o.path)
-		if err := os.MkdirAll(filepath.Dir(p), 0o750); err != nil {
+		if err := writeFile(filepath.Join(dir, o.path), b.Bytes(), stdout); err != nil {
 			return err
 		}
-		if err := os.WriteFile(p, b.Bytes(), 0o600); err != nil {
-			return err
-		}
-		_, _ = fmt.Fprintln(stdout, "wrote", p)
 	}
 	for _, t := range themes {
 		if t.Contrast > 0 {

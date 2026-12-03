@@ -300,3 +300,89 @@ func TestFamiliesWrapHue(t *testing.T) {
 		t.Errorf("hues 355 and 5 are not one family: %+v", fs)
 	}
 }
+
+// A card-like image: a red banner with white text at the top half, and a
+// gray band at the bottom half.
+func testBanner(red imgcolor.NRGBA) image.Image {
+	img := image.NewNRGBA(image.Rect(0, 0, 40, 20))
+	for x := range 40 {
+		for y := range 20 {
+			c := imgcolor.NRGBA{0x80, 0x80, 0x80, 0xff}
+			if y < 10 {
+				c = red
+				if x%5 == 0 {
+					c = imgcolor.NRGBA{0xff, 0xff, 0xff, 0xff}
+				}
+			}
+			img.Set(x, y, c)
+		}
+	}
+	return img
+}
+
+func TestRegionRect(t *testing.T) {
+	t.Parallel()
+	got := Region{0.25, 0.5, 0.75, 1}.Rect(image.Rect(10, 20, 50, 40))
+	if want := image.Rect(20, 30, 40, 40); got != want {
+		t.Errorf("Rect = %v, want %v", got, want)
+	}
+}
+
+func TestSample(t *testing.T) {
+	t.Parallel()
+	imgs := []image.Image{
+		testBanner(imgcolor.NRGBA{0xbd, 0x22, 0x22, 0xff}),
+		testBanner(imgcolor.NRGBA{0xbd, 0x22, 0x22, 0xff}),
+	}
+	// The banner: the white text has no chroma, so the red wins.
+	s, err := Sample(imgs, Region{0, 0, 1, 0.5})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.Color != "#bd2222" {
+		t.Errorf("banner = %+v, want #bd2222", s)
+	}
+	// The gray band has no hue family, so Sample gives its most common color.
+	s, err = Sample(imgs, Region{0, 0.5, 1, 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.Color != "#808080" {
+		t.Errorf("band = %+v, want #808080", s)
+	}
+}
+
+func TestSampleRejectsBadRegions(t *testing.T) {
+	t.Parallel()
+	imgs := []image.Image{testBanner(imgcolor.NRGBA{0xbd, 0x22, 0x22, 0xff})}
+	for _, r := range []Region{{0.5, 0, 0.5, 1}, {0, 0, 1.5, 1}, {-0.1, 0, 1, 1}} {
+		if _, err := Sample(imgs, r); err == nil {
+			t.Errorf("Sample accepted region %v", r)
+		}
+	}
+	if _, err := Sample(nil, Region{0, 0, 1, 1}); err == nil {
+		t.Error("Sample accepted no images")
+	}
+}
+
+func TestWritePreviewShowsTheSource(t *testing.T) {
+	t.Parallel()
+	themes, err := BuildAll([]Spec{{
+		Name: "a", Label: "A", Seed: "#bd2222", Accent: "#f17241",
+		Source: "https://example.com/card.webp?a=1&b=2",
+	}}, Dark)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var b bytes.Buffer
+	if err := WritePreview(&b, themes); err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{
+		`src="https://example.com/card.webp?a=1&amp;b=2"`, "seed #bd2222", "accent #f17241",
+	} {
+		if !bytes.Contains(b.Bytes(), []byte(want)) {
+			t.Errorf("preview has no %q", want)
+		}
+	}
+}

@@ -30,12 +30,29 @@ body{margin:0;font:14px/1.4 system-ui,sans-serif;background:#111;color:#eee;padd
 .sw{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;margin:10px 0}
 .sw span{height:22px;border-radius:3px}
 details{font:12px ui-monospace,monospace}
+.src{float:right;height:150px;border-radius:6px;margin:0 0 8px 8px}
+.in{display:flex;flex-wrap:wrap;gap:4px 12px;margin:6px 0;font:12px ui-monospace,monospace}
+.in i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px;outline:1px solid var(--outline-variant)}
 </style></head><body><div class="grid">
 `)
 	for _, t := range themes {
 		fmt.Fprintf(&b, `<section class="t" style="%s">`, styleFor(t))
-		fmt.Fprintf(&b, `<h2>%s</h2><div class="muted">%s · seed %s · contrast level %.2f</div>`,
-			html.EscapeString(t.Label), t.Mode, t.Seed, t.Contrast)
+		if t.Source != "" {
+			fmt.Fprintf(&b, `<img class="src" src="%s" alt="" loading="lazy">`,
+				html.EscapeString(t.Source))
+		}
+		fmt.Fprintf(&b, `<h2>%s</h2><div class="muted">%s · contrast level %.2f</div>`,
+			html.EscapeString(t.Label), t.Mode, t.Contrast)
+		b.WriteString(`<div class="in">`)
+		for _, in := range []struct{ name, color string }{
+			{"seed", t.Seed}, {"accent", t.Accent}, {"neutral", t.Neutral},
+		} {
+			if in.color != "" {
+				fmt.Fprintf(&b, `<span><i style="background:%s"></i>%s %s</span>`,
+					in.color, in.name, in.color)
+			}
+		}
+		b.WriteString(`</div>`)
 		b.WriteString(
 			`<div class="card">Body text on a card. <span class="muted">Muted text.</span> <a style="color:var(--primary)">A link</a></div>`,
 		)
