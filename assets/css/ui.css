@@ -699,8 +699,10 @@ a.mk-day:hover {
   border-radius: 3px;
 }
 
+/* On a narrow screen, Today keeps its word and drops its icon: the icon
+   alone looks like a second calendar button. */
 @media (max-width: 720px) {
-  .mk-datenav-today span,
+  .mk-datenav-today svg,
   .mk-datenav-pick svg {
     display: none;
   }
