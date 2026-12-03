@@ -372,6 +372,42 @@ func TestCalendar(t *testing.T) {
 	)
 }
 
+func TestCalendarWeekStartAndSpan(t *testing.T) {
+	t.Parallel()
+
+	h := hooks()
+	h.WeekStart = time.Monday
+	h.Span = 7
+
+	// The week from Monday Nov 30 to Sunday Dec 6.
+	c := layout.NewCalendar(2026, time.December, day("2026-11-30"), day("2026-12-03"), h)
+
+	// December 2026 starts on a Tuesday: one blank cell from Monday.
+	if !c.Weeks[0][0].Blank || c.Weeks[0][1].ID() != "2026-12-01" {
+		t.Errorf("first row %+v", c.Weeks[0])
+	}
+
+	// The 31st is a Thursday: column 3 of the last row.
+	last := c.Weeks[len(c.Weeks)-1]
+	if last[3].ID() != "2026-12-31" || !last[4].Blank {
+		t.Errorf("last row %+v", last)
+	}
+
+	html := render(t, layout.CalendarMonth(c))
+	contains(
+		t,
+		html,
+		`<div class="mk-cal-grid"><span class="mk-cal-label" aria-hidden="true">M</span>`,
+		`<a class="mk-day mk-selected" href="/d/2026-12-01" data-mk-day="2026-12-01">1</a>`,
+		`<a class="mk-day mk-selected mk-today" href="/d/2026-12-03"`,
+		`<span class="mk-day mk-selected mk-off">6</span>`,
+	)
+
+	if strings.Contains(html, `mk-selected mk-off">7<`) {
+		t.Error("the span marks the day after the week")
+	}
+}
+
 func TestCalendarClampsTheMonth(t *testing.T) {
 	t.Parallel()
 

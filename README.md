@@ -749,6 +749,10 @@ differ between the sites:
 - `DayURL`: the page of a day, such as `/d/2026-12-03`, or of its week.
 - `MonthURL`: the URL that gives one month as HTML.
   `layout.MonthHandler` serves it.
+- `WeekStart`: the first day of each row, such as `time.Monday`. The
+  default is Sunday.
+- `Span`: the number of days from the selected day that the calendar marks,
+  such as 7 for a weekly page. The default is 1.
 
 Load `assets.Calendar`. Set `globalThis.mklvCalendar.status(day)` to give
 the status of a day, such as `won`, `lost` or `playing`, from the storage

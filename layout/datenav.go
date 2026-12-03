@@ -80,7 +80,12 @@ type Calendar struct {
 	// Selected is the day of the page, or zero.
 	Selected time.Time
 	Today    time.Time
-	// Weeks are the rows of the month, Sunday to Saturday.
+	// WeekStart is the first day of each row. The default is Sunday.
+	WeekStart time.Weekday
+	// Span is the number of days that Selected marks, such as 7 for a week.
+	// The default is 1.
+	Span int
+	// Weeks are the rows of the month, from WeekStart.
 	Weeks [][7]Day
 	// Prev and Next are the URLs that give the months either side as HTML,
 	// or "" at the ends of the range.
@@ -113,6 +118,12 @@ type CalendarHooks struct {
 	// MonthURL returns the URL that gives one month of the calendar as HTML.
 	// The calendar script fetches it for the month buttons.
 	MonthURL func(year int, month time.Month, selected time.Time) string
+	// WeekStart is the first day of each row, such as time.Monday for a
+	// site with weeks from Monday. The default is Sunday.
+	WeekStart time.Weekday
+	// Span is the number of days from the selected day that the calendar
+	// marks, such as 7 for a weekly page. The default is 1.
+	Span int
 }
 
 // NewCalendar returns the calendar of a month, clamped to the months from
@@ -128,7 +139,10 @@ func NewCalendar(
 	i := min(last, max(first, monthIndex(year, month)))
 	year, month = i/12, time.Month(i%12+1)
 
-	c := Calendar{Year: year, Month: month, Selected: selected, Today: today}
+	c := Calendar{
+		Year: year, Month: month, Selected: selected, Today: today,
+		WeekStart: h.WeekStart, Span: h.Span,
+	}
 
 	if i > first && h.MonthURL != nil {
 		c.Prev = h.MonthURL(year, month-1, selected)
@@ -142,28 +156,28 @@ func NewCalendar(
 
 	var week [7]Day
 
-	for d := range int(day.Weekday()) {
+	for d := range c.column(day) {
 		week[d] = Day{Blank: true}
 	}
 
 	for ; day.Month() == month; day = day.AddDate(0, 0, 1) {
-		wd := int(day.Weekday())
+		col := c.column(day)
 		d := Day{Date: day, Disabled: day.Before(h.First) || day.After(h.Last)}
 
 		if !d.Disabled && h.DayURL != nil {
 			d.URL = h.DayURL(day)
 		}
 
-		week[wd] = d
+		week[col] = d
 
-		if wd == 6 {
+		if col == 6 {
 			c.Weeks = append(c.Weeks, week)
 			week = [7]Day{}
 		}
 	}
 
-	if day.Weekday() != time.Sunday {
-		for d := int(day.Weekday()); d < 7; d++ {
+	if col := c.column(day); col != 0 {
+		for d := col; d < 7; d++ {
 			week[d] = Day{Blank: true}
 		}
 
@@ -171,6 +185,11 @@ func NewCalendar(
 	}
 
 	return c
+}
+
+// column returns the column of a day: 0 for the first day of the week.
+func (c Calendar) column(day time.Time) int {
+	return (int(day.Weekday()) - int(c.WeekStart) + 7) % 7
 }
 
 // CalendarFor returns the calendar of the month of day, or of the month of
@@ -215,13 +234,32 @@ func (c Calendar) id() string {
 // title returns the month and the year, such as "December 2026".
 func (c Calendar) title() string { return fmt.Sprintf("%s %d", c.Month, c.Year) }
 
-// weekdays are the labels of the calendar columns.
+// weekdays are the labels of the weekdays, from Sunday.
 var weekdays = [7]string{"S", "M", "T", "W", "T", "F", "S"}
+
+// labels returns the labels of the calendar columns, from WeekStart.
+func (c Calendar) labels() [7]string {
+	var out [7]string
+	for i := range out {
+		out[i] = weekdays[(int(c.WeekStart)+i)%7]
+	}
+
+	return out
+}
+
+// selected reports whether the calendar marks day as selected.
+func (c Calendar) selected(day time.Time) bool {
+	if c.Selected.IsZero() || day.Before(c.Selected) {
+		return false
+	}
+
+	return day.Before(c.Selected.AddDate(0, 0, max(c.Span, 1)))
+}
 
 // dayClass returns the classes of a day cell.
 func (c Calendar) dayClass(d Day) string {
 	cls := "mk-day"
-	if !c.Selected.IsZero() && d.Date.Equal(c.Selected) {
+	if c.selected(d.Date) {
 		cls += " mk-selected"
 	}
 

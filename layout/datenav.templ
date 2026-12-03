@@ -91,7 +91,7 @@ templ CalendarMonth(c Calendar) {
 			}
 		</div>
 		<div class="mk-cal-grid">
-			for _, d := range weekdays {
+			for _, d := range c.labels() {
 				<span class="mk-cal-label" aria-hidden="true">{ d }</span>
 			}
 			for _, w := range c.Weeks {
