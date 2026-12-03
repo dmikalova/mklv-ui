@@ -1,0 +1,688 @@
+/* The page frame of mklv-ui: the header, the menu, the dialogs, the 404
+   page and the date navigation. Every color is a theme role, so the frame
+   looks right in each theme and mode. The site style sheets load after
+   this file. */
+
+:root {
+  --mk-radius: 10px;
+  --mk-shadow: 0 6px 18px color-mix(in srgb, var(--scrim) 35%, transparent);
+}
+
+.mk-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Buttons */
+
+.mk-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--outline-variant);
+  border-radius: 50%;
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+  font: inherit;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.mk-icon-btn:hover {
+  background: var(--surface-container-highest);
+}
+
+.mk-icon-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.mk-icon-btn:focus-visible,
+.mk-item:focus-visible,
+.mk-tile:focus-visible,
+.mk-button:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.mk-button {
+  display: inline-block;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--outline);
+  border-radius: var(--mk-radius);
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.mk-button.mk-primary {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 600;
+}
+
+/* The header */
+
+/* The header stays at the top of the screen on every page. */
+.mk-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  /* An installed app runs under the status bar and around the notch
+     (viewport-fit=cover), so the header keeps clear of them. */
+  padding: max(0.6rem, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 0.6rem
+    max(16px, env(safe-area-inset-left));
+  border-bottom: 1px solid var(--outline-variant);
+  background: var(--surface);
+  color: var(--on-surface);
+}
+
+.mk-mark {
+  display: block;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 8px;
+}
+
+.mk-mark svg,
+.mk-tile-mark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.mk-mark:focus-visible,
+.mk-brand:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.mk-brand {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--on-surface);
+  text-decoration: none;
+}
+
+.mk-logo {
+  display: block;
+  width: auto;
+  height: 2rem;
+}
+
+.mk-name {
+  color: var(--primary);
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.mk-middle {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.mk-middle.mk-wide {
+  flex: 1 1 320px;
+}
+
+.mk-middle.mk-wide > * {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.mk-spacer {
+  flex: 1 1 0;
+}
+
+.mk-actions,
+.mk-account {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* The menu: a popover under the menu button. */
+.mk-menu {
+  position: fixed;
+  inset: auto;
+  top: calc(var(--mk-top, 3.5rem) + 4px);
+  right: max(8px, env(safe-area-inset-right));
+  margin: 0;
+  min-width: 13rem;
+  max-height: calc(100dvh - var(--mk-top, 3.5rem) - 16px);
+  overflow-y: auto;
+  padding: 0.35rem;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--mk-radius);
+  background: var(--surface-container);
+  color: var(--on-surface);
+  box-shadow: var(--mk-shadow);
+}
+
+.mk-menu:popover-open,
+.mk-menu.mk-open {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.mk-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  margin: 0;
+  padding: 0.55rem 0.7rem;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--on-surface);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.mk-item:hover {
+  background: var(--surface-container-highest);
+}
+
+.mk-item svg {
+  flex: none;
+}
+
+/* The page actions show in the menu only on a narrow screen. */
+.mk-page-items {
+  display: none;
+  flex-direction: column;
+  gap: 0.15rem;
+  margin-bottom: 0.25rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--outline-variant);
+}
+
+@media (max-width: 720px) {
+  .mk-actions {
+    display: none;
+  }
+
+  .mk-page-items {
+    display: flex;
+  }
+
+  .mk-header {
+    gap: 0.5rem;
+  }
+
+  .mk-logo {
+    height: 1.7rem;
+  }
+
+  .mk-name {
+    font-size: 1.15rem;
+  }
+
+  .mk-brand {
+    margin-right: auto;
+  }
+
+  /* The middle takes its own row under the name. */
+  .mk-middle {
+    order: 5;
+    flex: 1 1 100%;
+  }
+
+  /* After a scroll down the header is one line: the middle and the menu
+     button. ui.js sets mk-scrolled. */
+  html.mk-scrolled .mk-mark,
+  html.mk-scrolled .mk-brand {
+    display: none;
+  }
+
+  html.mk-scrolled .mk-middle {
+    order: 0;
+    flex: 1 1 0;
+  }
+}
+
+/* The dialogs */
+
+.mk-dialog {
+  width: min(40rem, calc(100vw - 24px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--outline-variant);
+  border-radius: 14px;
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+  box-shadow: var(--mk-shadow);
+}
+
+.mk-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.mk-dialog::backdrop {
+  background: color-mix(in srgb, var(--scrim) 60%, transparent);
+}
+
+.mk-dialog-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.7rem 0.75rem 0.7rem 1rem;
+  border-bottom: 1px solid var(--outline-variant);
+}
+
+.mk-dialog-head h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.mk-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 1rem;
+  line-height: 1.45;
+}
+
+.mk-dialog-body h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+}
+
+.mk-dialog-body p,
+.mk-dialog-body ul,
+.mk-dialog-body dl {
+  margin: 0;
+}
+
+.mk-dialog-body ul {
+  padding-left: 1.25rem;
+}
+
+.mk-dialog a {
+  color: var(--primary);
+}
+
+.mk-dialog code,
+.mk-dialog kbd {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.9em;
+}
+
+.mk-disclaimer {
+  color: var(--on-surface-variant);
+  font-size: 0.85rem;
+}
+
+.mk-about-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+}
+
+/* The keys of the help dialog */
+.mk-keys {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.mk-keys div {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  gap: 0.75rem;
+  align-items: baseline;
+}
+
+.mk-keys dd {
+  margin: 0;
+}
+
+.mk-keys kbd {
+  display: inline-block;
+  min-width: 1.8rem;
+  padding: 0.1rem 0.4rem;
+  border: 1px solid var(--outline);
+  border-radius: 6px;
+  background: var(--surface-container-high);
+  text-align: center;
+}
+
+/* The feedback dialog */
+.mk-feedback textarea {
+  width: 100%;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--outline);
+  border-radius: var(--mk-radius);
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+  font: inherit;
+  resize: vertical;
+}
+
+.mk-feedback textarea:focus {
+  outline: 2px solid var(--primary);
+}
+
+.mk-feedback-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+#feedback-status {
+  color: var(--on-surface-variant);
+  font-size: 0.9rem;
+}
+
+/* The honeypot field: people do not see it, so only bots fill it. */
+.mk-hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+/* The theme dialog */
+
+.mk-theme-dialog {
+  width: min(46rem, calc(100vw - 24px));
+}
+
+.mk-modes {
+  display: inline-flex;
+  flex: none;
+  align-self: flex-start;
+  gap: 2px;
+  margin: 0.85rem 1rem 0;
+  padding: 2px;
+  border: 1px solid var(--outline);
+  border-radius: 999px;
+}
+
+.mk-mode {
+  position: relative;
+  cursor: pointer;
+}
+
+.mk-mode input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.mk-mode span {
+  display: block;
+  padding: 0.35rem 0.95rem;
+  border-radius: 999px;
+}
+
+.mk-mode input:checked + span {
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
+  font-weight: 600;
+}
+
+.mk-mode input:focus-visible + span {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+.mk-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 0.6rem;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 1rem;
+}
+
+/* A tile has data-theme and data-mode, so it has the colors of its theme. */
+.mk-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0.8rem 0.5rem 0.65rem;
+  border: 2px solid var(--outline-variant);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--on-surface);
+  font: inherit;
+  cursor: pointer;
+}
+
+.mk-tile:hover {
+  border-color: var(--outline);
+}
+
+.mk-tile[aria-pressed="true"] {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary);
+}
+
+.mk-tile-mark {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.mk-tile-name {
+  font-weight: 600;
+}
+
+.mk-tile-swatches {
+  display: flex;
+  gap: 4px;
+}
+
+.mk-tile-swatches i {
+  width: 1.2rem;
+  height: 0.6rem;
+  border-radius: 3px;
+  outline: 1px solid var(--outline-variant);
+}
+
+.mk-sw-primary {
+  background: var(--primary);
+}
+
+.mk-sw-secondary {
+  background: var(--secondary);
+}
+
+.mk-sw-tertiary {
+  background: var(--tertiary);
+}
+
+/* The 404 page */
+
+.mk-not-found {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 4rem 16px;
+  text-align: center;
+}
+
+.mk-not-found h1 {
+  margin: 0;
+  color: var(--primary);
+}
+
+.mk-not-found p {
+  margin: 0;
+}
+
+/* The date navigation */
+
+.mk-datenav {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.mk-datenav-pick,
+.mk-datenav-today {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 2.25rem;
+  margin: 0;
+  padding: 0 0.8rem;
+  border: 1px solid var(--outline-variant);
+  border-radius: 999px;
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+  font: inherit;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.mk-datenav-pick {
+  min-width: 9rem;
+  justify-content: center;
+  font-weight: 600;
+}
+
+.mk-datenav-today:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.mk-calendar-pop {
+  position: fixed;
+  inset: auto;
+  top: calc(var(--mk-top, 3.5rem) + 4px);
+  left: 50%;
+  margin: 0;
+  padding: 0.6rem;
+  transform: translateX(-50%);
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--mk-radius);
+  background: var(--surface-container);
+  color: var(--on-surface);
+  box-shadow: var(--mk-shadow);
+}
+
+.mk-cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+
+.mk-cal-title {
+  font-weight: 600;
+}
+
+.mk-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 2.25rem);
+  gap: 3px;
+}
+
+.mk-cal-label {
+  color: var(--on-surface-variant);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+.mk-day {
+  display: grid;
+  place-items: center;
+  height: 2.1rem;
+  border-radius: 8px;
+  color: var(--on-surface);
+  text-decoration: none;
+}
+
+a.mk-day:hover {
+  background: var(--surface-container-highest);
+}
+
+.mk-day.mk-off {
+  color: var(--on-surface-variant);
+  opacity: 0.5;
+}
+
+.mk-day.mk-today {
+  outline: 1px solid var(--outline);
+}
+
+.mk-day.mk-selected {
+  outline: 2px solid var(--primary);
+}
+
+.mk-day[data-status="won"] {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+}
+
+.mk-day[data-status="lost"] {
+  background: var(--error-container);
+  color: var(--on-error-container);
+}
+
+.mk-day[data-status="playing"] {
+  background: var(--tertiary-container);
+  color: var(--on-tertiary-container);
+}
+
+@media (max-width: 720px) {
+  .mk-datenav-today span,
+  .mk-datenav-pick svg {
+    display: none;
+  }
+
+  .mk-datenav-today {
+    padding: 0 0.6rem;
+  }
+
+  .mk-datenav-pick {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+}

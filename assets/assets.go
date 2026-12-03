@@ -1,5 +1,5 @@
-// Package assets holds the browser files of mklv-ui: the scripts that the
-// Go packages need on the page.
+// Package assets holds the browser files of mklv-ui: the scripts and the
+// style sheet that the Go packages need on the page.
 //
 // A site mounts FS under Prefix next to its own static files:
 //
@@ -20,9 +20,19 @@ const (
 	TZ = Prefix + "js/tz.js"
 	// Feedback posts the feedback form to the feedback package.
 	Feedback = Prefix + "js/feedback.js"
+	// UI runs the page frame of the layout package: the menu, the dialogs,
+	// the theme dialog and the keys.
+	UI = Prefix + "js/ui.js"
+	// UICSS styles the page frame of the layout package.
+	UICSS = Prefix + "css/ui.css"
+	// Calendar runs the month buttons and the day status of a calendar.
+	Calendar = Prefix + "js/calendar.js"
+	// Datastar is the Datastar module, v1.0.5, that every site shares. Its
+	// license is in the NOTICE file.
+	Datastar = Prefix + "js/datastar.min.js"
 )
 
 // FS holds the files. The names have no Prefix, such as "js/tz.js".
 //
-//go:embed js
+//go:embed js css
 var FS embed.FS

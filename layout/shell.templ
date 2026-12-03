@@ -1,0 +1,465 @@
+package layout
+
+import (
+	"github.com/dmikalova/mklv-ui/assets"
+	"github.com/dmikalova/mklv-ui/icons"
+	"github.com/dmikalova/mklv-ui/theme"
+)
+
+// Shell is the whole page: the head, the header, the page content, and the
+// dialogs. Load nothing else in the head: Site and Page give the rest.
+templ Shell(s *Site, p Page) {
+	<!DOCTYPE html>
+	<html lang={ s.lang() } { p.HTML... }>
+		<head>
+			@Head(s, p)
+		</head>
+		<body { p.Body... }>
+			@Header(s, p)
+			{ children... }
+			@Dialogs(s, p)
+		</body>
+	</html>
+}
+
+// Head is the content of the head element. Shell renders it.
+templ Head(s *Site, p Page) {
+	<meta charset="utf-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+	<title>{ s.title(p) }</title>
+	if d := s.description(p); d != "" {
+		<meta name="description" content={ d }/>
+	}
+	if p.NoIndex {
+		<meta name="robots" content="noindex, nofollow"/>
+	}
+	if c := s.canonical(p); c != "" {
+		<link rel="canonical" href={ c }/>
+	}
+	@openGraph(s, p, s.og(p))
+	if c := s.themeColor(theme.Dark); c != "" {
+		<meta name="theme-color" content={ c } media="(prefers-color-scheme: dark)"/>
+	}
+	if c := s.themeColor(theme.Light); c != "" {
+		<meta name="theme-color" content={ c } media="(prefers-color-scheme: light)"/>
+	}
+	if f := s.favicon(); f != "" {
+		<link rel="icon" type="image/svg+xml" href={ f }/>
+	}
+	if s.Manifest != "" {
+		<link rel="manifest" href={ s.Manifest }/>
+		<meta name="mobile-web-app-capable" content="yes"/>
+		<meta name="apple-mobile-web-app-capable" content="yes"/>
+		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+	}
+	if s.AppleTouchIcon != "" {
+		<link rel="apple-touch-icon" href={ s.asset(s.AppleTouchIcon) }/>
+	}
+	if s.AppTitle != "" {
+		<meta name="apple-mobile-web-app-title" content={ s.AppTitle }/>
+	}
+	for _, f := range s.Fonts {
+		<link rel="preload" href={ s.asset(f.Name) } as="font" type={ f.Type } crossorigin/>
+	}
+	if s.Theme != nil {
+		<script src={ s.asset(theme.ScriptFile) }></script>
+		<link rel="stylesheet" href={ s.asset(theme.CSSFile) }/>
+	}
+	<link rel="stylesheet" href={ s.asset(assets.UICSS) }/>
+	for _, st := range s.Styles {
+		<link rel="stylesheet" href={ s.asset(st) }/>
+	}
+	<script src={ s.asset(assets.UI) } defer></script>
+	if s.Feedback {
+		<script src={ s.asset(assets.Feedback) } defer></script>
+	}
+	for _, sc := range s.Scripts {
+		<script src={ s.asset(sc) } defer></script>
+	}
+	if s.Datastar {
+		<script type="module" src={ s.asset(assets.Datastar) }></script>
+	}
+	if p.Head != nil {
+		@p.Head
+	}
+}
+
+// openGraph is the link preview of a page.
+templ openGraph(s *Site, p Page, o OG) {
+	<meta property="og:type" content={ o.Type }/>
+	<meta property="og:title" content={ o.Title }/>
+	if o.Description != "" {
+		<meta property="og:description" content={ o.Description }/>
+	}
+	if c := s.canonical(p); c != "" {
+		<meta property="og:url" content={ c }/>
+	}
+	if s.SiteName != "" {
+		<meta property="og:site_name" content={ s.SiteName }/>
+	}
+	if o.Image != "" {
+		<meta property="og:image" content={ o.Image }/>
+		<meta property="og:image:type" content={ o.ImageType }/>
+		<meta property="og:image:width" content={ itoa(o.ImageWidth) }/>
+		<meta property="og:image:height" content={ itoa(o.ImageHeight) }/>
+		if o.ImageAlt != "" {
+			<meta property="og:image:alt" content={ o.ImageAlt }/>
+		}
+		<meta name="twitter:card" content="summary_large_image"/>
+		<meta name="twitter:image" content={ o.Image }/>
+	} else {
+		<meta name="twitter:card" content="summary"/>
+	}
+	<meta name="twitter:title" content={ o.Title }/>
+	if o.Description != "" {
+		<meta name="twitter:description" content={ o.Description }/>
+	}
+}
+
+// Header is the header of the page. It stays at the top of the screen. From
+// left to right: the mark, the logo and the page name, the middle, the
+// actions, the account slot and the menu button. On a narrow screen the
+// actions move into the menu, and after a scroll down the header is one
+// line.
+templ Header(s *Site, p Page) {
+	<header id="mk-header" class="mk-header">
+		if s.mark() != "" && s.Parent.URL != "" {
+			<a class="mk-mark" href={ templ.SafeURL(s.Parent.URL) } title={ s.Parent.Label } aria-label={ s.Parent.Label }>
+				@templ.Raw(s.mark())
+			</a>
+		}
+		<a class="mk-brand" href={ templ.SafeURL(s.home()) }>
+			if s.Logo.Src != "" {
+				<img class="mk-logo" src={ s.Logo.Src } alt={ s.Logo.Alt } width={ itoa(s.Logo.Width) } height={ itoa(s.Logo.Height) }/>
+			}
+			<span class="mk-name">{ s.Name }</span>
+		</a>
+		if p.Middle != nil {
+			<div class={ "mk-middle", templ.KV("mk-wide", p.Wide) }>
+				@p.Middle
+			</div>
+		} else {
+			<div class="mk-spacer"></div>
+		}
+		if len(p.Actions) > 0 {
+			<nav class="mk-actions" aria-label="Page actions">
+				for _, a := range p.Actions {
+					@action(a, false)
+				}
+			</nav>
+		}
+		if p.Account != nil {
+			<div class="mk-account">
+				@p.Account
+			</div>
+		}
+		<button type="button" id="mk-menu-button" class="mk-icon-btn mk-menu-button" popovertarget="mk-menu" aria-label="Menu" title="Menu" aria-haspopup="menu" aria-controls="mk-menu" aria-expanded="false">
+			@icons.Menu(icons.Size(20))
+		</button>
+		@Menu(s, p)
+	</header>
+}
+
+// action is one action: an icon in the header, or an item with its label
+// in the menu.
+templ action(a Action, item bool) {
+	if a.Href != "" {
+		<a
+			if item {
+				if a.ItemID != "" {
+					id={ a.ItemID }
+				}
+				class="mk-item mk-page-item"
+				role="menuitem"
+			} else {
+				id={ a.ID }
+				class="mk-icon-btn"
+				title={ actionTitle(a) }
+				aria-label={ a.Label }
+			}
+			href={ templ.SafeURL(a.Href) }
+			{ actionAttrs(a)... }
+		>
+			@a.Icon
+			if item {
+				<span>{ a.Label }</span>
+			}
+		</a>
+	} else {
+		<button
+			type="button"
+			if item {
+				if a.ItemID != "" {
+					id={ a.ItemID }
+				}
+				class="mk-item mk-page-item"
+				role="menuitem"
+			} else {
+				id={ a.ID }
+				class="mk-icon-btn"
+				title={ actionTitle(a) }
+				aria-label={ a.Label }
+			}
+			{ actionAttrs(a)... }
+		>
+			@a.Icon
+			if item {
+				<span>{ a.Label }</span>
+			}
+		</button>
+	}
+}
+
+// Menu is the menu of the menu button: the page actions on a narrow screen,
+// then Feedback, About, Theme and Help.
+templ Menu(s *Site, p Page) {
+	<div id="mk-menu" class="mk-menu" popover role="menu" aria-label="Menu">
+		if len(p.Actions) > 0 {
+			<div class="mk-page-items">
+				for _, a := range p.Actions {
+					@action(a, true)
+				}
+			</div>
+		}
+		if s.Feedback {
+			<button type="button" class="mk-item" role="menuitem" data-mk-open="mk-feedback">
+				@icons.Feedback(icons.Size(18))
+				<span>Feedback</span>
+			</button>
+		}
+		<button type="button" class="mk-item" role="menuitem" data-mk-open="mk-about">
+			@icons.Info(icons.Size(18))
+			<span>About</span>
+		</button>
+		if s.Theme != nil {
+			<button type="button" class="mk-item" role="menuitem" data-mk-open="mk-theme" aria-keyshortcuts="t">
+				@icons.Palette(icons.Size(18))
+				<span>Theme</span>
+			</button>
+		}
+		<button type="button" class="mk-item" role="menuitem" data-mk-open="mk-help" aria-keyshortcuts="?">
+			@icons.Help(icons.Size(18))
+			<span>{ s.help(p).Title }</span>
+		</button>
+	</div>
+}
+
+// Dialogs are the dialogs of the menu. Shell renders them.
+templ Dialogs(s *Site, p Page) {
+	if s.Feedback {
+		@FeedbackDialog(s, p)
+	}
+	@AboutDialog(s)
+	if s.Theme != nil {
+		@ThemeDialog(s)
+	}
+	@HelpDialog(s, s.help(p))
+}
+
+// dialogHead is the title row of a dialog, with its close button.
+templ dialogHead(id, title string) {
+	<div class="mk-dialog-head">
+		<h2 id={ id + "-title" }>{ title }</h2>
+		<button type="button" class="mk-icon-btn mk-close" data-mk-close aria-label="Close" title="Close (Esc)">
+			@icons.Close(icons.Size(16))
+		</button>
+	</div>
+}
+
+// ThemeDialog shows a tile for each theme and the mode choice. A click on a
+// tile applies the theme at once, and the dialog stays open. Each tile has
+// the colors of its theme: its data-theme and data-mode select them.
+templ ThemeDialog(s *Site) {
+	<dialog id="mk-theme" class="mk-dialog mk-theme-dialog" aria-labelledby="mk-theme-title">
+		@dialogHead("mk-theme", "Theme")
+		if ms := s.modes(); len(ms) > 1 {
+			<fieldset class="mk-modes">
+				<legend class="mk-sr">Mode</legend>
+				for _, m := range ms {
+					<label class="mk-mode">
+						<input type="radio" name="mk-mode" value={ string(m) } data-mk-mode/>
+						<span>{ modeLabel(m) }</span>
+					</label>
+				}
+			</fieldset>
+		}
+		<div class="mk-tiles">
+			for _, t := range s.Theme.Specs() {
+				<button type="button" class="mk-tile" data-mk-tile={ t.Name } data-theme={ t.Name } data-mode={ string(s.Theme.BaseMode()) } aria-pressed="false">
+					if s.mark() != "" {
+						<span class="mk-tile-mark" aria-hidden="true">
+							@templ.Raw(s.mark())
+						</span>
+					}
+					<span class="mk-tile-name">{ t.Label }</span>
+					<span class="mk-tile-swatches" aria-hidden="true">
+						<i class="mk-sw-primary"></i>
+						<i class="mk-sw-secondary"></i>
+						<i class="mk-sw-tertiary"></i>
+					</span>
+				</button>
+			}
+		</div>
+	</dialog>
+}
+
+// AboutDialog tells what the site is, its credits, what it keeps, and the
+// rights of others.
+templ AboutDialog(s *Site) {
+	<dialog id="mk-about" class="mk-dialog mk-about" aria-labelledby="mk-about-title">
+		@dialogHead("mk-about", "About "+s.Name)
+		<div class="mk-dialog-body">
+			if s.About.Intro != nil {
+				<section class="mk-about-intro">
+					@s.About.Intro
+				</section>
+			}
+			if len(s.About.Credits) > 0 {
+				<section>
+					<h3>Credits</h3>
+					<ul>
+						for _, c := range s.About.Credits {
+							<li>
+								if c.URL != "" {
+									<a href={ templ.SafeURL(c.URL) } rel="noopener">{ c.Text }</a>
+								} else {
+									{ c.Text }
+								}
+							</li>
+						}
+					</ul>
+				</section>
+			}
+			@privacy(s.About.Privacy)
+			if s.About.Disclaimer != "" {
+				<p class="mk-disclaimer">{ s.About.Disclaimer }</p>
+			}
+			if s.About.Source.URL != "" || len(s.About.Links) > 0 {
+				<p class="mk-about-links">
+					if s.About.Source.URL != "" {
+						<a href={ templ.SafeURL(s.About.Source.URL) } rel="noopener">{ sourceLabel(s.About.Source) }</a>
+					}
+					for _, l := range s.About.Links {
+						<a href={ templ.SafeURL(l.URL) }>{ l.Label }</a>
+					}
+				</p>
+			}
+		</div>
+	</dialog>
+}
+
+// privacy is the privacy section of the About dialog.
+templ privacy(p Privacy) {
+	if len(p.Cookies) > 0 || len(p.Storage) > 0 || len(p.Server) > 0 || p.Statement != "" {
+		<section class="mk-privacy">
+			<h3>Privacy</h3>
+			if len(p.Cookies) > 0 {
+				<p>Cookies:</p>
+				<ul>
+					for _, c := range p.Cookies {
+						<li><code>{ c.Name }</code>: { c.Purpose }{ lifetime(c) }</li>
+					}
+				</ul>
+			}
+			if len(p.Storage) > 0 {
+				<p>Storage in this browser (localStorage):</p>
+				<ul>
+					for _, c := range p.Storage {
+						<li>
+							if c.Name != "" {
+								<code>{ c.Name }</code>:
+							}
+							{ c.Purpose }
+						</li>
+					}
+				</ul>
+			}
+			if len(p.Server) > 0 {
+				<p>On the server:</p>
+				<ul>
+					for _, l := range p.Server {
+						<li>{ l }</li>
+					}
+				</ul>
+			}
+			if p.Statement != "" {
+				<p>{ p.Statement }</p>
+			}
+		</section>
+	}
+}
+
+// HelpDialog shows the help of the page and the keys. Without Content, it
+// loads Src on the first open.
+templ HelpDialog(s *Site, h Help) {
+	<dialog id="mk-help" class="mk-dialog mk-help" aria-labelledby="mk-help-title">
+		@dialogHead("mk-help", h.Title)
+		<div class="mk-dialog-body">
+			if h.Content != nil {
+				<div class="mk-help-content">
+					@h.Content
+				</div>
+			} else if h.Src != "" {
+				<div class="mk-help-content" data-mk-src={ h.Src }></div>
+			}
+			if h.Page != "" {
+				<p><a href={ templ.SafeURL(h.Page) }>Open { h.Title } as a page</a></p>
+			}
+			<h3>Keys</h3>
+			<dl class="mk-keys">
+				for _, k := range s.shortcuts() {
+					<div>
+						<dt><kbd>{ k.Keys }</kbd></dt>
+						<dd>{ k.Text }</dd>
+					</div>
+				}
+			</dl>
+		</div>
+	</dialog>
+}
+
+// FeedbackDialog is the feedback form. assets.Feedback posts it.
+templ FeedbackDialog(s *Site, p Page) {
+	<dialog id="mk-feedback" class="mk-dialog mk-feedback" aria-labelledby="mk-feedback-title">
+		@dialogHead("mk-feedback", "Feedback")
+		<form id="feedback-form" class="mk-dialog-body" { p.Feedback... }>
+			if s.FeedbackHelp != "" {
+				<p>{ s.FeedbackHelp }</p>
+			}
+			<textarea id="feedback-text" name="message" rows="6" maxlength="1500" required aria-label="Feedback"></textarea>
+			<input class="mk-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"/>
+			<div class="mk-feedback-row">
+				<span id="feedback-status" role="status"></span>
+				<button type="submit" class="mk-button mk-primary">Send</button>
+			</div>
+		</form>
+	</dialog>
+}
+
+// NotFound is the body of the 404 page.
+templ NotFound(s *Site) {
+	<main class="mk-not-found">
+		<h1>Page not found</h1>
+		<p>This page does not exist. It can have moved.</p>
+		<p><a class="mk-button mk-primary" href={ templ.SafeURL(s.home()) }>Go to { s.Name }</a></p>
+	</main>
+}
+
+// notFoundPage is the whole 404 page.
+templ notFoundPage(s *Site, p Page) {
+	@Shell(s, p) {
+		@NotFound(s)
+	}
+}
+
+// ActionIcon is the header icon of an action. A site can send it in a
+// patch, such as a new link after a search, with the same markup.
+templ ActionIcon(a Action) {
+	@action(a, false)
+}
+
+// ActionItem is the menu item of an action. Give the action an ItemID to
+// patch the item.
+templ ActionItem(a Action) {
+	@action(a, true)
+}

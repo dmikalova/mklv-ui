@@ -1,0 +1,243 @@
+// The page frame script of mklv-ui: the header, the menu, the dialogs, the
+// theme dialog and the standard keys. Load it with defer, after the theme
+// script:
+//
+//   <script src="/static/mklv-ui/js/ui.js?v=..." defer></script>
+//
+// - An element with data-mk-open="<dialog id>" opens that dialog. An element
+//   with data-mk-close closes its dialog. A click on the backdrop closes a
+//   dialog too.
+// - A dialog with a [data-mk-src] element loads that URL into it on the
+//   first open.
+// - The theme dialog applies a theme on a click on a tile and stays open.
+//   Its radio buttons set the mode. Both use globalThis.mklvTheme.
+// - The keys: / goes to the [data-mk-search] field, ? opens the help, r
+//   clicks [data-mk-random], t opens the theme dialog, and Esc closes the
+//   menu or leaves a field. The keys do nothing while the reader types in a
+//   field or a dialog is open. A site can set its own function for a key in
+//   globalThis.mklvUI.keys, such as keys.r.
+// - The script sets --mk-top on the html element to the header height, and
+//   the class mk-scrolled after a scroll down. The CSS makes the header one
+//   line on a narrow screen with that class.
+// - Before a dialog opens, the script sends the event "mklv:open" on the
+//   document, with the dialog id in detail.id.
+(() => {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+  const root = document.documentElement;
+
+  const typing = (el) =>
+    el instanceof HTMLInputElement ||
+    el instanceof HTMLTextAreaElement ||
+    el instanceof HTMLSelectElement ||
+    (el instanceof HTMLElement && el.isContentEditable);
+
+  // ---- The menu ---------------------------------------------------------
+
+  const menu = () => $("mk-menu");
+  const menuOpen = () => {
+    const m = menu();
+    if (!m) return false;
+    try {
+      return m.matches(":popover-open");
+    } catch {
+      return m.classList.contains("mk-open");
+    }
+  };
+  const closeMenu = () => {
+    const m = menu();
+    if (!m || !menuOpen()) return;
+    if (m.hidePopover) m.hidePopover();
+    else m.classList.remove("mk-open");
+  };
+  const syncMenuButton = () => {
+    $("mk-menu-button")?.setAttribute("aria-expanded", String(menuOpen()));
+  };
+  menu()?.addEventListener("toggle", syncMenuButton);
+
+  // A browser without the popover attribute gets a class instead.
+  const hasPopover = typeof HTMLElement.prototype.showPopover === "function";
+
+  // ---- The dialogs ------------------------------------------------------
+
+  const loaded = new Set();
+  const load = async (d) => {
+    for (const el of d.querySelectorAll("[data-mk-src]")) {
+      const src = el.dataset.mkSrc;
+      if (loaded.has(src)) continue;
+      try {
+        const r = await fetch(src);
+        if (!r.ok) throw new Error(r.statusText);
+        el.innerHTML = await r.text();
+        loaded.add(src);
+      } catch {
+        el.textContent = "The help did not load. Try again later.";
+      }
+    }
+  };
+
+  const open = (id) => {
+    const d = $(id);
+    if (!(d instanceof HTMLDialogElement)) return false;
+    closeMenu();
+    for (const other of document.querySelectorAll("dialog[open]")) {
+      if (other !== d) other.close();
+    }
+    document.dispatchEvent(new CustomEvent("mklv:open", { detail: { id } }));
+    if (!d.open) d.showModal();
+    load(d);
+    if (id === "mk-theme") syncTheme();
+    if (id === "mk-feedback") {
+      const status = $("feedback-status");
+      if (status) status.textContent = "";
+      $("feedback-text")?.focus();
+    }
+    return true;
+  };
+
+  const close = (id) => {
+    const d = $(id);
+    if (d instanceof HTMLDialogElement && d.open) d.close();
+  };
+
+  const anyDialog = () => document.querySelector("dialog[open]") !== null;
+
+  // ---- The theme dialog -------------------------------------------------
+
+  const syncTheme = () => {
+    const t = globalThis.mklvTheme;
+    if (!t) return;
+    const name = t.get();
+    const mode = root.dataset.mode;
+    for (const tile of document.querySelectorAll("[data-mk-tile]")) {
+      tile.dataset.mode = mode;
+      tile.setAttribute("aria-pressed", String(tile.dataset.mkTile === name));
+    }
+    for (const r of document.querySelectorAll("input[data-mk-mode]")) {
+      r.checked = r.value === t.getMode();
+    }
+  };
+  document.addEventListener("mklv:theme", syncTheme);
+
+  // theme-color follows the surface of the theme, for the browser bar.
+  const syncColor = () => {
+    const c = getComputedStyle(root).getPropertyValue("--surface").trim();
+    if (!c) return;
+    for (const m of document.querySelectorAll('meta[name="theme-color"]')) {
+      m.content = c;
+    }
+  };
+  document.addEventListener("mklv:theme", syncColor);
+
+  // ---- Clicks -----------------------------------------------------------
+
+  document.addEventListener("click", (e) => {
+    const t = e.target;
+    if (!(t instanceof Element)) return;
+    if (!hasPopover && t.closest("#mk-menu-button")) {
+      menu()?.classList.toggle("mk-open");
+      syncMenuButton();
+      return;
+    }
+    const opener = t.closest("[data-mk-open]");
+    if (opener) {
+      e.preventDefault();
+      open(opener.dataset.mkOpen);
+      return;
+    }
+    if (t.closest("[data-mk-close]")) {
+      t.closest("dialog")?.close();
+      return;
+    }
+    // A click on the backdrop: the target is the dialog itself.
+    if (t instanceof HTMLDialogElement && t.classList.contains("mk-dialog")) {
+      const r = t.getBoundingClientRect();
+      const inside = e.clientX >= r.left && e.clientX <= r.right &&
+        e.clientY >= r.top && e.clientY <= r.bottom;
+      if (!inside) t.close();
+      return;
+    }
+    const tile = t.closest("[data-mk-tile]");
+    if (tile) {
+      globalThis.mklvTheme?.set(tile.dataset.mkTile);
+      return;
+    }
+    // A page item of the menu closes the menu.
+    if (t.closest(".mk-page-item")) closeMenu();
+    if (!hasPopover && menuOpen() && !t.closest("#mk-menu")) closeMenu();
+  });
+
+  document.addEventListener("change", (e) => {
+    const t = e.target;
+    if (t instanceof HTMLInputElement && t.dataset.mkMode !== undefined) {
+      globalThis.mklvTheme?.setMode(t.value);
+    }
+  });
+
+  // ---- Keys -------------------------------------------------------------
+
+  const focusSearch = () => {
+    const q = document.querySelector("[data-mk-search]");
+    if (!q) return false;
+    q.focus();
+    q.select?.();
+    return true;
+  };
+
+  const clickRandom = () => {
+    const r = document.querySelector("[data-mk-random]");
+    if (!r) return false;
+    r.click();
+    return true;
+  };
+
+  const standard = {
+    "/": focusSearch,
+    "?": () => open("mk-help"),
+    r: clickRandom,
+    t: () => open("mk-theme"),
+  };
+
+  const keys = {};
+
+  document.addEventListener("keydown", (e) => {
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === "Escape") {
+      if (menuOpen()) {
+        closeMenu();
+        return;
+      }
+      if (!anyDialog() && typing(e.target)) e.target.blur();
+      return;
+    }
+    if (typing(e.target) || anyDialog()) return;
+    const f = keys[e.key] || standard[e.key];
+    if (f && f(e) !== false) e.preventDefault();
+  });
+
+  // ---- The header -------------------------------------------------------
+
+  const header = $("mk-header");
+  const setTop = () => {
+    if (header) root.style.setProperty("--mk-top", `${header.offsetHeight}px`);
+  };
+  setTop();
+  if (header && "ResizeObserver" in window) {
+    new ResizeObserver(setTop).observe(header);
+  }
+
+  // The two thresholds keep the header from flipping while its own height
+  // changes.
+  const setScrolled = () => {
+    if (window.scrollY > 80) root.classList.add("mk-scrolled");
+    else if (window.scrollY < 10) root.classList.remove("mk-scrolled");
+  };
+  setScrolled();
+  window.addEventListener("scroll", setScrolled, { passive: true });
+
+  syncTheme();
+  syncColor();
+
+  globalThis.mklvUI = { open, close, keys };
+})();

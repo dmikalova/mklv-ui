@@ -438,6 +438,18 @@ var Files = static.New(siteFS, static.Mount(assets.Prefix, assets.FS))
 Then `Files.Asset(assets.TZ)` is the URL of the tz cookie script, under
 `/static/mklv-ui/`.
 
+| Name              | File                  | Use                                             |
+| ----------------- | --------------------- | ----------------------------------------------- |
+| `assets.UI`       | `js/ui.js`            | The menu, the dialogs and the keys of `layout`  |
+| `assets.UICSS`    | `css/ui.css`          | The style of `layout`, in theme roles only      |
+| `assets.Calendar` | `js/calendar.js`      | The month buttons and the day status            |
+| `assets.Feedback` | `js/feedback.js`      | The feedback form                               |
+| `assets.TZ`       | `js/tz.js`            | The tz cookie                                   |
+| `assets.Datastar` | `js/datastar.min.js`  | Datastar v1.0.5, the one copy that sites share  |
+
+The Datastar file is minified upstream code. Its name ends in `.min.js`, so
+the formatter skips it. The license is in [NOTICE](NOTICE).
+
 ## Local day
 
 The `localday` package finds the date of a reader from the `tz` cookie. The
@@ -571,10 +583,124 @@ The options change one icon:
 
 `icons.All` maps the name of each icon to its function.
 
+## Page frame
+
+The `layout` package holds the frame that every page of a site shares. A
+site makes one `layout.Site` at start, and renders each page in
+`layout.Shell`:
+
+```templ
+templ SearchPage(v View) {
+    @layout.Shell(site, layout.Page{Title: "Search", Middle: searchBar(v), Wide: true}) {
+        <main>...</main>
+    }
+}
+```
+
+`Site.Files` must have the assets and the theme bundle mounted:
+
+```go
+files := static.New(siteFS, static.Mount(assets.Prefix, assets.FS), bundle.Mount())
+```
+
+### The shell
+
+`Shell` writes the whole page. The head gets these parts from `Site` and
+`Page`:
+
+- The title, the description, `noindex`, the canonical link, and the Open
+  Graph and Twitter tags.
+- `theme-color` for dark and light, the favicon with its version, the web
+  app manifest and the home screen icon.
+- The font preloads, the theme script (not deferred), the theme CSS,
+  `ui.css`, and the style sheets and scripts of the site.
+- The shared Datastar module, if `Site.Datastar` is set.
+
+### The header
+
+The header stays at the top of the screen on every page. From left to
+right:
+
+1. The mark: the favicon template as inline SVG. It links to `Site.Parent`.
+2. The logo and the page name. They link to the home page of the site.
+3. `Page.Middle`: a search bar (with `Page.Wide`), the date navigation or
+   section links. Without it, the middle is empty.
+4. `Page.Actions`: the icons of the page, such as Random.
+5. `Page.Account`: a slot for a sign-in item. It is optional.
+6. The menu button. Its menu has the page actions on a narrow screen, then
+   Feedback, About, Theme and the help.
+
+| Width                    | Header                                                     |
+| ------------------------ | ---------------------------------------------------------- |
+| Above 720px              | One line. The actions are icons.                           |
+| 720px or below           | The middle is on line two. The actions are in the menu.    |
+| 720px or below, scrolled | One line: the middle and the menu button.                  |
+
+`layout.ActionIcon` and `layout.ActionItem` give the markup of one action.
+A site uses them to patch an action, such as a link that changes with the
+search.
+
+### The dialogs
+
+The dialogs are native `<dialog>` elements. `ui.js` opens them.
+
+| Dialog   | Content                                                                        |
+| -------- | ------------------------------------------------------------------------------ |
+| Theme    | A tile for each theme, in the colors of that theme. Dark, Light and System.    |
+| About    | `About.Intro`, the credits, the privacy section, the disclaimer, the source.   |
+| Help     | `Help.Content`, or the HTML at `Help.Src`, and the keys.                       |
+| Feedback | The feedback form of `assets.Feedback`. Only with `Site.Feedback`.             |
+
+A click on a theme tile applies the theme at once. The dialog stays open.
+
+### The keys
+
+`ui.js` sets the standard keys. They do nothing while the reader types in a
+field or a dialog is open.
+
+| Key   | Action                                                             |
+| ----- | ------------------------------------------------------------------ |
+| `/`   | Go to the `[data-mk-search]` field (`Site.Search`).                |
+| `?`   | Open the Help dialog.                                              |
+| `r`   | Click the `[data-mk-random]` element (`Site.Random`).              |
+| `t`   | Open the Theme dialog.                                             |
+| `Esc` | Close the menu or a dialog, or leave a field.                      |
+
+A site can set its own function for a key in `globalThis.mklvUI.keys`, such
+as `keys.r`. Before a dialog opens, `ui.js` sends `mklv:open` on the
+document.
+
+### The 404 page
+
+`layout.NotFoundHandler(site)` writes the 404 page in the shell, with the
+status 404. Route the paths that no other route takes to it:
+
+```go
+mux.Handle("GET /", layout.NotFoundHandler(site))
+```
+
+### The date navigation
+
+`layout.DateNavBar` is the date navigation of a daily or weekly page:
+`[‹] [calendar] [›] [Today] [Random]`. Today is always there, and it is off
+on today's page, so nothing moves. The calendar opens in a popover.
+
+`layout.NewCalendar` builds one month. `CalendarHooks` give the parts that
+differ between the sites:
+
+- `First` and `Last`: the range of days.
+- `DayURL`: the page of a day, such as `/d/2026-12-03`, or of its week.
+- `MonthURL`: the URL that gives one month as HTML.
+  `layout.MonthHandler` serves it.
+
+Load `assets.Calendar`. Set `globalThis.mklvCalendar.status(day)` to give
+the status of a day, such as `won`, `lost` or `playing`, from the storage
+of the site. The CSS colors each status.
+
 ## Development
 
 Run `mage ci:fix && mage ci:check`. It must print `ALL GREEN`.
 
-The `.templ` files are in `icons`. After a change to one, run `mage templ`
+The `.templ` files are in `icons` and `layout`. After a change to one, run `mage templ`
 and commit the `_templ.go` files. `ci:check` fails if the generated code is
 not current.

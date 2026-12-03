@@ -1,0 +1,419 @@
+package layout_test
+
+import (
+	"context"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+	"testing/fstest"
+	"time"
+
+	"github.com/a-h/templ"
+
+	"github.com/dmikalova/mklv-ui/assets"
+	"github.com/dmikalova/mklv-ui/icons"
+	"github.com/dmikalova/mklv-ui/layout"
+	"github.com/dmikalova/mklv-ui/static"
+	"github.com/dmikalova/mklv-ui/theme"
+)
+
+const mark = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect width="32" height="32" rx="7" fill="{{primary-container}}" />
+  <path d="M4 4h8" stroke="{{on-primary-container}}" />
+</svg>`
+
+func testSite(t *testing.T) *layout.Site {
+	t.Helper()
+
+	b, err := theme.NewBundle(theme.Config{
+		Default: "default",
+		Mode:    theme.System,
+		Variant: theme.Fidelity,
+		Cookie:  theme.Cookie{Name: "kf-theme", Domain: "keyforge.cards"},
+		Themes: []theme.Spec{
+			{Name: "default", Label: "Default", Seed: "#f5a623", Neutral: "#2b1d33"},
+			{Name: "untamed", Label: "Untamed", Seed: "#b4472c", Secondary: "#33805b"},
+		},
+		Favicon: mark,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	site := fstest.MapFS{"css/app.css": {Data: []byte("body{}")}}
+
+	return &layout.Site{
+		Name:        "Cards",
+		Title:       "KeyForge card gallery",
+		Description: "Search every KeyForge card.",
+		Origin:      "https://gallery.keyforge.cards",
+		SiteName:    "keyforge.cards",
+		Parent:      layout.Link{URL: "https://keyforge.cards", Label: "keyforge.cards"},
+		Logo: layout.Image{
+			Src:    "https://example.com/logo.webp",
+			Alt:    "KeyForge",
+			Width:  82,
+			Height: 40,
+		},
+		Files:    static.New(site, static.Mount(assets.Prefix, assets.FS), b.Mount()),
+		Theme:    b,
+		Manifest: "/manifest.webmanifest",
+		Styles:   []string{"css/app.css"},
+		Datastar: true,
+		Feedback: true,
+		About: layout.About{
+			Credits: []layout.Credit{
+				{Text: "Card data: Master Vault", URL: "https://www.keyforgegame.com"},
+			},
+			Privacy: layout.Privacy{
+				Cookies: []layout.Entry{
+					{Name: "kf-theme", Purpose: "the theme", Lifetime: "1 year"},
+				},
+				Storage:   []layout.Entry{{Name: "kfsearch.size", Purpose: "the card size"}},
+				Statement: "This site does not track you.",
+			},
+			Disclaimer: "Unofficial fan site.",
+			Source:     layout.Link{URL: "https://github.com/dmikalova/keyforge-gallery"},
+		},
+		Help:      layout.Help{Title: "Search examples", Src: "/syntax/content", Page: "/syntax"},
+		Search:    true,
+		Random:    true,
+		Shortcuts: []layout.Shortcut{{Keys: "+ / -", Text: "Change the card size"}},
+	}
+}
+
+func render(t *testing.T, c templ.Component) string {
+	t.Helper()
+
+	var b strings.Builder
+	if err := c.Render(context.Background(), &b); err != nil {
+		t.Fatal(err)
+	}
+
+	return b.String()
+}
+
+func contains(t *testing.T, html string, want ...string) {
+	t.Helper()
+
+	for _, w := range want {
+		if !strings.Contains(html, w) {
+			t.Errorf("page has no %s", w)
+		}
+	}
+}
+
+func testPage() layout.Page {
+	return layout.Page{
+		Title:  "Search examples",
+		Path:   "/syntax",
+		OG:     layout.OG{Image: "https://gallery.keyforge.cards/og.jpg", ImageAlt: "Cards"},
+		Body:   templ.Attributes{"data-signals": `{"q":""}`},
+		Middle: templ.Raw(`<form id="bar"><input data-mk-search></form>`),
+		Wide:   true,
+		Actions: []layout.Action{{
+			ID: "random", Label: "Random card", Icon: icons.Random(),
+			Href: "/random", Attrs: templ.Attributes{"data-mk-random": true, "rel": "nofollow"},
+		}},
+		Feedback: templ.Attributes{"data-date": "2026-12-03"},
+	}
+}
+
+func TestShellHead(t *testing.T) {
+	t.Parallel()
+
+	s := testSite(t)
+	html := render(t, layout.Shell(s, testPage()))
+
+	contains(
+		t,
+		html,
+		"<!doctype html>",
+		`<html lang="en">`,
+		"<title>Search examples · KeyForge card gallery</title>",
+		`<link rel="canonical" href="https://gallery.keyforge.cards/syntax">`,
+		`<meta property="og:title" content="Search examples">`,
+		`<meta property="og:image" content="https://gallery.keyforge.cards/og.jpg">`,
+		`<meta property="og:site_name" content="keyforge.cards">`,
+		`<meta name="twitter:card" content="summary_large_image">`,
+		`media="(prefers-color-scheme: light)"`,
+		`<link rel="manifest" href="/manifest.webmanifest">`,
+		`<link rel="icon" type="image/svg+xml" href="/static/mklv-theme/favicon/default-dark.svg?v=`,
+		`<script src="/static/mklv-theme/theme.js?v=`,
+		`<link rel="stylesheet" href="/static/mklv-theme/theme.css?v=`,
+		`<link rel="stylesheet" href="/static/mklv-ui/css/ui.css?v=`,
+		`<link rel="stylesheet" href="/static/css/app.css?v=`,
+		`<script src="/static/mklv-ui/js/ui.js?v=`,
+		`<script src="/static/mklv-ui/js/feedback.js?v=`,
+		`<script type="module" src="/static/mklv-ui/js/datastar.min.js?v=`,
+		`data-signals="{&#34;q&#34;:&#34;&#34;}"`,
+	)
+
+	// The theme script runs in the head before the first paint: no defer.
+	if strings.Contains(html, `theme.js?v=`+s.Files.Version(theme.ScriptFile)+`" defer`) {
+		t.Error("the theme script is deferred")
+	}
+}
+
+func TestHeader(t *testing.T) {
+	t.Parallel()
+
+	html := render(t, layout.Header(testSite(t), testPage()))
+
+	contains(
+		t,
+		html,
+		`<header id="mk-header" class="mk-header">`,
+		`<a class="mk-mark" href="https://keyforge.cards"`,
+		`fill="var(--primary-container)"`,
+		`<a class="mk-brand" href="/">`,
+		`<img class="mk-logo" src="https://example.com/logo.webp" alt="KeyForge" width="82" height="40">`,
+		`<span class="mk-name">Cards</span>`,
+		`<div class="mk-middle mk-wide">`,
+		`<a id="random" class="mk-icon-btn" title="Random card" aria-label="Random card" href="/random"`,
+		`popovertarget="mk-menu"`,
+		`<div id="mk-menu" class="mk-menu" popover`,
+		`class="mk-item mk-page-item"`,
+	)
+
+	// The menu order: Feedback, About, Theme, then the help.
+	order := []string{`data-mk-open="mk-feedback"`, `data-mk-open="mk-about"`,
+		`data-mk-open="mk-theme"`, `data-mk-open="mk-help"`}
+	at := 0
+
+	for _, o := range order {
+		i := strings.Index(html[at:], o)
+		if i < 0 {
+			t.Fatalf("menu item %s is missing or out of order", o)
+		}
+
+		at += i
+	}
+
+	if !strings.Contains(html, "<span>Search examples</span>") {
+		t.Error("the help item does not have the help title")
+	}
+}
+
+func TestHeaderWithoutMiddle(t *testing.T) {
+	t.Parallel()
+
+	html := render(t, layout.Header(testSite(t), layout.Page{}))
+	contains(t, html, `<div class="mk-spacer"></div>`)
+
+	if strings.Contains(html, "mk-actions") || strings.Contains(html, "mk-page-items") {
+		t.Error("a page without actions has an actions bar")
+	}
+}
+
+func TestDialogs(t *testing.T) {
+	t.Parallel()
+
+	html := render(t, layout.Dialogs(testSite(t), testPage()))
+
+	contains(t, html,
+		// Theme
+		`<dialog id="mk-theme" class="mk-dialog mk-theme-dialog"`,
+		`value="dark" data-mk-mode`, `value="light" data-mk-mode`, `value="system" data-mk-mode`,
+		`data-mk-tile="untamed" data-theme="untamed" data-mode="dark"`,
+		`<span class="mk-tile-name">Untamed</span>`,
+		// About
+		`<h2 id="mk-about-title">About Cards</h2>`,
+		`<a href="https://www.keyforgegame.com" rel="noopener">Card data: Master Vault</a>`,
+		`<code>kf-theme</code>: the theme (1 year)`,
+		`<code>kfsearch.size</code>:`,
+		"This site does not track you.",
+		`<p class="mk-disclaimer">Unofficial fan site.</p>`,
+		`https://github.com/dmikalova/keyforge-gallery" rel="noopener">Source code</a>`,
+		// Help
+		`<h2 id="mk-help-title">Search examples</h2>`,
+		`data-mk-src="/syntax/content"`,
+		`<a href="/syntax">Open Search examples as a page</a>`,
+		"<kbd>/</kbd>", "<kbd>?</kbd>", "<kbd>r</kbd>", "<kbd>t</kbd>", "<kbd>Esc</kbd>",
+		"<kbd>+ / -</kbd>",
+		// Feedback
+		`<form id="feedback-form" class="mk-dialog-body" data-date="2026-12-03">`,
+		`id="feedback-text"`, `name="website"`, `id="feedback-status"`,
+	)
+}
+
+func TestDialogsWithoutFeedback(t *testing.T) {
+	t.Parallel()
+
+	s := testSite(t)
+	s.Feedback = false
+	s.Random = false
+	html := render(t, layout.Shell(s, layout.Page{}))
+
+	for _, no := range []string{"mk-feedback", "feedback.js", "<kbd>r</kbd>"} {
+		if strings.Contains(html, no) {
+			t.Errorf("page has %s", no)
+		}
+	}
+}
+
+func TestNotFound(t *testing.T) {
+	t.Parallel()
+
+	rec := httptest.NewRecorder()
+	layout.NotFoundHandler(testSite(t)).
+		ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/nope", nil))
+
+	if rec.Code != http.StatusNotFound {
+		t.Errorf("status %d, want 404", rec.Code)
+	}
+
+	if ct := rec.Header().Get("Content-Type"); ct != "text/html; charset=utf-8" {
+		t.Errorf("content type %q", ct)
+	}
+
+	contains(t, rec.Body.String(),
+		"<title>Page not found · KeyForge card gallery</title>",
+		`<meta name="robots" content="noindex, nofollow">`,
+		`<link rel="icon"`,
+		`<header id="mk-header"`,
+		"<h1>Page not found</h1>",
+		`<a class="mk-button mk-primary" href="/">Go to Cards</a>`,
+	)
+}
+
+func TestAssetsExist(t *testing.T) {
+	t.Parallel()
+
+	files := static.New(nil, static.Mount(assets.Prefix, assets.FS))
+	for _, name := range []string{
+		assets.UI, assets.UICSS, assets.Calendar, assets.Datastar, assets.Feedback, assets.TZ,
+	} {
+		if !files.HasAsset(name) {
+			t.Errorf("no asset %s", name)
+		}
+	}
+}
+
+func day(s string) time.Time {
+	t, err := time.Parse(layout.DateLayout, s)
+	if err != nil {
+		panic(err)
+	}
+
+	return t
+}
+
+func hooks() layout.CalendarHooks {
+	return layout.CalendarHooks{
+		First:  day("2026-11-10"),
+		Last:   day("2026-12-03"),
+		DayURL: func(d time.Time) string { return "/d/" + d.Format(layout.DateLayout) },
+		MonthURL: func(y int, m time.Month, _ time.Time) string {
+			return "/calendar?month=" + layout.MonthParam(y, m)
+		},
+	}
+}
+
+func TestCalendar(t *testing.T) {
+	t.Parallel()
+
+	c := layout.NewCalendar(2026, time.December, day("2026-12-02"), day("2026-12-03"), hooks())
+
+	if c.Prev != "/calendar?month=2026-11" || c.Next != "" {
+		t.Errorf("prev %q next %q", c.Prev, c.Next)
+	}
+
+	// December 2026 starts on a Tuesday and has five rows.
+	if len(c.Weeks) != 5 || !c.Weeks[0][0].Blank || !c.Weeks[0][1].Blank || c.Weeks[0][2].Blank {
+		t.Errorf("weeks %+v", c.Weeks[0])
+	}
+
+	d3 := c.Weeks[0][4]
+	if d3.ID() != "2026-12-03" || d3.Disabled || d3.URL != "/d/2026-12-03" {
+		t.Errorf("Dec 3 = %+v", d3)
+	}
+
+	d4 := c.Weeks[0][5]
+	if !d4.Disabled || d4.URL != "" {
+		t.Errorf("Dec 4 is after the last day: %+v", d4)
+	}
+
+	html := render(t, layout.CalendarMonth(c))
+	contains(t, html,
+		`<span class="mk-cal-title">December 2026</span>`,
+		`<a class="mk-day mk-today" href="/d/2026-12-03" data-mk-day="2026-12-03">3</a>`,
+		`<a class="mk-day mk-selected" href="/d/2026-12-02" data-mk-day="2026-12-02">2</a>`,
+		`<span class="mk-day mk-off">4</span>`,
+		`data-mk-cal-month="/calendar?month=2026-11"`,
+	)
+}
+
+func TestCalendarClampsTheMonth(t *testing.T) {
+	t.Parallel()
+
+	c := layout.NewCalendar(2025, time.March, time.Time{}, day("2026-12-03"), hooks())
+	if c.Year != 2026 || c.Month != time.November || c.Prev != "" || c.Next == "" {
+		t.Errorf("got %d-%d prev %q next %q", c.Year, c.Month, c.Prev, c.Next)
+	}
+
+	if !c.Weeks[1][1].Disabled { // Nov 9 is before the first day.
+		t.Errorf("Nov 9 = %+v", c.Weeks[1][1])
+	}
+
+	if layout.CalendarFor(time.Time{}, day("2026-12-03"), hooks()).Month != time.December {
+		t.Error("CalendarFor without a day is not the month of today")
+	}
+}
+
+func TestMonthHandler(t *testing.T) {
+	t.Parallel()
+
+	h := layout.MonthHandler(
+		func(*http.Request) layout.CalendarHooks { return hooks() },
+		func(*http.Request) time.Time { return day("2026-12-03") },
+	)
+
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(
+		rec,
+		httptest.NewRequest(http.MethodGet, "/calendar?month=2026-11&day=2026-11-20", nil),
+	)
+	contains(
+		t,
+		rec.Body.String(),
+		"November 2026",
+		`class="mk-day mk-selected" href="/d/2026-11-20"`,
+	)
+
+	for _, q := range []string{"month=nope", "month=2026-11&day=x"} {
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/calendar?"+q, nil))
+
+		if rec.Code != http.StatusBadRequest {
+			t.Errorf("%s: status %d", q, rec.Code)
+		}
+	}
+}
+
+func TestDateNav(t *testing.T) {
+	t.Parallel()
+
+	n := layout.DateNav{
+		Label:    "Dec 3, 2026",
+		Prev:     "/d/2026-12-02",
+		Today:    "/",
+		IsToday:  true,
+		Random:   "/random",
+		Calendar: layout.CalendarFor(day("2026-12-03"), day("2026-12-03"), hooks()),
+	}
+
+	html := render(t, layout.DateNavBar(n))
+	contains(t, html,
+		`<a class="mk-icon-btn mk-prev" href="/d/2026-12-02"`,
+		`<button type="button" class="mk-icon-btn mk-next" disabled`,
+		`<button type="button" class="mk-datenav-today" disabled`,
+		`popovertarget="mk-calendar-pop"`,
+		`<div id="mk-calendar-pop" class="mk-calendar-pop" popover>`,
+		`data-mk-random`,
+	)
+
+	n.IsToday = false
+	contains(t, render(t, layout.DateNavBar(n)), `<a class="mk-datenav-today" href="/"`)
+}

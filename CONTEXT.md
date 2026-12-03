@@ -41,3 +41,9 @@
 | Honeypot  | A form field that people do not see. A post that fills it is from a bot.               |
 | Problem   | The reason that a feedback post did not go through, such as `ProblemTooMany`.          |
 | Icon      | A templ component that draws one 24-unit SVG in `currentColor`.                        |
+| Shell     | The whole page of the layout package: the head, the header, the content, the dialogs.  |
+| Header    | The bar at the top of each page: the mark, the logo, the name, the middle, the menu.   |
+| Action    | An icon of a page in the header. Below 720px it moves into the menu.                   |
+| Dialog    | A native `<dialog>` of the menu: Theme, About, Help or Feedback.                       |
+| Tile      | One theme in the theme dialog, in the colors of that theme.                            |
+| Date nav  | The previous day, the calendar, the next day, Today and Random of a daily page.        |

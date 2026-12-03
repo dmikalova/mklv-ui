@@ -27,7 +27,7 @@ import (
 
 // templDirs hold the .templ files. Their generated _templ.go files are
 // committed, so `go build` works without the templ CLI.
-var templDirs = []string{"icons"}
+var templDirs = []string{"icons", "layout"}
 
 func init() {
 	ci.ExtraBuilds = append(ci.ExtraBuilds, templCurrent)

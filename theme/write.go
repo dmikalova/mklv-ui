@@ -225,8 +225,8 @@ func WriteScript(w io.Writer, themes []Theme, sc Script) error {
 }
 
 // scriptConfig writes the config object of the script. It is written in the
-// layout that deno fmt and prettier give it, so a formatter check passes on
-// the generated file.
+// layout that oxfmt gives it (project-standards ADR 0013), so the format
+// check of the gate passes on the generated file.
 func scriptConfig(sc Script, groups [][]Theme, modes []string) (string, error) {
 	q := func(s string) string {
 		b, _ := json.Marshal(s) // A string always marshals.

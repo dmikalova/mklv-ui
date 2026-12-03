@@ -1,0 +1,104 @@
+package layout
+
+import (
+	"strconv"
+
+	"github.com/dmikalova/mklv-ui/icons"
+)
+
+// DateNavBar is the date navigation: the previous day, the calendar, the
+// next day, Today and Random. Put it in Page.Middle. The calendar opens in
+// a popover. Load assets.Calendar for its month buttons and day status.
+templ DateNavBar(n DateNav) {
+	<nav class="mk-datenav" aria-label="Date">
+		@navLink(n.Prev, "Previous", "mk-prev") {
+			@icons.ChevronLeft(icons.Size(18))
+		}
+		<button type="button" class="mk-datenav-pick" popovertarget={ n.Calendar.id() + "-pop" } aria-label={ "Pick a date: " + n.Label }>
+			@icons.Calendar(icons.Size(16))
+			<span>{ n.Label }</span>
+		</button>
+		@navLink(n.Next, "Next", "mk-next") {
+			@icons.ChevronRight(icons.Size(18))
+		}
+		if n.IsToday || n.Today == "" {
+			<button type="button" class="mk-datenav-today" disabled aria-label="Today">
+				@icons.Today(icons.Size(16))
+				<span>Today</span>
+			</button>
+		} else {
+			<a class="mk-datenav-today" href={ templ.SafeURL(n.Today) } aria-label="Today">
+				@icons.Today(icons.Size(16))
+				<span>Today</span>
+			</a>
+		}
+		if n.Random != "" {
+			<a class="mk-icon-btn mk-datenav-random" href={ templ.SafeURL(n.Random) } rel="nofollow" aria-label="Random" title="Random (r)" data-mk-random { n.RandomAttrs... }>
+				@icons.Random(icons.Size(18))
+			</a>
+		}
+		<div id={ n.Calendar.id() + "-pop" } class="mk-calendar-pop" popover>
+			@CalendarMonth(n.Calendar)
+		</div>
+	</nav>
+}
+
+// navLink is a step link, or an off button if url is "".
+templ navLink(url, label, class string) {
+	if url == "" {
+		<button type="button" class={ "mk-icon-btn", class } disabled aria-label={ label }>
+			{ children... }
+		</button>
+	} else {
+		<a class={ "mk-icon-btn", class } href={ templ.SafeURL(url) } aria-label={ label } title={ label }>
+			{ children... }
+		</a>
+	}
+}
+
+// CalendarMonth is one month of the day picker. The month buttons fetch
+// another month and put it in place of this element. Each day cell has
+// data-mk-day: the calendar script asks the site's status hook for its
+// status, such as "won", and sets data-status.
+templ CalendarMonth(c Calendar) {
+	<div id={ c.id() } class="mk-calendar">
+		<div class="mk-cal-head">
+			if c.Prev == "" {
+				<button type="button" class="mk-icon-btn" disabled aria-label="Previous month">
+					@icons.ChevronLeft(icons.Size(16))
+				</button>
+			} else {
+				<button type="button" class="mk-icon-btn" data-mk-cal-month={ c.Prev } aria-label="Previous month">
+					@icons.ChevronLeft(icons.Size(16))
+				</button>
+			}
+			<span class="mk-cal-title">{ c.title() }</span>
+			if c.Next == "" {
+				<button type="button" class="mk-icon-btn" disabled aria-label="Next month">
+					@icons.ChevronRight(icons.Size(16))
+				</button>
+			} else {
+				<button type="button" class="mk-icon-btn" data-mk-cal-month={ c.Next } aria-label="Next month">
+					@icons.ChevronRight(icons.Size(16))
+				</button>
+			}
+		</div>
+		<div class="mk-cal-grid">
+			for _, d := range weekdays {
+				<span class="mk-cal-label" aria-hidden="true">{ d }</span>
+			}
+			for _, w := range c.Weeks {
+				for _, d := range w {
+					switch {
+						case d.Blank:
+							<span class="mk-day mk-blank"></span>
+						case d.Disabled || d.URL == "":
+							<span class={ c.dayClass(d) + " mk-off" }>{ strconv.Itoa(d.Date.Day()) }</span>
+						default:
+							<a class={ c.dayClass(d) } href={ templ.SafeURL(d.URL) } data-mk-day={ d.ID() }>{ strconv.Itoa(d.Date.Day()) }</a>
+					}
+				}
+			}
+		</div>
+	</div>
+}

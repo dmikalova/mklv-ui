@@ -18,10 +18,11 @@ Run `mage ci:fix && mage ci:check` before you call work done. It must print
 | `robots`          | The shared robots.txt policy and the `X-Robots-Tag` header   |
 | `sitemap`         | `/sitemap.xml` from a URL list, with an index and parts      |
 | `ratelimit`       | The request limits with the shared exempt paths, and buckets |
-| `assets`          | The embedded browser scripts, such as `js/tz.js`             |
+| `assets`          | The browser files: `ui.js`, `ui.css`, `tz.js`, Datastar      |
 | `localday`        | The date of a reader from the `tz` cookie, up to UTC+14      |
 | `feedback`        | The feedback form handler and the Discord webhook sender     |
 | `icons`           | The SVG icons as templ components                            |
+| `layout`          | The page shell, header, menu, dialogs, 404 and date nav      |
 
 ## Rules
 
@@ -39,8 +40,14 @@ Run `mage ci:fix && mage ci:check` before you call work done. It must print
   `UIMin`, and do not remove a pair to make a theme pass. Change the seed.
 - **The roles are the public API.** Sites use the role names as CSS custom
   properties. Do not rename or remove a role without a change in every site.
-- **Generated files pass the site's formatter.** The script output must stay
-  in the layout that `deno fmt` and prettier give it.
+- **Generated files pass the format check.** Generated CSS, JS and SVG must
+  already be in the layout that oxfmt gives them (project-standards ADR
+  0013), so the format check of the gate passes on them.
 - **Do not use `quantizer.QuantizeCelebi`.** In material v3.1.2 it can fold a
   large cluster into another one. `theme.quantize` uses the Wu quantizer and
   counts pixels by their nearest center.
+- **The frame uses theme roles only.** `assets/css/ui.css` has no color
+  value. Use a role, such as `var(--surface)`, or `color-mix` with a role.
+  So the frame looks right in each theme, in dark and in light.
+- **The frame is generic.** Do not put the text or the links of one family
+  of sites here. keyforge-ui holds the KeyForge texts and settings.
