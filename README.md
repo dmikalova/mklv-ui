@@ -114,6 +114,39 @@ The script keeps the choice in a cookie on `cookie.domain`. Every site on that
 domain and its subdomains reads the same cookie. On another host, such as
 `localhost`, the cookie is for that host only.
 
+### Give each theme a favicon
+
+Write an SVG template. Name its colors as role placeholders, such as
+`{{primary-container}}`. Use roles that the contrast checks test together,
+such as `{{on-primary-container}}` on `{{primary-container}}`:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect width="32" height="32" rx="7" fill="{{primary-container}}" />
+  <path d="..." stroke="{{on-primary-container}}" />
+</svg>
+```
+
+Add `favicon` to the config:
+
+```json
+{
+  "favicon": {
+    "template": "favicon.svg",
+    "dir": "../static/img/favicon",
+    "url": "/static/img/favicon/",
+    "default": "../static/img/favicon.svg"
+  }
+}
+```
+
+- `build` writes `<dir>/<theme>-<mode>.svg` for each theme and mode.
+- `default` is optional. It gets the default theme's favicon in the default
+  mode, for pages that run no script.
+- The script points the page's `<link rel="icon">` at
+  `<url><theme>-<mode>.svg`, and changes it when the reader changes the
+  theme or the mode.
+
 ### Use the self-hosted emoji font
 
 The emoji font is optional. It shows emoji in the Noto Color Emoji style on

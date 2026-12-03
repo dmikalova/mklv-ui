@@ -181,13 +181,11 @@ func TestWriteScript(t *testing.T) {
 	t.Parallel()
 	themes := testThemes(t)
 	var b bytes.Buffer
-	if err := WriteScript(
-		&b,
-		themes,
-		"default",
-		Dark,
-		Cookie{Name: "kf-theme", Domain: "keyforge.cards"},
-	); err != nil {
+	if err := WriteScript(&b, themes, Script{
+		Default: "default",
+		Mode:    Dark,
+		Cookie:  Cookie{Name: "kf-theme", Domain: "keyforge.cards"},
+	}); err != nil {
 		t.Fatal(err)
 	}
 	js := b.String()
@@ -207,10 +205,18 @@ func TestWriteScript(t *testing.T) {
 	if strings.Contains(js, "CONFIG") {
 		t.Error("script still contains the CONFIG placeholder")
 	}
-	if err := WriteScript(&b, themes, "default", Dark, Cookie{Name: "a cookie"}); err == nil {
+	if err := WriteScript(
+		&b,
+		themes,
+		Script{Default: "default", Mode: Dark, Cookie: Cookie{Name: "a cookie"}},
+	); err == nil {
 		t.Error("WriteScript accepted a bad cookie name")
 	}
-	if err := WriteScript(&b, themes, "nope", Dark, Cookie{Name: "a"}); err == nil {
+	if err := WriteScript(
+		&b,
+		themes,
+		Script{Default: "nope", Mode: Dark, Cookie: Cookie{Name: "a"}},
+	); err == nil {
 		t.Error("WriteScript accepted an unknown default")
 	}
 }
@@ -505,13 +511,19 @@ func TestWriteCSSModes(t *testing.T) {
 func TestWriteScriptModes(t *testing.T) {
 	t.Parallel()
 	var b bytes.Buffer
-	err := WriteScript(&b, testModeThemes(t), "default", Dark, Cookie{Name: "kf-theme"})
+	err := WriteScript(&b, testModeThemes(t), Script{
+		Default:    "default",
+		Mode:       Dark,
+		Cookie:     Cookie{Name: "kf-theme"},
+		FaviconURL: "/static/icons/",
+	})
 	if err != nil {
 		t.Fatal(err)
 	}
 	js := b.String()
 	for _, want := range []string{
 		`"mode": "dark",`, `"modes": ["dark", "light"],`, "data-mode-picker", "setMode",
+		`"favicon": "/static/icons/",`, `link[rel~="icon"]`,
 	} {
 		if !strings.Contains(js, want) {
 			t.Errorf("script does not contain %q", want)
@@ -582,5 +594,23 @@ func TestSampleSkipsAnOddImage(t *testing.T) {
 	}
 	if s.Color != "#bd2222" {
 		t.Errorf("Sample = %s, want #bd2222", s.Color)
+	}
+}
+
+func TestWriteFavicon(t *testing.T) {
+	t.Parallel()
+	th := testThemes(t)[1]
+	var b bytes.Buffer
+	tmpl := `<svg><rect fill="{{primary-container}}"/><path stroke="{{on-primary-container}}"/></svg>`
+	if err := WriteFavicon(&b, tmpl, th); err != nil {
+		t.Fatal(err)
+	}
+	want := `<svg><rect fill="` + th.Colors[PrimaryContainer] + `"/><path stroke="` +
+		th.Colors[OnPrimaryContainer] + `"/></svg>`
+	if b.String() != want {
+		t.Errorf("favicon = %s, want %s", b.String(), want)
+	}
+	if err := WriteFavicon(&b, `<svg fill="{{brand}}"/>`, th); err == nil {
+		t.Error("WriteFavicon accepted a placeholder that is not a role")
 	}
 }

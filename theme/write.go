@@ -110,21 +110,38 @@ type Cookie struct {
 	Domain string `json:"domain"`
 }
 
+// Script is the setup of the theme script.
+type Script struct {
+	// Default is the name of the default theme.
+	Default string
+	// Mode is the default mode.
+	Mode Mode
+	// Cookie is where the script keeps the choice.
+	Cookie Cookie
+	// FaviconURL is an optional URL prefix of the favicons that WriteFavicon
+	// writes. If it is set, the script points the page's <link rel="icon">
+	// at FaviconURL + "<theme>-<mode>.svg".
+	FaviconURL string
+}
+
 // WriteScript writes the theme script. Load it in the head without defer or
 // async, so the saved theme and mode apply before the first paint.
 //
-//   - It keeps the theme in the cookie c, and the mode in the cookie
-//     c.Name + "-mode", on c.Domain.
+//   - It keeps the theme in the cookie sc.Cookie, and the mode in the cookie
+//     sc.Cookie.Name + "-mode", on sc.Cookie.Domain.
 //   - It sets data-theme and data-mode on the html element.
+//   - If sc.FaviconURL is set, it points <link rel="icon"> at the favicon of
+//     the theme and mode.
 //   - It fills and binds every <select data-theme-picker> and every
 //     <select data-mode-picker>. A mode picker has the modes of the themes
 //     and "system", which follows the reader's system setting.
 //   - It sets globalThis.mklvTheme to {themes, modes, get(), set(name),
 //     getMode(), setMode(mode)} for other components.
 //
-// The mode is mode until the reader picks another one, so a site can build
+// The mode is sc.Mode until the reader picks another one, so a site can build
 // a light mode before it shows a mode picker.
-func WriteScript(w io.Writer, themes []Theme, def string, mode Mode, c Cookie) error {
+func WriteScript(w io.Writer, themes []Theme, sc Script) error {
+	def, mode, c := sc.Default, sc.Mode, sc.Cookie
 	groups, err := byMode(themes, def, mode)
 	if err != nil {
 		return err
@@ -138,7 +155,7 @@ func WriteScript(w io.Writer, themes []Theme, def string, mode Mode, c Cookie) e
 	}
 	// The config is written in the layout that deno fmt and prettier give
 	// it, so a formatter check passes on the generated file.
-	strs := []string{c.Name, c.Domain, def, string(mode)}
+	strs := []string{c.Name, c.Domain, sc.FaviconURL, def, string(mode)}
 	for _, t := range groups[0] {
 		strs = append(strs, t.Name, t.Label)
 	}
@@ -157,11 +174,11 @@ func WriteScript(w io.Writer, themes []Theme, def string, mode Mode, c Cookie) e
 	var cfg strings.Builder
 	fmt.Fprintf(
 		&cfg,
-		"{\n    \"cookie\": %s,\n    \"domain\": %s,\n    \"fallback\": %s,\n    \"mode\": %s,\n",
-		q[:4]...)
+		"{\n    \"cookie\": %s,\n    \"domain\": %s,\n    \"favicon\": %s,\n    \"fallback\": %s,\n    \"mode\": %s,\n",
+		q[:5]...)
 	fmt.Fprintf(&cfg, "    \"modes\": %s,\n    \"themes\": [\n",
 		strings.ReplaceAll(string(ms), ",", ", "))
-	for i := 4; i < len(q); i += 2 {
+	for i := 5; i < len(q); i += 2 {
 		fmt.Fprintf(&cfg, "      [%s, %s],\n", q[i], q[i+1])
 	}
 	cfg.WriteString("    ],\n  }")
@@ -217,9 +234,21 @@ const script = `(() => {
     return cfg.modes.includes(want) ? want : cfg.mode;
   };
 
+  // icon points the page's favicon at the theme and mode. The link is not
+  // parsed yet when the script first runs in the head, so bind calls it
+  // again.
+  const icon = () => {
+    const link = document.querySelector('link[rel~="icon"]');
+    if (!cfg.favicon || !link) return;
+    link.type = "image/svg+xml";
+    link.href = cfg.favicon + root.dataset.theme + "-" + root.dataset.mode +
+      ".svg";
+  };
+
   const sync = () => {
     root.dataset.theme = get();
     root.dataset.mode = resolve(getMode());
+    icon();
     for (const el of document.querySelectorAll("select[data-theme-picker]")) {
       el.value = root.dataset.theme;
     }

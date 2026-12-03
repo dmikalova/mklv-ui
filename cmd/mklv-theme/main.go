@@ -16,6 +16,8 @@
 //	  "cookie": {"name": "kf-theme", "domain": "keyforge.cards"},
 //	  "themes": [{"name": "default", "label": "Default", "seed": "#f5a623"}],
 //	  "emoji": {"url": "https://example.com/fonts/noto-color-emoji/v50/"},
+//	  "favicon": {"template": "favicon.svg", "dir": "static/favicon",
+//	              "url": "/static/favicon/", "default": "static/favicon.svg"},
 //	  "out": {"css": "theme.css", "script": "theme.js",
 //	          "tailwind": "theme.tailwind.css", "preview": "tmp/preview.html"}
 //	}
@@ -59,12 +61,30 @@ type config struct {
 		// URL is the base URL of one font version.
 		URL string `json:"url"`
 	} `json:"emoji,omitempty"`
-	Out struct {
+	// Favicon turns on a favicon for each theme and mode, and the script
+	// points the page's icon at the reader's one.
+	Favicon *favicon `json:"favicon,omitempty"`
+	Out     struct {
 		CSS      string `json:"css,omitempty"`
 		Script   string `json:"script,omitempty"`
 		Tailwind string `json:"tailwind,omitempty"`
 		Preview  string `json:"preview,omitempty"`
 	} `json:"out"`
+}
+
+// favicon is the favicon setup of a config. The paths are relative to the
+// config file.
+type favicon struct {
+	// Template is an SVG with role placeholders, such as
+	// {{primary-container}}. See theme.WriteFavicon.
+	Template string `json:"template"`
+	// Dir gets one favicon for each theme and mode: <theme>-<mode>.svg.
+	Dir string `json:"dir"`
+	// URL is the URL of Dir on the site, with a trailing slash.
+	URL string `json:"url"`
+	// Default is an optional path that gets the favicon of the default theme
+	// in the default mode, for pages that run no script.
+	Default string `json:"default,omitempty"`
 }
 
 func main() {
@@ -181,10 +201,7 @@ func build(path string, stdout io.Writer) error {
 		return err
 	}
 	dir := filepath.Dir(path)
-	outputs := []struct {
-		path  string
-		write func(io.Writer) error
-	}{
+	outputs := []output{
 		{cfg.Out.CSS, func(w io.Writer) error {
 			if err := theme.WriteCSS(
 				w,
@@ -199,11 +216,22 @@ func build(path string, stdout io.Writer) error {
 		}},
 		{
 			cfg.Out.Script,
-			func(w io.Writer) error { return theme.WriteScript(w, themes, cfg.Default, cfg.Mode, cfg.Cookie) },
+			func(w io.Writer) error {
+				sc := theme.Script{Default: cfg.Default, Mode: cfg.Mode, Cookie: cfg.Cookie}
+				if cfg.Favicon != nil {
+					sc.FaviconURL = cfg.Favicon.URL
+				}
+				return theme.WriteScript(w, themes, sc)
+			},
 		},
 		{cfg.Out.Tailwind, theme.WriteTailwind},
 		{cfg.Out.Preview, func(w io.Writer) error { return theme.WritePreview(w, themes) }},
 	}
+	favicons, err := faviconOutputs(cfg, themes, dir)
+	if err != nil {
+		return err
+	}
+	outputs = append(outputs, favicons...)
 	for _, o := range outputs {
 		if o.path == "" {
 			continue

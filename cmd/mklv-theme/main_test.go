@@ -285,3 +285,58 @@ func TestBuildModes(t *testing.T) {
 		t.Error("build accepted modes without the default mode")
 	}
 }
+
+func TestBuildFavicons(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	cfg := `{"mode": "dark", "modes": ["dark", "light"], "default": "a",
+  "cookie": {"name": "t", "domain": "example.com"},
+  "themes": [{"name": "a", "label": "A", "seed": "#f5a623"}, {"name": "b", "label": "B", "seed": "#1f7f58"}],
+  "favicon": {"template": "icon.svg", "dir": "out/icons", "url": "/static/icons/", "default": "out/favicon.svg"},
+  "out": {"script": "out/t.js"}}`
+	path := filepath.Join(dir, "themes.json")
+	if err := os.WriteFile(path, []byte(cfg), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	tmpl := `<svg><rect fill="{{primary-container}}"/></svg>`
+	if err := os.WriteFile(filepath.Join(dir, "icon.svg"), []byte(tmpl), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := run([]string{"build", path}, &bytes.Buffer{}); err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range []string{"a-dark.svg", "a-light.svg", "b-dark.svg", "b-light.svg"} {
+		b, err := os.ReadFile(filepath.Join(dir, "out", "icons", f))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if bytes.Contains(b, []byte("{{")) {
+			t.Errorf("%s still has a placeholder: %s", f, b)
+		}
+	}
+	def, err := os.ReadFile(filepath.Join(dir, "out", "favicon.svg"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	adark, err := os.ReadFile(filepath.Join(dir, "out", "icons", "a-dark.svg"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(def, adark) {
+		t.Error("the default favicon is not the default theme in the default mode")
+	}
+	js, err := os.ReadFile(filepath.Join(dir, "out", "t.js"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Contains(js, []byte(`"favicon": "/static/icons/",`)) {
+		t.Error("the script has no favicon URL")
+	}
+	bad := strings.Replace(cfg, `"/static/icons/"`, `"/static/icons"`, 1)
+	if err := os.WriteFile(path, []byte(bad), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := run([]string{"build", path}, &bytes.Buffer{}); err == nil {
+		t.Error("build accepted a favicon url with no trailing slash")
+	}
+}
