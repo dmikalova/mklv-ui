@@ -39,8 +39,9 @@ const CacheControl = "public, max-age=86400"
 type Option func(*config)
 
 type config struct {
-	policy string
-	extra  []string
+	policy   string
+	extra    []string
+	sitemaps []string
 }
 
 // Policy sets the base policy, Public or App. The default is Public.
@@ -53,6 +54,14 @@ func Extra(lines ...string) Option {
 	return func(c *config) { c.extra = append(c.extra, lines...) }
 }
 
+// Sitemap adds a "Sitemap:" line with the absolute URL of a sitemap, such
+// as "https://decks.keyforge.cards/sitemap.xml". A robots.txt is for one
+// host, so give the sitemap of the host that serves it. The line goes after
+// the groups, because it is not part of a group.
+func Sitemap(url string) Option {
+	return func(c *config) { c.sitemaps = append(c.sitemaps, url) }
+}
+
 // Text returns the policy with the options.
 func Text(opts ...Option) string {
 	c := config{policy: Public}
@@ -60,11 +69,19 @@ func Text(opts ...Option) string {
 		o(&c)
 	}
 
-	if len(c.extra) == 0 {
-		return c.policy
+	text := c.policy
+	if len(c.extra) > 0 {
+		text = strings.TrimRight(text, "\n") + "\n" + strings.Join(c.extra, "\n") + "\n"
 	}
 
-	return strings.TrimRight(c.policy, "\n") + "\n" + strings.Join(c.extra, "\n") + "\n"
+	if len(c.sitemaps) > 0 {
+		text = strings.TrimRight(text, "\n") + "\n\n"
+		for _, u := range c.sitemaps {
+			text += "Sitemap: " + u + "\n"
+		}
+	}
+
+	return text
 }
 
 // Handler serves the policy as robots.txt.

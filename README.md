@@ -361,11 +361,50 @@ mux.Handle("GET /robots.txt", robots.Handler())
   pages. No crawler gets access.
 - `robots.Extra(lines...)` adds lines to the end of the policy, such as
   `Allow: /og.jpg`. The last group of the public policy is `User-agent: *`.
+- `robots.Sitemap(url)` adds a `Sitemap:` line after the groups. Give the
+  absolute URL of the sitemap of the same host. A robots.txt is for one host,
+  so a server with two hosts serves a different robots.txt on each host.
 
 `robots.Middleware(h, robots.DefaultNoIndex...)` sets the `X-Robots-Tag`
 header. A URL with a query, or with a path that starts with one of the
 prefixes, gets `noindex, nofollow, noai, noimageai`. Other URLs get
 `noai, noimageai`.
+
+## Sitemap
+
+The `sitemap` package serves `/sitemap.xml` in the
+[sitemaps.org](https://www.sitemaps.org/protocol.html) format. A provider
+gives the list of URLs:
+
+```go
+h := sitemap.Handler(sitemap.Static(
+    sitemap.URL{Loc: "https://learn.keyforge.cards/"},
+    sitemap.URL{Loc: "https://learn.keyforge.cards/glossary", LastMod: built},
+))
+mux.Handle("GET "+sitemap.Path, h)
+mux.Handle("GET "+sitemap.PartPattern, h)
+mux.Handle("GET /robots.txt", robots.Handler(
+    robots.Sitemap("https://learn.keyforge.cards"+sitemap.Path),
+))
+```
+
+- `sitemap.Static(urls...)` is a fixed list, such as a list that the site
+  builds at start.
+- A `sitemap.Provider` func builds the list from the data of the site. The
+  handler calls it for each request. If it returns an error, the response is
+  500.
+- Each `Loc` must be an absolute `http` or `https` URL on the host of the
+  site. The handler escapes it for XML.
+- `LastMod` is optional. Give a real date, such as the date of the content or
+  of the deploy. A zero `LastMod` writes no `<lastmod>`. Do not invent one.
+- The response has `Content-Type: application/xml; charset=utf-8` and
+  `Cache-Control: public, max-age=86400`.
+
+One sitemap file holds at most 50,000 URLs and 50 MB. If the list is larger,
+`/sitemap.xml` is a sitemap index, and the parts are `/sitemaps/1.xml`,
+`/sitemaps/2.xml` and so on. The part URLs use the scheme and host of the
+first URL. Route `sitemap.PartPattern` too, so the parts work when the list
+grows. `sitemap.PartSize(n)` sets a smaller part size.
 
 ## Request limits
 

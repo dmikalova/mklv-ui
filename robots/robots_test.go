@@ -80,6 +80,26 @@ func TestExtra(t *testing.T) {
 	}
 }
 
+// TestSitemap checks that the Sitemap line goes after the groups and after
+// the extra lines, with a blank line before it.
+func TestSitemap(t *testing.T) {
+	const url = "https://decks.keyforge.cards/sitemap.xml"
+
+	got := get(t, robots.Handler(robots.Sitemap(url))).Body.String()
+	if got != robots.Public+"\nSitemap: "+url+"\n" {
+		t.Errorf("body = %q", got)
+	}
+
+	got = robots.Text(robots.Sitemap(url), robots.Extra("Allow: /og.jpg"))
+	if !strings.HasSuffix(got, "Disallow: /results\nAllow: /og.jpg\n\nSitemap: "+url+"\n") {
+		t.Errorf("Text = %q", got)
+	}
+
+	if strings.Count(got, "Sitemap:") != 1 {
+		t.Errorf("Text = %q", got)
+	}
+}
+
 func TestApp(t *testing.T) {
 	got := get(t, robots.Handler(robots.Policy(robots.App))).Body.String()
 	if got != robots.App || !strings.Contains(got, "User-agent: *\n") ||

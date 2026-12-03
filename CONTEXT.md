@@ -27,6 +27,9 @@
 | Mount     | A file tree that `static` serves under a name prefix, next to the files of the site.   |
 | Policy    | The robots.txt text: `Public` for a public site, `App` for an app host.                |
 | Robot tag | The `X-Robots-Tag` header. A query and the no-index paths get `noindex`.               |
+| Sitemap   | The list of the pages of one host in `/sitemap.xml`, with an optional real `lastmod`.  |
+| Part      | One file of a large sitemap, `/sitemaps/<n>.xml`. The index `/sitemap.xml` lists it.   |
+| Provider  | A func that gives the sitemap URLs, at start or for each request.                      |
 | Exempt    | A path prefix that the request limit skips, such as `/static/` or `/og/`.              |
 | Bucket    | A token bucket for each client IP for one action, such as a feedback message.          |
 | tz cookie | The IANA time zone of the reader. `assets/js/tz.js` writes it. `localday` reads it.    |
