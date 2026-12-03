@@ -16,6 +16,7 @@ Run `mage ci:fix && mage ci:check` before you call work done. It must print
 | `cmd/mklv-theme`  | The CLI: `build`, `preview`, `sample` and `seeds`            |
 | `static`          | Versioned static file URLs and the static file server        |
 | `robots`          | The shared robots.txt policy and the `X-Robots-Tag` header   |
+| `ratelimit`       | The request limits with the shared exempt paths, and buckets |
 
 ## Rules
 

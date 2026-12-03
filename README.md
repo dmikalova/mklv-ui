@@ -332,6 +332,26 @@ header. A URL with a query, or with a path that starts with one of the
 prefixes, gets `noindex, nofollow, noai, noimageai`. Other URLs get
 `noai, noimageai`.
 
+## Request limits
+
+The `ratelimit` package puts the routes of a site behind the per-IP request
+limits of project-standards `web/ratelimit`:
+
+```go
+return ratelimit.Wrap(compress.Wrap(securityHeaders(mux), compress.Default))
+```
+
+The limit skips the project-standards paths (`/static/`, `/health` and
+`/robots.txt`) and the paths in `SiteExempt`: `/favicon`, `/og.jpg` and
+`/og/`. Chat apps fetch the link preview images from a few shared IPs. Give
+the other paths of a site as arguments: `ratelimit.Wrap(h, "/manifest.webmanifest")`.
+Set `RATE_LIMIT_DISABLED=true` to turn the limit off.
+
+`ratelimit.NewBucket(every, burst)` gives a token bucket for each client IP
+for one action, such as a new random board or a feedback message.
+`Bucket.Allow(ip, n, now)` takes `n` tokens. `ratelimit.ClientIP(r)` gives the
+last `X-Forwarded-For` entry, which a client cannot forge.
+
 ## Development
 
 Run `mage ci:fix && mage ci:check`. It must print `ALL GREEN`.

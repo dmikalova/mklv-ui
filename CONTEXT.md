@@ -23,3 +23,5 @@
 | Mount     | A file tree that `static` serves under a name prefix, next to the files of the site.   |
 | Policy    | The robots.txt text: `Public` for a public site, `App` for an app host.                |
 | Robot tag | The `X-Robots-Tag` header. A query and the no-index paths get `noindex`.               |
+| Exempt    | A path prefix that the request limit skips, such as `/static/` or `/og/`.              |
+| Bucket    | A token bucket for each client IP for one action, such as a feedback message.          |
