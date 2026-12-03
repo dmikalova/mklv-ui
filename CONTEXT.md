@@ -32,6 +32,8 @@
 | Provider  | A func that gives the sitemap URLs, at start or for each request.                      |
 | Exempt    | A path prefix that the request limit skips, such as `/static/` or `/og/`.              |
 | Bucket    | A token bucket for each client IP for one action, such as a feedback message.          |
+| Headers   | The security headers that `httpx.Headers` sets on each response. HSTS is HTTPS only.   |
+| Trim      | The 301 redirect of `httpx.TrimSlash` from `/path/` to `/path`, with the query.        |
 | tz cookie | The IANA time zone of the reader. `assets/js/tz.js` writes it. `localday` reads it.    |
 | Local day | The date in the zone of the reader. It is never after the latest day.                  |
 | Latest    | The date at UTC+14. A later date has not started anywhere, so a site hides it.         |

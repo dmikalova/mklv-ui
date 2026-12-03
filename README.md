@@ -406,13 +406,65 @@ One sitemap file holds at most 50,000 URLs and 50 MB. If the list is larger,
 first URL. Route `sitemap.PartPattern` too, so the parts work when the list
 grows. `sitemap.PartSize(n)` sets a smaller part size.
 
+## Security headers and trailing slashes
+
+The `httpx` package holds the HTTP middleware that every site shares. Wrap
+the routes once. Put `Headers` outside `TrimSlash`, so a redirect gets the
+headers too:
+
+```go
+h := httpx.Headers(httpx.TrimSlash(mux))
+return ratelimit.Wrap(compress.Wrap(h, compress.Default))
+```
+
+`httpx.Headers(h, opts...)` sets these headers on each response:
+
+| Header                      | Value                                 |
+| --------------------------- | ------------------------------------- |
+| `X-Content-Type-Options`    | `nosniff`                             |
+| `Referrer-Policy`           | `strict-origin-when-cross-origin`     |
+| `X-Frame-Options`           | `DENY`                                |
+| `Strict-Transport-Security` | `max-age=63072000; includeSubDomains` |
+
+- The `Strict-Transport-Security` header is only on an HTTPS request:
+  `r.TLS` is set, or `X-Forwarded-Proto` is `https`. Cloud Run sets
+  `X-Forwarded-Proto`. `httpx.HTTPS(r)` gives the same test.
+- The options keep the differences of a site:
+
+| Option                   | Use                                                        |
+| ------------------------ | ---------------------------------------------------------- |
+| `WithReferrer(v)`        | Another `Referrer-Policy`, such as `no-referrer`           |
+| `WithFrame(v)`           | Another `X-Frame-Options`, such as `SAMEORIGIN`            |
+| `WithHSTS(v)`            | Another `Strict-Transport-Security`                        |
+| `With(name, value)`      | One more header, such as a `Content-Security-Policy`       |
+| `WithFunc(name, f)`      | One more header from the request, such as `X-Robots-Tag`   |
+
+An empty value turns a header off. `WithFunc` sets no header if `f`
+returns an empty value. For the robot tag of a public site:
+
+```go
+httpx.WithFunc("X-Robots-Tag", func(r *http.Request) string {
+    return robots.Tag(r, noIndex...)
+})
+```
+
+`httpx.TrimSlash(h, keep...)` sends a GET or HEAD request for `/path/` to
+`/path` with 301:
+
+- It keeps the query: `/syntax/?q=x` goes to `/syntax?q=x`.
+- `/` does not change. Other methods, such as POST, do not change.
+- A path under one of the `keep` prefixes does not change. Give the prefix
+  of a route that serves directories.
+- A path that is not clean, such as `//host/`, `/%5Chost/` or `/a/../b/`,
+  does not change. So the redirect never goes to another host.
+
 ## Request limits
 
 The `ratelimit` package puts the routes of a site behind the per-IP request
 limits of project-standards `web/ratelimit`:
 
 ```go
-return ratelimit.Wrap(compress.Wrap(securityHeaders(mux), compress.Default))
+return ratelimit.Wrap(compress.Wrap(httpx.Headers(httpx.TrimSlash(mux)), compress.Default))
 ```
 
 The limit skips the project-standards paths (`/static/`, `/health` and

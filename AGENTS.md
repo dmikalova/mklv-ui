@@ -18,6 +18,7 @@ Run `mage ci:fix && mage ci:check` before you call work done. It must print
 | `robots`          | The shared robots.txt policy and the `X-Robots-Tag` header   |
 | `sitemap`         | `/sitemap.xml` from a URL list, with an index and parts      |
 | `ratelimit`       | The request limits with the shared exempt paths, and buckets |
+| `httpx`           | The security headers and the trailing slash redirect         |
 | `assets`          | The browser files: `ui.js`, `ui.css`, `tz.js`, Datastar      |
 | `localday`        | The date of a reader from the `tz` cookie, up to UTC+14      |
 | `feedback`        | The feedback form handler and the Discord webhook sender     |
