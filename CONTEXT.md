@@ -21,3 +21,5 @@
 | Asset     | A static file of a site. Its URL has the version of the file.                          |
 | Version   | A short SHA-256 hash of a static file. The asset URL has it in `?v=`.                  |
 | Mount     | A file tree that `static` serves under a name prefix, next to the files of the site.   |
+| Policy    | The robots.txt text: `Public` for a public site, `App` for an app host.                |
+| Robot tag | The `X-Robots-Tag` header. A query and the no-index paths get `noindex`.               |

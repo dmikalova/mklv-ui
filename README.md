@@ -310,6 +310,28 @@ The cache lifetime depends on the URL:
 such as `mklv-ui/`. All the trees use the same base path. `static.Base(path)`
 changes the base path from `/static/`.
 
+## Crawler policy
+
+The `robots` package keeps the crawler policy of the sites. Change the policy
+here, and every site gets the change with the next release.
+
+```go
+mux.Handle("GET /robots.txt", robots.Handler())
+```
+
+- `robots.Public` is the default policy. Search engines can index the pages.
+  AI crawlers cannot. Search engines skip a URL with a query, `/api/`,
+  `/batch` and `/results`.
+- `robots.Policy(robots.App)` is for a host that serves an app and no public
+  pages. No crawler gets access.
+- `robots.Extra(lines...)` adds lines to the end of the policy, such as
+  `Allow: /og.jpg`. The last group of the public policy is `User-agent: *`.
+
+`robots.Middleware(h, robots.DefaultNoIndex...)` sets the `X-Robots-Tag`
+header. A URL with a query, or with a path that starts with one of the
+prefixes, gets `noindex, nofollow, noai, noimageai`. Other URLs get
+`noai, noimageai`.
+
 ## Development
 
 Run `mage ci:fix && mage ci:check`. It must print `ALL GREEN`.
