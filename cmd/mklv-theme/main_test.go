@@ -159,7 +159,7 @@ func writePNG(t *testing.T, path string, img image.Image) {
 func TestSample(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
-	// The top half is the seed color, the bottom half the accent color.
+	// The top half is the seed color, the bottom half the secondary color.
 	img := image.NewNRGBA(image.Rect(0, 0, 10, 10))
 	for x := range 10 {
 		for y := range 10 {
@@ -178,7 +178,8 @@ func TestSample(t *testing.T) {
 		t.Fatal(err)
 	}
 	samples := `{"themes": "themes.json",
-  "regions": {"seed": [0, 0, 1, 0.5], "accent": [0, 0.5, 1, 1]},
+  "regions": {"seed": {"box": [0, 0, 1, 0.5], "method": "vivid"},
+    "secondary": {"box": [0, 0.5, 1, 1], "method": "common"}},
   "images": {"a": ["card.png"]}}`
 	path := filepath.Join(dir, "samples.json")
 	if err := os.WriteFile(path, []byte(samples), 0o600); err != nil {
@@ -193,7 +194,7 @@ func TestSample(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, want := range []string{
-		`"seed": "#bd2222"`, `"accent": "#3a7c59"`, `"seed": "#f5a623"`, `"css": "t.css"`,
+		`"seed": "#bd2222"`, `"secondary": "#3a7c59"`, `"seed": "#f5a623"`, `"css": "t.css"`,
 	} {
 		if !bytes.Contains(b, []byte(want)) {
 			t.Errorf("themes.json has no %s:\n%s", want, b)
@@ -208,15 +209,17 @@ func TestSample(t *testing.T) {
 func TestSampleRejectsBadConfigs(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
+	writePNG(t, filepath.Join(dir, "card.png"), image.NewNRGBA(image.Rect(0, 0, 4, 4)))
 	themes := `{"mode": "dark", "default": "a", "cookie": {"name": "t", "domain": "example.com"},
   "themes": [{"name": "a", "label": "A", "seed": "#000000"}]}`
 	if err := os.WriteFile(filepath.Join(dir, "themes.json"), []byte(themes), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	for _, samples := range []string{
-		`{"themes": "themes.json", "regions": {"primary": [0, 0, 1, 1]}, "images": {}}`,
-		`{"themes": "themes.json", "regions": {"seed": [0, 0, 1, 1]}, "images": {"zz": []}}`,
-		`{"themes": "themes.json", "regions": {"seed": [0, 0, 1, 1]}, "images": {"a": ["none.png"]}}`,
+		`{"themes": "themes.json", "regions": {"primary": {"box": [0, 0, 1, 1], "method": "common"}}, "images": {}}`,
+		`{"themes": "themes.json", "regions": {"seed": {"box": [0, 0, 1, 1], "method": "common"}}, "images": {"zz": []}}`,
+		`{"themes": "themes.json", "regions": {"seed": {"box": [0, 0, 1, 1], "method": "common"}}, "images": {"a": ["none.png"]}}`,
+		`{"themes": "themes.json", "regions": {"seed": {"box": [0, 0, 1, 1], "method": "mean"}}, "images": {"a": ["card.png"]}}`,
 	} {
 		path := filepath.Join(dir, "samples.json")
 		if err := os.WriteFile(path, []byte(samples), 0o600); err != nil {
@@ -250,5 +253,35 @@ func TestPreview(t *testing.T) {
 	}
 	if err := run([]string{"preview", path}, &bytes.Buffer{}); err == nil {
 		t.Error("preview ran with no output path")
+	}
+}
+
+func TestBuildModes(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	cfg := `{"mode": "dark", "modes": ["dark", "light"], "default": "a",
+  "cookie": {"name": "t", "domain": "example.com"},
+  "themes": [{"name": "a", "label": "A", "seed": "#f5a623"}],
+  "out": {"css": "t.css", "script": "t.js"}}`
+	path := filepath.Join(dir, "themes.json")
+	if err := os.WriteFile(path, []byte(cfg), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := run([]string{"build", path}, &bytes.Buffer{}); err != nil {
+		t.Fatal(err)
+	}
+	css, err := os.ReadFile(filepath.Join(dir, "t.css"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Contains(css, []byte(`[data-theme="a"][data-mode="light"]`)) {
+		t.Error("the CSS has no light rule")
+	}
+	bad := strings.Replace(cfg, `["dark", "light"]`, `["light"]`, 1)
+	if err := os.WriteFile(path, []byte(bad), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := run([]string{"build", path}, &bytes.Buffer{}); err == nil {
+		t.Error("build accepted modes without the default mode")
 	}
 }

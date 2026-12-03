@@ -21,8 +21,8 @@ import (
 //	{
 //	  "themes": "themes.json",
 //	  "regions": {
-//	    "seed": [0.12, 0.545, 0.88, 0.58],
-//	    "accent": [0.40, 0.612, 0.60, 0.63]
+//	    "seed": {"box": [0.12, 0.545, 0.88, 0.58], "method": "vivid"},
+//	    "secondary": {"box": [0.37, 0.615, 0.43, 0.63], "method": "common"}
 //	  },
 //	  "images": {
 //	    "untamed": ["https://example.com/cards/388.webp", "cards/354.webp"]
@@ -30,16 +30,23 @@ import (
 //	}
 //
 // Themes is the path of the config file to update. Regions maps a color of a
-// Spec (seed, accent or neutral) to a theme.Region. Images maps a theme name
-// to its images: URLs, or paths. The paths are relative to the sample file.
+// Spec (seed, secondary, tertiary or neutral) to a region: a theme.Region box
+// and a theme.Method. Images maps a theme name to its images: URLs, or
+// paths. The paths are relative to the sample file.
 type sampleConfig struct {
 	Themes  string                  `json:"themes"`
-	Regions map[string]theme.Region `json:"regions"`
+	Regions map[string]sampleRegion `json:"regions"`
 	Images  map[string][]string     `json:"images"`
 }
 
+// sampleRegion is where and how sample reads one color.
+type sampleRegion struct {
+	Box    theme.Region `json:"box"`
+	Method theme.Method `json:"method"`
+}
+
 // sampleFields are the Spec colors that a region can set, in output order.
-var sampleFields = []string{"seed", "accent", "neutral"}
+var sampleFields = []string{"seed", "secondary", "tertiary", "neutral"}
 
 // sample reads each theme's images, samples each region, and writes the
 // colors into the themes config. The theme's Source becomes its first image,
@@ -88,7 +95,7 @@ func sample(path string, stdout io.Writer) error {
 			if !ok {
 				continue
 			}
-			s, err := theme.Sample(imgs, r)
+			s, err := theme.Sample(imgs, r.Box, r.Method)
 			if err != nil {
 				return fmt.Errorf("theme %s: %s: %w", name, field, err)
 			}
@@ -112,8 +119,10 @@ func sample(path string, stdout io.Writer) error {
 
 func specField(s *theme.Spec, field string) *string {
 	switch field {
-	case "accent":
-		return &s.Accent
+	case "secondary":
+		return &s.Secondary
+	case "tertiary":
+		return &s.Tertiary
 	case "neutral":
 		return &s.Neutral
 	default:

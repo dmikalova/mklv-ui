@@ -7,7 +7,8 @@ Tailwind. The first part is themes.
 
 The `theme` package makes named color themes from seed colors:
 
-1. A spec gives each theme a seed. It can also give an accent and a neutral.
+1. A spec gives each theme a seed. It can also give a secondary, a tertiary
+   and a neutral color. `accent` is the old name of `tertiary`.
 2. [Material Color Utilities](https://github.com/material-foundation/material-color-utilities)
    (the Go port, [`github.com/Nadim147c/material`](https://github.com/Nadim147c/material))
    makes a dynamic color scheme from the seeds.
@@ -26,6 +27,28 @@ The output is three files:
 
 The default theme's rule also matches `:root`, so a page without the script
 gets the default theme.
+
+With the `fidelity` variant, the containers keep the input colors:
+`--primary-container` is the seed, and `--secondary-container` and
+`--tertiary-container` are the secondary and tertiary colors. The text on
+each container is a tone of the same color, with at least 4.5:1 contrast.
+
+### Light and dark modes
+
+`mode` is the default mode. `modes` lists every mode to build, the default
+mode too:
+
+```json
+{ "mode": "dark", "modes": ["dark", "light"] }
+```
+
+- A theme in the default mode matches `[data-theme="name"]`.
+- A theme in another mode matches `[data-theme="name"][data-mode="light"]`.
+- The script sets `data-mode` from the `<cookie.name>-mode` cookie. With no
+  cookie, the mode is the default mode, so a site can build a light mode
+  before it shows a mode picker.
+- A `<select data-mode-picker>` gets the modes and `system`. `system` follows
+  the reader's system setting.
 
 ### Build a site's themes
 
@@ -48,7 +71,7 @@ Write a config file. The `out` paths are relative to it.
       "name": "untamed",
       "label": "Untamed",
       "seed": "#d46932",
-      "accent": "#1f7f58"
+      "secondary": "#1f7f58"
     }
   ],
   "out": {
@@ -82,8 +105,8 @@ Add a picker. The script fills it with the themes.
 <label>Theme <select data-theme-picker></select></label>
 ```
 
-Other components can use `globalThis.mklvTheme`: `themes`, `get()` and
-`set(name)`.
+Other components can use `globalThis.mklvTheme`: `themes`, `modes`, `get()`,
+`set(name)`, `getMode()` and `setMode(mode)`.
 
 ### Share the choice across sites
 
@@ -161,8 +184,9 @@ the title banner of a card frame. Write a sample file:
 {
   "themes": "themes.json",
   "regions": {
-    "seed": [0.12, 0.545, 0.88, 0.58],
-    "accent": [0.4, 0.612, 0.6, 0.63]
+    "seed": { "box": [0.12, 0.545, 0.88, 0.58], "method": "vivid" },
+    "secondary": { "box": [0.37, 0.615, 0.43, 0.63], "method": "common" },
+    "tertiary": { "box": [0.1, 0.66, 0.9, 0.9], "method": "common" }
   },
   "images": {
     "untamed": [
@@ -175,8 +199,11 @@ the title banner of a card frame. Write a sample file:
 
 - `themes` is the config file to update. The path is relative to the sample
   file.
-- `regions` maps a theme color (`seed`, `accent` or `neutral`) to a box:
-  `[x0, y0, x1, y1]`, as fractions of the image's width and height.
+- `regions` maps a theme color (`seed`, `secondary`, `tertiary` or
+  `neutral`) to a region:
+  - `box` is `[x0, y0, x1, y1]`, as fractions of the image's width and
+    height.
+  - `method` is how the command picks one color in the box.
 - `images` maps a theme name to its images: URLs, or paths relative to the
   sample file.
 
@@ -186,10 +213,17 @@ Run the command:
 go run github.com/dmikalova/mklv-ui/cmd/mklv-theme@latest sample samples.json
 ```
 
-For each theme and region, the command puts the region's pixels of all the
-theme's images together. The color is the seed of the heaviest hue family,
-so white text and dark shading do not count. If the region has no hue
-family, such as a gray band, the color is the most common cluster. The
+For each theme and region, the command puts the box's pixels of all the
+theme's images together and splits them into clusters. The color is the
+average of one cluster's pixels, not one pixel. The method picks the
+cluster:
+
+| Method   | Cluster                                     | Use it for                                     |
+| -------- | ------------------------------------------- | ---------------------------------------------- |
+| `vivid`  | The heaviest hue family: large and colorful | A colorful area with text or shading on it     |
+| `common` | The most pixels, gray or not                | A patch of one color, also a gray or pale one  |
+
+If a `vivid` box has no hue family, the command picks like `common`. The
 command writes the colors into the config file, and sets the theme's
 `source` to its first image URL. Then run `build`.
 

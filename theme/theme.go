@@ -38,7 +38,10 @@ type Variant string
 
 // The variants. The Material documentation describes each one.
 const (
-	TonalSpot  Variant = "tonal-spot"
+	TonalSpot Variant = "tonal-spot"
+	// Fidelity keeps the input colors: primary-container is the seed, and
+	// secondary-container and tertiary-container are the Secondary and
+	// Tertiary colors, if the Spec sets them.
 	Fidelity   Variant = "fidelity"
 	Vibrant    Variant = "vibrant"
 	Content    Variant = "content"
@@ -63,8 +66,13 @@ type Spec struct {
 	Label string `json:"label"`
 	// Seed is the key color, as #rrggbb. The primary roles come from it.
 	Seed string `json:"seed"`
-	// Accent is an optional color, as #rrggbb. If set, the tertiary roles
+	// Secondary is an optional color, as #rrggbb. If set, the secondary
+	// roles take its hue and chroma in place of a muted seed.
+	Secondary string `json:"secondary,omitempty"`
+	// Tertiary is an optional color, as #rrggbb. If set, the tertiary roles
 	// take its hue and chroma in place of a hue that Material picks.
+	Tertiary string `json:"tertiary,omitempty"`
+	// Accent is the old name of Tertiary. Set one of them, not both.
 	Accent string `json:"accent,omitempty"`
 	// Neutral is an optional color, as #rrggbb. If set, the surface and
 	// outline roles take its hue, and its chroma up to NeutralChromaMax,
@@ -115,13 +123,24 @@ func Build(s Spec, m Mode) (Theme, error) {
 	if err != nil {
 		return Theme{}, fmt.Errorf("theme %s: seed: %w", s.Name, err)
 	}
-	accent, err := parseOptionalHex(s.Accent)
-	if err != nil {
-		return Theme{}, fmt.Errorf("theme %s: accent: %w", s.Name, err)
+	if s.Accent != "" && s.Tertiary != "" {
+		return Theme{}, fmt.Errorf("theme %s: set tertiary or accent, not both", s.Name)
 	}
-	neutral, err := parseOptionalHex(s.Neutral)
-	if err != nil {
-		return Theme{}, fmt.Errorf("theme %s: neutral: %w", s.Name, err)
+	in := inputs{seed: seed}
+	for _, o := range []struct {
+		name string
+		hex  string
+		to   **color.ARGB
+	}{
+		{"secondary", s.Secondary, &in.secondary},
+		{"tertiary", s.Tertiary + s.Accent, &in.tertiary},
+		{"neutral", s.Neutral, &in.neutral},
+	} {
+		c, err := parseOptionalHex(o.hex)
+		if err != nil {
+			return Theme{}, fmt.Errorf("theme %s: %s: %w", s.Name, o.name, err)
+		}
+		*o.to = c
 	}
 	if s.Variant == "" {
 		s.Variant = TonalSpot
@@ -136,7 +155,7 @@ func Build(s Spec, m Mode) (Theme, error) {
 			Spec:     s,
 			Mode:     m,
 			Contrast: level,
-			Colors:   colors(seed, accent, neutral, variant, m, level),
+			Colors:   colors(in, s.Variant, variant, m, level),
 		}
 		failures = Check(t)
 		if len(failures) == 0 {
@@ -177,27 +196,30 @@ func BuildAll(specs []Spec, m Mode) ([]Theme, error) {
 	return themes, errors.Join(errs...)
 }
 
-func colors(
-	seed color.ARGB,
-	accent, neutral *color.ARGB,
-	v dynamic.Variant,
-	m Mode,
-	level float64,
-) map[Role]string {
+// inputs are a Spec's parsed colors. A nil color is not set.
+type inputs struct {
+	seed                         color.ARGB
+	secondary, tertiary, neutral *color.ARGB
+}
+
+func colors(in inputs, sv Variant, v dynamic.Variant, m Mode, level float64) map[Role]string {
 	// The palettes are in Material's order: primary, secondary, tertiary,
 	// neutral, neutral variant. A nil palette comes from the seed.
 	opt := make([]*palettes.TonalPalette, 5)
-	if accent != nil {
-		opt[2] = palettes.NewFromARGB(*accent)
+	if in.secondary != nil {
+		opt[1] = palettes.NewFromARGB(*in.secondary)
 	}
-	if neutral != nil {
-		h := neutral.ToHct()
+	if in.tertiary != nil {
+		opt[2] = palettes.NewFromARGB(*in.tertiary)
+	}
+	if in.neutral != nil {
+		h := in.neutral.ToHct()
 		c := min(h.Chroma, NeutralChromaMax)
 		opt[3] = palettes.FromHueAndChroma(h.Hue, c)
 		opt[4] = palettes.FromHueAndChroma(h.Hue, c+4)
 	}
 	scheme := dynamic.NewDynamicScheme(
-		seed.ToHct(), v, level, m == Dark,
+		in.seed.ToHct(), v, level, m == Dark,
 		dynamic.PlatformPhone, dynamic.Version2021, opt...,
 	)
 	all := scheme.ToColorMap()
@@ -205,7 +227,37 @@ func colors(
 	for _, r := range Roles {
 		out[r] = hex(all[r.material()].GetArgb(scheme))
 	}
+	if sv == Fidelity {
+		keep(out, in.secondary, SecondaryContainer, OnSecondaryContainer)
+		keep(out, in.tertiary, TertiaryContainer, OnTertiaryContainer)
+	}
 	return out
+}
+
+// keep sets a container role to the input color itself, as Material's
+// fidelity variant does for the seed and primary-container. The text role
+// on it is the tone of the color's palette, 0 to 100, with the most
+// contrast that keeps the color's hue: the first of 90, 95 and 100 (on a
+// dark color) or 10, 5 and 0 (on a light one) that reaches TextMin.
+func keep(out map[Role]string, c *color.ARGB, container, on Role) {
+	if c == nil {
+		return
+	}
+	bg := hex(*c)
+	p := palettes.NewFromARGB(*c)
+	tones := []float64{10, 5, 0}
+	if Ratio("#ffffff", bg) > Ratio("#000000", bg) {
+		tones = []float64{90, 95, 100}
+	}
+	var fg string
+	for _, t := range tones {
+		fg = hex(p.Tone(t))
+		if Ratio(fg, bg) >= TextMin {
+			break
+		}
+	}
+	out[container] = bg
+	out[on] = fg
 }
 
 func parseHex(s string) (color.ARGB, error) {

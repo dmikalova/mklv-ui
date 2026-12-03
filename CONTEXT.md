@@ -1,17 +1,20 @@
 # Context
 
-| Term     | Meaning                                                                                  |
-| -------- | ---------------------------------------------------------------------------------------- |
-| Seed     | The key color of a theme. The primary roles come from it.                                |
-| Accent   | An optional color for the tertiary roles.                                                |
-| Neutral  | An optional color for the surface and outline roles.                                     |
-| Role     | A named color that a page uses, such as `surface` or `on-primary`. A Material role.      |
-| Theme    | The color of every role for one spec in one mode.                                        |
-| Pair     | A foreground role on a background role, with the minimum WCAG contrast ratio.            |
-| Variant  | The Material scheme variant. It decides how much of the seed chroma the roles keep.      |
-| Cluster  | A group of near colors in an image, with its share of the opaque pixels.                 |
-| Family   | Clusters with near hues. Its weight is the sum of share times chroma.                    |
-| Region   | A box in an image, as fractions of its width and height. `sample` reads a color there.   |
-| Source   | An optional image URL that the colors of a theme come from. The preview shows it.        |
-| Picker   | A `<select data-theme-picker>` that the script fills and binds.                          |
-| Chunk    | One file of the emoji font, with the `unicode-range` of the code points in it.           |
+| Term      | Meaning                                                                                |
+| --------- | -------------------------------------------------------------------------------------- |
+| Seed      | The key color of a theme. The primary roles come from it.                              |
+| Secondary | An optional color for the secondary roles.                                             |
+| Tertiary  | An optional color for the tertiary roles. Accent is its old name.                      |
+| Mode      | Dark or light. A site builds a default mode, and can build the other one.              |
+| Method    | How `sample` picks one color in a region: `vivid` or `common`.                         |
+| Neutral   | An optional color for the surface and outline roles.                                   |
+| Role      | A named color that a page uses, such as `surface` or `on-primary`. A Material role.    |
+| Theme     | The color of every role for one spec in one mode.                                      |
+| Pair      | A foreground role on a background role, with the minimum WCAG contrast ratio.          |
+| Variant   | The Material scheme variant. It decides how much of the seed chroma the roles keep.    |
+| Cluster   | A group of near colors in an image, with its share of the opaque pixels.               |
+| Family    | Clusters with near hues. Its weight is the sum of share times chroma.                  |
+| Region    | A box in an image, as fractions of its width and height. `sample` reads a color there. |
+| Source    | An optional image URL that the colors of a theme come from. The preview shows it.      |
+| Picker    | A `<select data-theme-picker>` that the script fills and binds.                        |
+| Chunk     | One file of the emoji font, with the `unicode-range` of the code points in it.         |

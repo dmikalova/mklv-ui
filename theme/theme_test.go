@@ -140,7 +140,7 @@ func TestWriteCSS(t *testing.T) {
 	t.Parallel()
 	themes := testThemes(t)
 	var b bytes.Buffer
-	if err := WriteCSS(&b, themes, "default"); err != nil {
+	if err := WriteCSS(&b, themes, "default", Dark); err != nil {
 		t.Fatal(err)
 	}
 	css := b.String()
@@ -158,7 +158,7 @@ func TestWriteCSS(t *testing.T) {
 	if n := strings.Count(css, "--primary:"); n != 2 {
 		t.Errorf("CSS sets --primary %d times, want 2", n)
 	}
-	if err := WriteCSS(&b, themes, "nope"); err == nil {
+	if err := WriteCSS(&b, themes, "nope", Dark); err == nil {
 		t.Error("WriteCSS accepted an unknown default")
 	}
 }
@@ -185,6 +185,7 @@ func TestWriteScript(t *testing.T) {
 		&b,
 		themes,
 		"default",
+		Dark,
 		Cookie{Name: "kf-theme", Domain: "keyforge.cards"},
 	); err != nil {
 		t.Fatal(err)
@@ -206,10 +207,10 @@ func TestWriteScript(t *testing.T) {
 	if strings.Contains(js, "CONFIG") {
 		t.Error("script still contains the CONFIG placeholder")
 	}
-	if err := WriteScript(&b, themes, "default", Cookie{Name: "a cookie"}); err == nil {
+	if err := WriteScript(&b, themes, "default", Dark, Cookie{Name: "a cookie"}); err == nil {
 		t.Error("WriteScript accepted a bad cookie name")
 	}
-	if err := WriteScript(&b, themes, "nope", Cookie{Name: "a"}); err == nil {
+	if err := WriteScript(&b, themes, "nope", Dark, Cookie{Name: "a"}); err == nil {
 		t.Error("WriteScript accepted an unknown default")
 	}
 }
@@ -335,7 +336,7 @@ func TestSample(t *testing.T) {
 		testBanner(imgcolor.NRGBA{0xbd, 0x22, 0x22, 0xff}),
 	}
 	// The banner: the white text has no chroma, so the red wins.
-	s, err := Sample(imgs, Region{0, 0, 1, 0.5})
+	s, err := Sample(imgs, Region{0, 0, 1, 0.5}, Vivid)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -343,7 +344,7 @@ func TestSample(t *testing.T) {
 		t.Errorf("banner = %+v, want #bd2222", s)
 	}
 	// The gray band has no hue family, so Sample gives its most common color.
-	s, err = Sample(imgs, Region{0, 0.5, 1, 1})
+	s, err = Sample(imgs, Region{0, 0.5, 1, 1}, Vivid)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -356,11 +357,11 @@ func TestSampleRejectsBadRegions(t *testing.T) {
 	t.Parallel()
 	imgs := []image.Image{testBanner(imgcolor.NRGBA{0xbd, 0x22, 0x22, 0xff})}
 	for _, r := range []Region{{0.5, 0, 0.5, 1}, {0, 0, 1.5, 1}, {-0.1, 0, 1, 1}} {
-		if _, err := Sample(imgs, r); err == nil {
+		if _, err := Sample(imgs, r, Common); err == nil {
 			t.Errorf("Sample accepted region %v", r)
 		}
 	}
-	if _, err := Sample(nil, Region{0, 0, 1, 1}); err == nil {
+	if _, err := Sample(nil, Region{0, 0, 1, 1}, Common); err == nil {
 		t.Error("Sample accepted no images")
 	}
 }
@@ -368,7 +369,7 @@ func TestSampleRejectsBadRegions(t *testing.T) {
 func TestWritePreviewShowsTheSource(t *testing.T) {
 	t.Parallel()
 	themes, err := BuildAll([]Spec{{
-		Name: "a", Label: "A", Seed: "#bd2222", Accent: "#f17241",
+		Name: "a", Label: "A", Seed: "#bd2222", Secondary: "#3a7c59", Tertiary: "#f17241",
 		Source: "https://example.com/card.webp?a=1&b=2",
 	}}, Dark)
 	if err != nil {
@@ -379,10 +380,188 @@ func TestWritePreviewShowsTheSource(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, want := range []string{
-		`src="https://example.com/card.webp?a=1&amp;b=2"`, "seed #bd2222", "accent #f17241",
+		`src="https://example.com/card.webp?a=1&amp;b=2"`, "seed #bd2222", "secondary #3a7c59", "tertiary #f17241",
 	} {
 		if !bytes.Contains(b.Bytes(), []byte(want)) {
 			t.Errorf("preview has no %q", want)
 		}
+	}
+}
+
+// Fidelity keeps the secondary and tertiary inputs as their containers,
+// with readable text on them. Other variants make their own containers.
+func TestFidelityKeepsTheInputColors(t *testing.T) {
+	t.Parallel()
+	spec := Spec{
+		Name: "a", Seed: "#b92d2e", Secondary: "#a5a9ac", Tertiary: "#e9dab8",
+		Variant: Fidelity,
+	}
+	for _, m := range []Mode{Dark, Light} {
+		th, err := Build(spec, m)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if th.Colors[SecondaryContainer] != "#a5a9ac" ||
+			th.Colors[TertiaryContainer] != "#e9dab8" {
+			t.Errorf("%s: containers = %s, %s; want the inputs", m,
+				th.Colors[SecondaryContainer], th.Colors[TertiaryContainer])
+		}
+		for _, p := range [][2]Role{
+			{OnSecondaryContainer, SecondaryContainer},
+			{OnTertiaryContainer, TertiaryContainer},
+		} {
+			if r := Ratio(th.Colors[p[0]], th.Colors[p[1]]); r < TextMin {
+				t.Errorf("%s: %s on %s is %.2f:1", m, p[0], p[1], r)
+			}
+		}
+	}
+	spec.Variant = TonalSpot
+	th, err := Build(spec, Dark)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if th.Colors[SecondaryContainer] == "#a5a9ac" {
+		t.Error("tonal-spot kept the secondary input as its container")
+	}
+}
+
+// The secondary input sets the secondary hue.
+func TestSecondary(t *testing.T) {
+	t.Parallel()
+	th, err := Build(Spec{Name: "a", Seed: "#b2472d", Secondary: "#4f8567"}, Dark)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, _ := parseHex(th.Colors[Secondary])
+	b, _ := parseHex("#4f8567")
+	if d := hueDistance(a.ToHct().Hue, b.ToHct().Hue); d > 15 {
+		t.Errorf("secondary %s is %.0f degrees from the input", th.Colors[Secondary], d)
+	}
+}
+
+func TestTertiaryAndAccentConflict(t *testing.T) {
+	t.Parallel()
+	_, err := Build(Spec{Name: "a", Seed: "#b2472d", Tertiary: "#4f8567", Accent: "#4f8567"}, Dark)
+	if err == nil {
+		t.Error("Build accepted both tertiary and accent")
+	}
+}
+
+func testModeThemes(t *testing.T) []Theme {
+	t.Helper()
+	specs := []Spec{
+		{Name: "dis", Label: "Dis", Seed: "#ce2e74"},
+		{Name: "default", Label: "Default", Seed: "#f5a623"},
+	}
+	dark, err := BuildAll(specs, Dark)
+	if err != nil {
+		t.Fatal(err)
+	}
+	light, err := BuildAll(specs, Light)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return append(dark, light...)
+}
+
+func TestWriteCSSModes(t *testing.T) {
+	t.Parallel()
+	var b bytes.Buffer
+	if err := WriteCSS(&b, testModeThemes(t), "default", Dark); err != nil {
+		t.Fatal(err)
+	}
+	css := b.String()
+	order := []string{
+		":root,\n[data-theme=\"default\"] {",
+		"\n[data-theme=\"dis\"] {",
+		":root[data-mode=\"light\"],\n[data-theme=\"default\"][data-mode=\"light\"] {",
+		"\n[data-theme=\"dis\"][data-mode=\"light\"] {",
+	}
+	at := -1
+	for _, want := range order {
+		i := strings.Index(css, want)
+		if i < 0 {
+			t.Fatalf("CSS does not contain %q", want)
+		}
+		// :root[data-mode] has the specificity of [data-theme][data-mode],
+		// so the default theme must come first.
+		if i < at {
+			t.Errorf("%q is out of order", want)
+		}
+		at = i
+	}
+	if !strings.Contains(css, "color-scheme: light;") {
+		t.Error("CSS has no light color scheme")
+	}
+	if err := WriteCSS(&b, testModeThemes(t), "default", "sepia"); err == nil {
+		t.Error("WriteCSS accepted a mode with no themes")
+	}
+	partial := testModeThemes(t)[:3]
+	if err := WriteCSS(&b, partial, "default", Dark); err == nil {
+		t.Error("WriteCSS accepted a mode with no default theme")
+	}
+}
+
+func TestWriteScriptModes(t *testing.T) {
+	t.Parallel()
+	var b bytes.Buffer
+	err := WriteScript(&b, testModeThemes(t), "default", Dark, Cookie{Name: "kf-theme"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	js := b.String()
+	for _, want := range []string{
+		`"mode": "dark",`, `"modes": ["dark", "light"],`, "data-mode-picker", "setMode",
+	} {
+		if !strings.Contains(js, want) {
+			t.Errorf("script does not contain %q", want)
+		}
+	}
+	// Each theme is listed once, not once per mode.
+	if n := strings.Count(js, `["dis", "Dis"]`); n != 1 {
+		t.Errorf("script lists dis %d times, want 1", n)
+	}
+}
+
+func TestWritePreviewPairsTheModes(t *testing.T) {
+	t.Parallel()
+	var b bytes.Buffer
+	if err := WritePreview(&b, testModeThemes(t)); err != nil {
+		t.Fatal(err)
+	}
+	page := b.String()
+	if n := strings.Count(page, `<div class="pair">`); n != 2 {
+		t.Errorf("preview has %d theme rows, want 2", n)
+	}
+	if n := strings.Count(page, `<section class="t"`); n != 4 {
+		t.Errorf("preview has %d tiles, want 4", n)
+	}
+}
+
+// 70% gray and 30% red: Common reads the gray, Vivid reads the red.
+func TestSampleMethods(t *testing.T) {
+	t.Parallel()
+	img := image.NewNRGBA(image.Rect(0, 0, 10, 10))
+	for x := range 10 {
+		for y := range 10 {
+			c := imgcolor.NRGBA{0xa5, 0xa9, 0xac, 0xff}
+			if x >= 7 {
+				c = imgcolor.NRGBA{0x7f, 0x28, 0x24, 0xff}
+			}
+			img.Set(x, y, c)
+		}
+	}
+	imgs := []image.Image{img}
+	for m, want := range map[Method]string{Common: "#a5a9ac", Vivid: "#7f2824"} {
+		s, err := Sample(imgs, Region{0, 0, 1, 1}, m)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if s.Color != want {
+			t.Errorf("%s = %s, want %s", m, s.Color, want)
+		}
+	}
+	if _, err := Sample(imgs, Region{0, 0, 1, 1}, "median"); err == nil {
+		t.Error("Sample accepted an unknown method")
 	}
 }

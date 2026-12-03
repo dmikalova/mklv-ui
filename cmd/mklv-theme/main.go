@@ -10,6 +10,7 @@
 //
 //	{
 //	  "mode": "dark",
+//	  "modes": ["dark", "light"],
 //	  "default": "default",
 //	  "variant": "fidelity",
 //	  "cookie": {"name": "kf-theme", "domain": "keyforge.cards"},
@@ -42,8 +43,12 @@ import (
 )
 
 type config struct {
-	Mode    theme.Mode `json:"mode"`
-	Default string     `json:"default"`
+	// Mode is the default mode.
+	Mode theme.Mode `json:"mode"`
+	// Modes are all the modes to build, the default mode too. If it is
+	// empty, only the default mode is built.
+	Modes   []theme.Mode `json:"modes,omitempty"`
+	Default string       `json:"default"`
 	// Variant is the variant of every theme that does not set its own.
 	Variant theme.Variant `json:"variant,omitempty"`
 	Cookie  theme.Cookie  `json:"cookie"`
@@ -128,8 +133,21 @@ func loadConfig(cfg config) (config, []theme.Theme, error) {
 			specs[i].Variant = cfg.Variant
 		}
 	}
-	themes, err := theme.BuildAll(specs, cfg.Mode)
-	return cfg, themes, err
+	modes := cfg.Modes
+	if len(modes) == 0 {
+		modes = []theme.Mode{cfg.Mode}
+	}
+	if !slices.Contains(modes, cfg.Mode) {
+		return cfg, nil, fmt.Errorf("modes %v do not have the default mode %q", modes, cfg.Mode)
+	}
+	var themes []theme.Theme
+	var errs []error
+	for _, m := range modes {
+		ts, err := theme.BuildAll(specs, m)
+		themes = append(themes, ts...)
+		errs = append(errs, err)
+	}
+	return cfg, themes, errors.Join(errs...)
 }
 
 // preview builds the themes of a config file and writes only the preview
@@ -168,14 +186,20 @@ func build(path string, stdout io.Writer) error {
 		write func(io.Writer) error
 	}{
 		{cfg.Out.CSS, func(w io.Writer) error {
-			if err := theme.WriteCSS(w, themes, cfg.Default); err != nil || cfg.Emoji == nil {
+			if err := theme.WriteCSS(
+				w,
+				themes,
+				cfg.Default,
+				cfg.Mode,
+			); err != nil ||
+				cfg.Emoji == nil {
 				return err
 			}
 			return theme.WriteEmojiCSS(w, cfg.Emoji.URL)
 		}},
 		{
 			cfg.Out.Script,
-			func(w io.Writer) error { return theme.WriteScript(w, themes, cfg.Default, cfg.Cookie) },
+			func(w io.Writer) error { return theme.WriteScript(w, themes, cfg.Default, cfg.Mode, cfg.Cookie) },
 		},
 		{cfg.Out.Tailwind, theme.WriteTailwind},
 		{cfg.Out.Preview, func(w io.Writer) error { return theme.WritePreview(w, themes) }},
@@ -196,8 +220,9 @@ func build(path string, stdout io.Writer) error {
 		if t.Contrast > 0 {
 			_, _ = fmt.Fprintf(
 				stdout,
-				"%s: raised the contrast level to %.2f\n",
+				"%s (%s): raised the contrast level to %.2f\n",
 				t.Name,
+				t.Mode,
 				t.Contrast,
 			)
 		}

@@ -95,33 +95,59 @@ func (r Region) valid() bool {
 	return r[0] < r[2] && r[1] < r[3]
 }
 
-// sampleClusters is the number of clusters that Sample looks for. A region
-// is a small, flat area, such as a banner, so a few clusters hold its color,
-// its shading and the text on it.
-const sampleClusters = 8
+// Method is how Sample chooses one color from a region's clusters.
+type Method string
 
-// Sample returns the main color of the same region in each image. Use it
-// to read a color that a set of images share at one place, such as the
-// title banner of a card frame. It puts the region's pixels of all the
-// images together, then:
-//
-//   - returns the Seed of the heaviest hue family (see Families), so white
-//     text and dark shading on the region do not count;
-//   - or, if the region has no hue family, returns the most common cluster.
-func Sample(imgs []image.Image, r Region) (Swatch, error) {
+// The methods.
+const (
+	// Vivid picks the Seed of the heaviest hue family (see Families): the
+	// large, colorful part. White text, gray edges and dark shading do not
+	// count. If the region has no hue family, it works like Common. Use it
+	// for a colorful area with text on it, such as a title banner.
+	Vivid Method = "vivid"
+	// Common picks the cluster with the most pixels, gray or not. Use it for
+	// a patch that one color fills, gray or pale ones too, such as a gray
+	// band or the background of a text box.
+	Common Method = "common"
+)
+
+// The number of clusters that Sample splits a region into. Common uses few
+// clusters, so a gradient stays one cluster: the color, its edges, and a
+// little text. Vivid uses more, so text and shading split from the color.
+const (
+	commonClusters = 3
+	vividClusters  = 8
+)
+
+// Sample returns one color of the same region in each image. Use it to read
+// a color that a set of images share at one place, such as the title banner
+// of a card frame. It puts the region's pixels of all the images together,
+// splits them into clusters, and chooses one cluster with the Method. The
+// color is the average of the cluster's pixels, not one pixel.
+func Sample(imgs []image.Image, r Region, m Method) (Swatch, error) {
 	if !r.valid() {
 		return Swatch{}, fmt.Errorf("bad region %v", r)
+	}
+	n := commonClusters
+	switch m {
+	case Common:
+	case Vivid:
+		n = vividClusters
+	default:
+		return Swatch{}, fmt.Errorf("unknown sample method %q", m)
 	}
 	var px []color.ARGB
 	for _, img := range imgs {
 		px = pixels(px, img, r.Rect(img.Bounds()))
 	}
-	all := swatches(px, sampleClusters)
+	all := swatches(px, n)
 	if len(all) == 0 {
 		return Swatch{}, fmt.Errorf("region %v has no opaque pixels", r)
 	}
-	if fs := Families(all); len(fs) > 0 {
-		return fs[0].Seed, nil
+	if m == Vivid {
+		if fs := Families(all); len(fs) > 0 {
+			return fs[0].Seed, nil
+		}
 	}
 	return all[0], nil
 }

@@ -13,7 +13,7 @@ Run `mage ci:fix && mage ci:check` before you call work done. It must print
 | Path              | Role                                                         |
 | ----------------- | ------------------------------------------------------------ |
 | `theme`           | Specs to themes, the contrast checks, the CSS and the script |
-| `cmd/mklv-theme`  | The CLI: `build` a site's themes, read `seeds` from images   |
+| `cmd/mklv-theme`  | The CLI: `build`, `preview`, `sample` and `seeds`            |
 
 ## Rules
 
