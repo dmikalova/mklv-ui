@@ -1,7 +1,7 @@
 # mklv-ui
 
 The shared UI framework for my sites. The sites use templ, Datastar and
-Tailwind. The first part is themes.
+Tailwind. It has the themes and the Go packages that the site servers share.
 
 ## Themes
 
@@ -276,6 +276,39 @@ line gives a seed and an accent:
   share × chroma over its clusters.
 - The accent comes from the second family, if it weighs at least 20% of the
   first.
+
+## Static files
+
+The `static` package serves the static files of a site with versioned URLs.
+Embed the static directory and make one `Files` value:
+
+```go
+//go:embed static
+var embedded embed.FS
+
+var Files = static.New(must(fs.Sub(embedded, "static")))
+```
+
+- `Files.Asset("css/app.css")` gives `/static/css/app.css?v=<version>`. The
+  version is a short SHA-256 hash of the file. A deploy that changes a file
+  changes its URL.
+- `Files.HasAsset(name)` tells if the file exists.
+- `Files.Handler()` serves the files. Route the base path to it:
+  `mux.Handle("GET /static/", Files.Handler())`.
+- `Files.File(name)` serves one file at a fixed URL, such as `/favicon.svg`
+  or `/manifest.webmanifest`.
+
+The cache lifetime depends on the URL:
+
+| URL                                | `Cache-Control`                       |
+| ---------------------------------- | ------------------------------------- |
+| The current version of the file    | `public, max-age=31536000, immutable` |
+| No version, an old version, `File` | `public, max-age=3600`                |
+| A name that is not a file          | 404                                   |
+
+`static.Mount(prefix, fsys)` adds another file tree under a name prefix,
+such as `mklv-ui/`. All the trees use the same base path. `static.Base(path)`
+changes the base path from `/static/`.
 
 ## Development
 

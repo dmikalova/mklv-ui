@@ -18,3 +18,6 @@
 | Source    | An optional image URL that the colors of a theme come from. The preview shows it.      |
 | Picker    | A `<select data-theme-picker>` that the script fills and binds.                        |
 | Chunk     | One file of the emoji font, with the `unicode-range` of the code points in it.         |
+| Asset     | A static file of a site. Its URL has the version of the file.                          |
+| Version   | A short SHA-256 hash of a static file. The asset URL has it in `?v=`.                  |
+| Mount     | A file tree that `static` serves under a name prefix, next to the files of the site.   |
