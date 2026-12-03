@@ -17,6 +17,8 @@ Run `mage ci:fix && mage ci:check` before you call work done. It must print
 | `static`          | Versioned static file URLs and the static file server        |
 | `robots`          | The shared robots.txt policy and the `X-Robots-Tag` header   |
 | `ratelimit`       | The request limits with the shared exempt paths, and buckets |
+| `assets`          | The embedded browser scripts, such as `js/tz.js`             |
+| `localday`        | The date of a reader from the `tz` cookie, up to UTC+14      |
 
 ## Rules
 

@@ -1,0 +1,26 @@
+// Package assets holds the browser files of mklv-ui: the scripts that the
+// Go packages need on the page.
+//
+// A site mounts FS under Prefix next to its own static files:
+//
+//	var Files = static.New(siteFS, static.Mount(assets.Prefix, assets.FS))
+//
+// Then Files.Asset(assets.TZ) is the URL of the tz cookie script.
+package assets
+
+import "embed"
+
+// Prefix is the name prefix of the files in a site's static tree. With the
+// default base path, the files are under /static/mklv-ui/.
+const Prefix = "mklv-ui/"
+
+// The names of the files, with Prefix.
+const (
+	// TZ writes the tz cookie that the localday package reads.
+	TZ = Prefix + "js/tz.js"
+)
+
+// FS holds the files. The names have no Prefix, such as "js/tz.js".
+//
+//go:embed js
+var FS embed.FS

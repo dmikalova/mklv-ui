@@ -25,3 +25,6 @@
 | Robot tag | The `X-Robots-Tag` header. A query and the no-index paths get `noindex`.               |
 | Exempt    | A path prefix that the request limit skips, such as `/static/` or `/og/`.              |
 | Bucket    | A token bucket for each client IP for one action, such as a feedback message.          |
+| tz cookie | The IANA time zone of the reader. `assets/js/tz.js` writes it. `localday` reads it.    |
+| Local day | The date in the zone of the reader. It is never after the latest day.                  |
+| Latest    | The date at UTC+14. A later date has not started anywhere, so a site hides it.         |

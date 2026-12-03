@@ -352,6 +352,53 @@ for one action, such as a new random board or a feedback message.
 `Bucket.Allow(ip, n, now)` takes `n` tokens. `ratelimit.ClientIP(r)` gives the
 last `X-Forwarded-For` entry, which a client cannot forge.
 
+## Browser files
+
+The `assets` package holds the scripts that the Go packages need on the page.
+Mount it next to the static files of the site:
+
+```go
+var Files = static.New(siteFS, static.Mount(assets.Prefix, assets.FS))
+```
+
+Then `Files.Asset(assets.TZ)` is the URL of the tz cookie script, under
+`/static/mklv-ui/`.
+
+## Local day
+
+The `localday` package finds the date of a reader from the `tz` cookie. The
+day changes at the local midnight of the reader.
+
+Load the cookie script before the site script. Set `data-domain` to share
+one cookie with every site of the domain:
+
+```html
+<script src="/static/mklv-ui/js/tz.js?v=..." data-domain="keyforge.cards"></script>
+```
+
+- The script writes `tz=<IANA zone>; Path=/; Max-Age=31536000; SameSite=Lax`
+  when the zone changed. It adds `Domain=<data-domain>` on that domain and
+  its subdomains, and `Secure` on https.
+- `globalThis.mklvTZ` holds `zone`, `before` and `changed`, and the helpers
+  `read()`, `sync()`, `localDay(date)` and `reloadOnce(key)`.
+- A site can load today's page again when the script wrote a new zone and
+  the served day is not the local day. Use `reloadOnce(key)`. It loads the
+  page again one time each day.
+
+On the server:
+
+| Function                     | Result                                                     |
+| ---------------------------- | ---------------------------------------------------------- |
+| `Zone(r)`                    | The zone of the cookie. UTC if the name is bad or missing. |
+| `Today(now, loc)`            | The date in `loc`, as 00:00 UTC on that date.              |
+| `ForRequest(w, r, now)`      | `Today` for the reader of `r`. It adds `Vary: Cookie`.     |
+| `Latest(now)`                | The date at UTC+14: the latest date that has started.      |
+| `Playable(day, first, now)`  | True if `day` is from `first` to `Latest(now)`.            |
+| `Vary(w)`                    | Adds `Cookie` to the `Vary` header.                        |
+
+A page that depends on the cookie must vary by it, so a cache does not give
+the page of one zone to another zone.
+
 ## Development
 
 Run `mage ci:fix && mage ci:check`. It must print `ALL GREEN`.
