@@ -1,6 +1,6 @@
 module github.com/dmikalova/mklv-ui
 
-go 1.27.3
+go 1.27.4
 
 require (
 	github.com/Nadim147c/material/v3 v3.1.2
