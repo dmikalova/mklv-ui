@@ -565,3 +565,22 @@ func TestSampleMethods(t *testing.T) {
 		t.Error("Sample accepted an unknown method")
 	}
 }
+
+// Three red banners and one cream banner: the cream one does not count.
+func TestSampleSkipsAnOddImage(t *testing.T) {
+	t.Parallel()
+	red := imgcolor.NRGBA{0xbd, 0x22, 0x22, 0xff}
+	imgs := []image.Image{
+		testBanner(red),
+		testBanner(imgcolor.NRGBA{0xe0, 0xd8, 0xb8, 0xff}),
+		testBanner(red),
+		testBanner(red),
+	}
+	s, err := Sample(imgs, Region{0, 0, 1, 0.5}, Common)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.Color != "#bd2222" {
+		t.Errorf("Sample = %s, want #bd2222", s.Color)
+	}
+}

@@ -213,18 +213,21 @@ Run the command:
 go run github.com/dmikalova/mklv-ui/cmd/mklv-theme@latest sample samples.json
 ```
 
-For each theme and region, the command puts the box's pixels of all the
-theme's images together and splits them into clusters. The color is the
-average of one cluster's pixels, not one pixel. The method picks the
-cluster:
+For each theme and region, the command reads the box in each image and
+splits its pixels into clusters. The method picks one cluster, and the color
+is the average of the cluster's pixels, not one pixel:
 
-| Method   | Cluster                                     | Use it for                                     |
-| -------- | ------------------------------------------- | ---------------------------------------------- |
-| `vivid`  | The heaviest hue family: large and colorful | A colorful area with text or shading on it     |
-| `common` | The most pixels, gray or not                | A patch of one color, also a gray or pale one  |
+| Method   | Cluster                                     | Use it for                                    |
+| -------- | ------------------------------------------- | --------------------------------------------- |
+| `vivid`  | The heaviest hue family: large and colorful | A colorful area with text or shading on it    |
+| `common` | The most pixels, gray or not                | A patch of one color, also a gray or pale one |
 
-If a `vivid` box has no hue family, the command picks like `common`. The
-command writes the colors into the config file, and sets the theme's
+If a `vivid` box has no hue family, the command picks like `common`. Of the
+colors, one per image, the command keeps the medoid: the color nearest to
+the others. So one image with another look does not change the result, if
+most images agree. Give each theme three images or more.
+
+The command writes the colors into the config file, and sets the theme's
 `source` to its first image URL. Then run `build`.
 
 ### Get seeds from an image

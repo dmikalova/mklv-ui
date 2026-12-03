@@ -2,6 +2,7 @@ package theme
 
 import (
 	"cmp"
+	"errors"
 	"fmt"
 	"image"
 	"math"
@@ -119,11 +120,17 @@ const (
 	vividClusters  = 8
 )
 
-// Sample returns one color of the same region in each image. Use it to read
-// a color that a set of images share at one place, such as the title banner
-// of a card frame. It puts the region's pixels of all the images together,
-// splits them into clusters, and chooses one cluster with the Method. The
-// color is the average of the cluster's pixels, not one pixel.
+// Sample returns one color of the same region in a set of images. Use it to
+// read a color that the images share at one place, such as the title banner
+// of a card frame.
+//
+//  1. For each image, it splits the region's pixels into clusters and
+//     chooses one cluster with the Method. The color is the average of the
+//     cluster's pixels, not one pixel.
+//  2. Of those colors, one per image, it returns the medoid: the color with
+//     the least total distance, in Lab, to the others. So if most images
+//     agree, an image with another look does not change the result. Give it
+//     three images or more.
 func Sample(imgs []image.Image, r Region, m Method) (Swatch, error) {
 	if !r.valid() {
 		return Swatch{}, fmt.Errorf("bad region %v", r)
@@ -136,20 +143,50 @@ func Sample(imgs []image.Image, r Region, m Method) (Swatch, error) {
 	default:
 		return Swatch{}, fmt.Errorf("unknown sample method %q", m)
 	}
-	var px []color.ARGB
+	var each []Swatch
 	for _, img := range imgs {
-		px = pixels(px, img, r.Rect(img.Bounds()))
+		all := swatches(pixels(nil, img, r.Rect(img.Bounds())), n)
+		if len(all) == 0 {
+			return Swatch{}, fmt.Errorf("region %v has no opaque pixels", r)
+		}
+		s := all[0]
+		if m == Vivid {
+			if fs := Families(all); len(fs) > 0 {
+				s = fs[0].Seed
+			}
+		}
+		each = append(each, s)
 	}
-	all := swatches(px, n)
-	if len(all) == 0 {
-		return Swatch{}, fmt.Errorf("region %v has no opaque pixels", r)
+	if len(each) == 0 {
+		return Swatch{}, errors.New("no images")
 	}
-	if m == Vivid {
-		if fs := Families(all); len(fs) > 0 {
-			return fs[0].Seed, nil
+	return medoid(each), nil
+}
+
+// medoid returns the swatch with the least total Lab distance to the others.
+// A tie goes to the first one.
+func medoid(ss []Swatch) Swatch {
+	labs := make([]color.Lab, len(ss))
+	for i, s := range ss {
+		c, _ := parseHex(s.Color)
+		labs[i] = c.ToLab()
+	}
+	best, bestSum := 0, math.Inf(1)
+	for i := range labs {
+		sum := 0.0
+		for j := range labs {
+			sum += math.Sqrt(labDistance(labs[i], labs[j]))
+		}
+		if sum < bestSum {
+			best, bestSum = i, sum
 		}
 	}
-	return all[0], nil
+	return ss[best]
+}
+
+// labDistance is the squared distance of two colors in Lab.
+func labDistance(a, b color.Lab) float64 {
+	return (a.L-b.L)*(a.L-b.L) + (a.A-b.A)*(a.A-b.A) + (a.B-b.B)*(a.B-b.B)
 }
 
 // FamilyMinChroma is the lowest chroma that a cluster needs to join a hue
@@ -252,7 +289,7 @@ func quantize(px []color.ARGB, clusters int) map[color.ARGB]int {
 			l := p.ToLab()
 			best := math.Inf(1)
 			for i, cl := range labs {
-				d := (l.L-cl.L)*(l.L-cl.L) + (l.A-cl.A)*(l.A-cl.A) + (l.B-cl.B)*(l.B-cl.B)
+				d := labDistance(l, cl)
 				if d < best {
 					best, c = d, centers[i]
 				}
