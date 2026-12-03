@@ -20,8 +20,18 @@ Run `mage ci:fix && mage ci:check` before you call work done. It must print
 | `assets`          | The embedded browser scripts, such as `js/tz.js`             |
 | `localday`        | The date of a reader from the `tz` cookie, up to UTC+14      |
 | `feedback`        | The feedback form handler and the Discord webhook sender     |
+| `icons`           | The SVG icons as templ components                            |
 
 ## Rules
+
+- **Commit the generated templ code.** After a change to a `.templ` file, run
+  `mage templ`. `ci:check` fails if a `_templ.go` file is not current. Add a
+  new directory with `.templ` files to `templDirs` in `magefiles`.
+- **An icon is decoration by default.** Keep `aria-hidden="true"`, the
+  24-unit view box and the stroke in `currentColor` on every icon.
+- **The sites keep their behavior.** A package here takes the place of copies
+  in the sites. Do not remove a behavior that a site uses. Make a site
+  difference an option.
 
 - **A theme never ships below the contrast minimums.** `Build` fails rather
   than write a theme that fails a pair in `Pairs`. Do not lower `TextMin` or

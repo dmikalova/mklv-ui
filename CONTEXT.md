@@ -33,3 +33,4 @@
 | Store     | An optional place where a site keeps each message, such as the bingo database.         |
 | Honeypot  | A form field that people do not see. A post that fills it is from a bot.               |
 | Problem   | The reason that a feedback post did not go through, such as `ProblemTooMany`.          |
+| Icon      | A templ component that draws one 24-unit SVG in `currentColor`.                        |

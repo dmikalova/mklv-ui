@@ -458,6 +458,49 @@ form, such as `data-date`. `data-endpoint` changes the URL from
 `/api/feedback`. After a success, the script closes the dialog of the form
 and sends the event `mklv:feedback-sent` on the form.
 
+## Icons
+
+The `icons` package holds the SVG icons of the sites as templ components.
+Each icon has a 24-unit view box and round strokes in `currentColor`, so it
+takes the text color. An icon has `aria-hidden="true"`. Put the label on the
+button or the link:
+
+```templ
+<button type="button" aria-label="Close">
+    @icons.Close(icons.Size(16))
+</button>
+```
+
+| Icon                          | Use                                         |
+| ----------------------------- | ------------------------------------------- |
+| `Close`                       | The close button of a dialog                |
+| `Calendar`, `Today`           | A day or week picker, a link to today       |
+| `Random`, `Shuffle`           | A random card, puzzle, board or day         |
+| `Palette`                     | The theme picker                            |
+| `Feedback`                    | The feedback button                         |
+| `Chart`                       | The statistics                              |
+| `Copy`, `Share`, `Print`      | Copy, share and print buttons               |
+| `Download`                    | A download link                             |
+| `Menu`                        | The menu button on a narrow screen          |
+| `Search`                      | A search field                              |
+| `Info`, `Help`                | An about page, the rules or the help        |
+| `ChevronLeft`, `ChevronRight` | The previous and the next day, week, month  |
+
+The options change one icon:
+
+- `icons.Class("icon")` sets the class.
+- `icons.Size(18)` sets the width and the height. Without it, CSS sets the
+  size.
+- `icons.Stroke(2)` sets the stroke width. Each icon has its own default.
+- `icons.Label("Search")` gives the icon `role="img"` and an `aria-label`,
+  for an icon with no label around it.
+
+`icons.All` maps the name of each icon to its function.
+
 ## Development
 
 Run `mage ci:fix && mage ci:check`. It must print `ALL GREEN`.
+
+The `.templ` files are in `icons`. After a change to one, run `mage templ`
+and commit the `_templ.go` files. `ci:check` fails if the generated code is
+not current.

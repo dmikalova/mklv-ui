@@ -1,0 +1,175 @@
+package icons
+
+// frame is the svg element of every icon.
+templ frame(o options) {
+	<svg
+		if o.class != "" {
+			class={ o.class }
+		}
+		viewBox="0 0 24 24"
+		if o.size != "" {
+			width={ o.size }
+			height={ o.size }
+		}
+		if o.label != "" {
+			role="img"
+			aria-label={ o.label }
+		} else {
+			aria-hidden="true"
+		}
+		fill="none"
+		stroke="currentColor"
+		stroke-width={ o.stroke }
+		stroke-linecap="round"
+		stroke-linejoin="round"
+	>
+		{ children... }
+	</svg>
+}
+
+// Close is a cross, for the close button of a dialog.
+templ Close(opts ...Option) {
+	@frame(apply(2.6, opts)) {
+		<path d="M6 6l12 12M18 6L6 18"></path>
+	}
+}
+
+// Calendar is a calendar page, for a day or week picker.
+templ Calendar(opts ...Option) {
+	@frame(apply(2, opts)) {
+		<rect x="3" y="4" width="18" height="18" rx="2"></rect>
+		<path d="M16 2v4M8 2v4M3 10h18"></path>
+	}
+}
+
+// Today is a calendar page with one day marked, for a link to today.
+templ Today(opts ...Option) {
+	@frame(apply(2, opts)) {
+		<rect x="3" y="4" width="18" height="18" rx="2"></rect>
+		<path d="M16 2v4M8 2v4M3 10h18"></path>
+		<rect x="8" y="14" width="4" height="4" rx="1"></rect>
+	}
+}
+
+// Random is two crossing arrows, for a random card, puzzle or board.
+templ Random(opts ...Option) {
+	@frame(apply(2.2, opts)) {
+		<path d="M3 6h3.5c3 0 4 4 5.5 6s2.5 6 5.5 6H21"></path>
+		<path d="M3 18h3.5c1.5 0 2.5-1 3.3-2.3"></path>
+		<path d="M14.2 8.3C15 7 16 6 17.5 6H21"></path>
+		<path d="M18 3l3 3-3 3M18 15l3 3-3 3"></path>
+	}
+}
+
+// Shuffle is two straight crossing arrows, for a random day.
+templ Shuffle(opts ...Option) {
+	@frame(apply(2, opts)) {
+		<path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"></path>
+	}
+}
+
+// Palette is a paint palette, for the theme picker.
+templ Palette(opts ...Option) {
+	@frame(apply(2, opts)) {
+		<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.8 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.8 1.8-1.8H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"></path>
+		<circle cx="7.5" cy="11" r="1.2"></circle>
+		<circle cx="10.5" cy="7" r="1.2"></circle>
+		<circle cx="15" cy="7.5" r="1.2"></circle>
+	}
+}
+
+// Feedback is a speech bubble, for the feedback button.
+templ Feedback(opts ...Option) {
+	@frame(apply(2.2, opts)) {
+		<path d="M4 5h16v11H9l-5 4z"></path>
+	}
+}
+
+// Chart is a bar chart, for the statistics.
+templ Chart(opts ...Option) {
+	@frame(apply(2, opts)) {
+		<path d="M3 3v18h18M18 17V9M13 17V5M8 17v-3"></path>
+	}
+}
+
+// Copy is two pages, for a copy button.
+templ Copy(opts ...Option) {
+	@frame(apply(2, opts)) {
+		<rect width="14" height="14" x="8" y="8" rx="2"></rect>
+		<path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path>
+	}
+}
+
+// Share is three linked nodes, for a share button.
+templ Share(opts ...Option) {
+	@frame(apply(2, opts)) {
+		<circle cx="18" cy="5" r="3"></circle>
+		<circle cx="6" cy="12" r="3"></circle>
+		<circle cx="18" cy="19" r="3"></circle>
+		<path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"></path>
+	}
+}
+
+// Print is a printer, for a print button.
+templ Print(opts ...Option) {
+	@frame(apply(2, opts)) {
+		<path d="M6 9V2h12v7"></path>
+		<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+		<rect x="6" y="14" width="12" height="8"></rect>
+	}
+}
+
+// Download is an arrow down to a line, for a download link.
+templ Download(opts ...Option) {
+	@frame(apply(2.4, opts)) {
+		<path d="M12 4v12"></path>
+		<path d="M6 11l6 6 6-6"></path>
+		<path d="M5 20h14"></path>
+	}
+}
+
+// Menu is three lines, for the menu button on a narrow screen.
+templ Menu(opts ...Option) {
+	@frame(apply(2.4, opts)) {
+		<path d="M4 7h16M4 12h16M4 17h16"></path>
+	}
+}
+
+// Search is a magnifier, for a search field.
+templ Search(opts ...Option) {
+	@frame(apply(2, opts)) {
+		<circle cx="11" cy="11" r="8"></circle>
+		<path d="m21 21-4.3-4.3"></path>
+	}
+}
+
+// Info is an "i" in a circle, for an about page.
+templ Info(opts ...Option) {
+	@frame(apply(2, opts)) {
+		<circle cx="12" cy="12" r="10"></circle>
+		<path d="M12 16v-4M12 8h.01"></path>
+	}
+}
+
+// Help is a question mark in a circle, for the rules or the help.
+templ Help(opts ...Option) {
+	@frame(apply(2, opts)) {
+		<circle cx="12" cy="12" r="10"></circle>
+		<path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"></path>
+		<path d="M12 17h.01"></path>
+	}
+}
+
+// ChevronLeft points left, for the previous day, week or month.
+templ ChevronLeft(opts ...Option) {
+	@frame(apply(2, opts)) {
+		<path d="m15 18-6-6 6-6"></path>
+	}
+}
+
+// ChevronRight points right, for the next day, week or month.
+templ ChevronRight(opts ...Option) {
+	@frame(apply(2, opts)) {
+		<path d="m9 18 6-6-6-6"></path>
+	}
+}
