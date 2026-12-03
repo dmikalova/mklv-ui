@@ -35,22 +35,55 @@ each container is a tone of the same color, with at least 4.5:1 contrast.
 
 ### Light and dark modes
 
-`mode` is the default mode. `modes` lists every mode to build, the default
-mode too:
+`mode` is the default mode: `dark`, `light` or `system`. `modes` lists every
+mode to build. The first mode in `modes` is the base mode:
 
 ```json
-{ "mode": "dark", "modes": ["dark", "light"] }
+{ "mode": "system", "modes": ["dark", "light"] }
 ```
 
-- A theme in the default mode matches `[data-theme="name"]`.
+- A theme in the base mode matches `[data-theme="name"]`.
 - A theme in another mode matches `[data-theme="name"][data-mode="light"]`.
 - The script sets `data-mode` from the `<cookie.name>-mode` cookie. With no
-  cookie, the mode is the default mode, so a site can build a light mode
-  before it shows a mode picker.
-- A `<select data-mode-picker>` gets the modes and `system`. `system` follows
-  the reader's system setting.
+  cookie, the mode is the default mode.
+- `data-mode` is always a mode that the site builds. The script changes
+  `system` to the reader's system setting, and follows a change of it.
+- With the `system` default, the CSS also has a
+  `@media (prefers-color-scheme: light)` rule for `:root:not([data-mode])`.
+  So a page that runs no script also follows the system setting.
+- A `<select data-mode-picker>` gets the modes and `system`.
 
-### Build a site's themes
+### Build the themes at start
+
+A Go site does not commit generated theme files. It defines a
+`theme.Config` in Go and builds a `theme.Bundle` at start:
+
+```go
+bundle, err := theme.NewBundle(theme.Config{
+    Default: "default",
+    Mode:    theme.System,
+    Variant: theme.Fidelity,
+    Cookie:  theme.Cookie{Name: "kf-theme", Domain: "keyforge.cards"},
+    Themes:  specs,
+    Favicon: faviconTemplate,
+})
+// ...
+files := static.New(siteFS, static.Mount(assets.Prefix, assets.FS), bundle.Mount())
+```
+
+- The bundle has `theme.css`, `theme.js` and `favicon/<theme>-<mode>.svg`
+  under `mklv-theme/`. `files.Asset(theme.CSSFile)` and
+  `files.Asset(theme.ScriptFile)` give their versioned URLs.
+- The script links each favicon with its version, so each URL can have the
+  cache lifetime of one year.
+- `bundle.DefaultFavicon()` is the favicon of the default theme in the base
+  mode, for the `<link rel="icon">` of the page.
+- `bundle.Mark()` is the favicon template as inline SVG. Each role is
+  `var(--role)`, so the mark follows the theme at once.
+- `NewBundle` fails if a theme fails a contrast check. Call it in a unit test
+  of the site, so a bad theme fails CI, not the start of the server.
+
+### Build a site's themes with the command
 
 Write a config file. The `out` paths are relative to it.
 
@@ -106,7 +139,9 @@ Add a picker. The script fills it with the themes.
 ```
 
 Other components can use `globalThis.mklvTheme`: `themes`, `modes`, `get()`,
-`set(name)`, `getMode()` and `setMode(mode)`.
+`set(name)`, `getMode()`, `setMode(mode)` and `favicon(name, mode)`. After
+each change, the script sends the event `mklv:theme` on the document, with
+`{theme, mode}` in `detail`.
 
 ### Share the choice across sites
 

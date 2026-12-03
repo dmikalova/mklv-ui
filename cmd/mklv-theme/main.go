@@ -153,11 +153,8 @@ func loadConfig(cfg config) (config, []theme.Theme, error) {
 			specs[i].Variant = cfg.Variant
 		}
 	}
-	modes := cfg.Modes
-	if len(modes) == 0 {
-		modes = []theme.Mode{cfg.Mode}
-	}
-	if !slices.Contains(modes, cfg.Mode) {
+	modes := cfgModes(cfg)
+	if cfg.Mode != theme.System && !slices.Contains(modes, cfg.Mode) {
 		return cfg, nil, fmt.Errorf("modes %v do not have the default mode %q", modes, cfg.Mode)
 	}
 	var themes []theme.Theme
@@ -168,6 +165,19 @@ func loadConfig(cfg config) (config, []theme.Theme, error) {
 		errs = append(errs, err)
 	}
 	return cfg, themes, errors.Join(errs...)
+}
+
+// cfgModes returns the modes to build, the base mode first. With no modes,
+// they are Dark and Light for the System default, or the default mode.
+func cfgModes(cfg config) []theme.Mode {
+	switch {
+	case len(cfg.Modes) > 0:
+		return cfg.Modes
+	case cfg.Mode == theme.System:
+		return []theme.Mode{theme.Dark, theme.Light}
+	default:
+		return []theme.Mode{cfg.Mode}
+	}
 }
 
 // preview builds the themes of a config file and writes only the preview
@@ -201,23 +211,31 @@ func build(path string, stdout io.Writer) error {
 		return err
 	}
 	dir := filepath.Dir(path)
+	base := cfgModes(cfg)[0]
 	outputs := []output{
 		{cfg.Out.CSS, func(w io.Writer) error {
-			if err := theme.WriteCSS(
-				w,
-				themes,
-				cfg.Default,
-				cfg.Mode,
-			); err != nil ||
-				cfg.Emoji == nil {
+			if err := theme.WriteCSS(w, themes, cfg.Default, base); err != nil {
 				return err
+			}
+			if cfg.Mode == theme.System {
+				if err := theme.WriteSystemCSS(w, themes, cfg.Default, base); err != nil {
+					return err
+				}
+			}
+			if cfg.Emoji == nil {
+				return nil
 			}
 			return theme.WriteEmojiCSS(w, cfg.Emoji.URL)
 		}},
 		{
 			cfg.Out.Script,
 			func(w io.Writer) error {
-				sc := theme.Script{Default: cfg.Default, Mode: cfg.Mode, Cookie: cfg.Cookie}
+				sc := theme.Script{
+					Default: cfg.Default,
+					Mode:    cfg.Mode,
+					Base:    base,
+					Cookie:  cfg.Cookie,
+				}
 				if cfg.Favicon != nil {
 					sc.FaviconURL = cfg.Favicon.URL
 				}

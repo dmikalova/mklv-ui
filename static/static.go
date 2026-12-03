@@ -142,14 +142,22 @@ func (f *Files) add(prefix string, fsys fs.FS) {
 			return fmt.Errorf("two files are named %s", key)
 		}
 
-		sum := sha256.Sum256(b)
-		f.files[key] = file{fsys: fsys, name: name, version: hex.EncodeToString(sum[:hashBytes])}
+		f.files[key] = file{fsys: fsys, name: name, version: Version(b)}
 
 		return nil
 	})
 	if err != nil {
 		panic("static: " + err.Error())
 	}
+}
+
+// Version returns the version of a file with the contents b: a short
+// SHA-256 hash. Asset puts it in the URL. A package that makes files in
+// memory, such as theme, uses it to link one of its files from another one.
+func Version(b []byte) string {
+	sum := sha256.Sum256(b)
+
+	return hex.EncodeToString(sum[:hashBytes])
 }
 
 // Asset returns the URL of file name, with its version. For a name that is

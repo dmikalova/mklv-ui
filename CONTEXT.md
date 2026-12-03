@@ -17,6 +17,10 @@
 | Region    | A box in an image, as fractions of its width and height. `sample` reads a color there. |
 | Source    | An optional image URL that the colors of a theme come from. The preview shows it.      |
 | Picker    | A `<select data-theme-picker>` that the script fills and binds.                        |
+| Base mode | The mode of the CSS rules without `data-mode`: the first mode that a site builds.      |
+| System    | The mode choice that follows the reader's system setting. It is not a mode of a theme. |
+| Bundle    | The theme CSS, script and favicons of a site, built in memory at start.                |
+| Mark      | The favicon template as inline SVG, with `var(--role)` colors.                         |
 | Chunk     | One file of the emoji font, with the `unicode-range` of the code points in it.         |
 | Asset     | A static file of a site. Its URL has the version of the file.                          |
 | Version   | A short SHA-256 hash of a static file. The asset URL has it in `?v=`.                  |

@@ -41,7 +41,7 @@ func faviconOutputs(cfg config, themes []theme.Theme, dir string) ([]output, err
 		write := func(w io.Writer) error { return theme.WriteFavicon(w, tmpl, t) }
 		name := fmt.Sprintf("%s-%s.svg", t.Name, t.Mode)
 		out = append(out, output{filepath.Join(f.Dir, name), write})
-		if f.Default != "" && t.Name == cfg.Default && t.Mode == cfg.Mode {
+		if f.Default != "" && t.Name == cfg.Default && t.Mode == cfgModes(cfg)[0] {
 			out = append(out, output{f.Default, write})
 		}
 	}

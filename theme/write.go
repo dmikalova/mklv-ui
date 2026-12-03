@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"slices"
 	"strings"
 )
 
@@ -46,6 +47,34 @@ func WriteCSS(w io.Writer, themes []Theme, def string, mode Mode) error {
 			}
 			b.WriteString("}\n")
 		}
+	}
+	_, err = io.WriteString(w, b.String())
+	return err
+}
+
+// WriteSystemCSS writes the rules for a page that has no data-mode yet: a
+// page that runs no script. For each mode other than base, a media query on
+// prefers-color-scheme gives :root the default theme in that mode. So a
+// site with the System default looks right before the script runs, and
+// without it. Write it after the CSS of WriteCSS.
+func WriteSystemCSS(w io.Writer, themes []Theme, def string, base Mode) error {
+	groups, err := byMode(themes, def, base)
+	if err != nil {
+		return err
+	}
+	var b strings.Builder
+	for _, g := range groups[1:] {
+		t := g[0]
+		fmt.Fprintf(
+			&b,
+			"\n@media (prefers-color-scheme: %s) {\n  :root:not([data-mode]) {\n    color-scheme: %s;\n",
+			t.Mode,
+			t.Mode,
+		)
+		for _, r := range Roles {
+			fmt.Fprintf(&b, "    --%s: %s;\n", r, t.Colors[r])
+		}
+		b.WriteString("  }\n}\n")
 	}
 	_, err = io.WriteString(w, b.String())
 	return err
@@ -114,14 +143,36 @@ type Cookie struct {
 type Script struct {
 	// Default is the name of the default theme.
 	Default string
-	// Mode is the default mode.
+	// Mode is the default mode: a mode of the themes, or System.
 	Mode Mode
+	// Base is the mode of the CSS rules without data-mode: the mode that
+	// WriteCSS got. If it is empty, it is Mode, or the first mode of the
+	// themes if Mode is System.
+	Base Mode
 	// Cookie is where the script keeps the choice.
 	Cookie Cookie
 	// FaviconURL is an optional URL prefix of the favicons that WriteFavicon
 	// writes. If it is set, the script points the page's <link rel="icon">
 	// at FaviconURL + "<theme>-<mode>.svg".
 	FaviconURL string
+	// Favicons is an optional URL for each "<theme>-<mode>" key, such as
+	// "untamed-light". It takes the place of FaviconURL, so each URL can
+	// have the version of its file.
+	Favicons map[string]string
+}
+
+// base returns the mode of the CSS rules without data-mode.
+func (sc Script) base(themes []Theme) Mode {
+	switch {
+	case sc.Base != "":
+		return sc.Base
+	case sc.Mode != System:
+		return sc.Mode
+	case len(themes) > 0:
+		return themes[0].Mode
+	default:
+		return Dark
+	}
 }
 
 // WriteScript writes the theme script. Load it in the head without defer or
@@ -129,20 +180,27 @@ type Script struct {
 //
 //   - It keeps the theme in the cookie sc.Cookie, and the mode in the cookie
 //     sc.Cookie.Name + "-mode", on sc.Cookie.Domain.
-//   - It sets data-theme and data-mode on the html element.
-//   - If sc.FaviconURL is set, it points <link rel="icon"> at the favicon of
-//     the theme and mode.
+//   - It sets data-theme and data-mode on the html element. data-mode is
+//     always a mode of the themes: "system" becomes the system mode.
+//   - If sc.Favicons or sc.FaviconURL is set, it points <link rel="icon"> at
+//     the favicon of the theme and mode.
 //   - It fills and binds every <select data-theme-picker> and every
 //     <select data-mode-picker>. A mode picker has the modes of the themes
 //     and "system", which follows the reader's system setting.
+//   - It sends the event "mklv:theme" on the document after each change,
+//     with {theme, mode} in detail.
 //   - It sets globalThis.mklvTheme to {themes, modes, get(), set(name),
-//     getMode(), setMode(mode)} for other components.
+//     getMode(), setMode(mode), favicon(theme, mode)} for other components.
 //
-// The mode is sc.Mode until the reader picks another one, so a site can build
-// a light mode before it shows a mode picker.
+// The mode is sc.Mode until the reader picks another one. With System, a
+// new reader gets the system mode.
 func WriteScript(w io.Writer, themes []Theme, sc Script) error {
-	def, mode, c := sc.Default, sc.Mode, sc.Cookie
-	groups, err := byMode(themes, def, mode)
+	def, c := sc.Default, sc.Cookie
+	base := sc.base(themes)
+	if sc.Mode != System && sc.Mode != base {
+		return fmt.Errorf("mode %q is not the base mode %q or %q", sc.Mode, base, System)
+	}
+	groups, err := byMode(themes, def, base)
 	if err != nil {
 		return err
 	}
@@ -153,42 +211,66 @@ func WriteScript(w io.Writer, themes []Theme, sc Script) error {
 	for i, g := range groups {
 		modes[i] = string(g[0].Mode)
 	}
-	// The config is written in the layout that deno fmt and prettier give
-	// it, so a formatter check passes on the generated file.
-	strs := []string{c.Name, c.Domain, sc.FaviconURL, def, string(mode)}
-	for _, t := range groups[0] {
-		strs = append(strs, t.Name, t.Label)
-	}
-	q := make([]any, len(strs))
-	for i, s := range strs {
-		b, err := json.Marshal(s)
-		if err != nil {
-			return err
-		}
-		q[i] = string(b)
-	}
-	ms, err := json.Marshal(modes)
+	cfg, err := scriptConfig(sc, groups, modes)
 	if err != nil {
 		return err
 	}
-	var cfg strings.Builder
-	fmt.Fprintf(
-		&cfg,
-		"{\n    \"cookie\": %s,\n    \"domain\": %s,\n    \"favicon\": %s,\n    \"fallback\": %s,\n    \"mode\": %s,\n",
-		q[:5]...)
-	fmt.Fprintf(&cfg, "    \"modes\": %s,\n    \"themes\": [\n",
-		strings.ReplaceAll(string(ms), ",", ", "))
-	for i := 5; i < len(q); i += 2 {
-		fmt.Fprintf(&cfg, "      [%s, %s],\n", q[i], q[i+1])
-	}
-	cfg.WriteString("    ],\n  }")
 	_, err = fmt.Fprintf(
 		w,
 		"// %s\n%s",
 		generated,
-		strings.Replace(script, "CONFIG", cfg.String(), 1),
+		strings.Replace(script, "CONFIG", cfg, 1),
 	)
 	return err
+}
+
+// scriptConfig writes the config object of the script. It is written in the
+// layout that deno fmt and prettier give it, so a formatter check passes on
+// the generated file.
+func scriptConfig(sc Script, groups [][]Theme, modes []string) (string, error) {
+	q := func(s string) string {
+		b, _ := json.Marshal(s) // A string always marshals.
+		return string(b)
+	}
+	var cfg strings.Builder
+	cfg.WriteString("{\n")
+	for _, kv := range [][2]string{
+		{"base", string(sc.base(groups[0]))},
+		{"cookie", sc.Cookie.Name},
+		{"domain", sc.Cookie.Domain},
+		{"favicon", sc.FaviconURL},
+	} {
+		fmt.Fprintf(&cfg, "    %s: %s,\n", q(kv[0]), q(kv[1]))
+	}
+	if len(sc.Favicons) > 0 {
+		keys := make([]string, 0, len(sc.Favicons))
+		for k := range sc.Favicons {
+			keys = append(keys, k)
+		}
+		slices.Sort(keys)
+		cfg.WriteString("    \"favicons\": {\n")
+		for _, k := range keys {
+			fmt.Fprintf(&cfg, "      %s: %s,\n", q(k), q(sc.Favicons[k]))
+		}
+		cfg.WriteString("    },\n")
+	}
+	fmt.Fprintf(
+		&cfg,
+		"    \"fallback\": %s,\n    \"mode\": %s,\n",
+		q(sc.Default),
+		q(string(sc.Mode)),
+	)
+	ms, err := json.Marshal(modes)
+	if err != nil {
+		return "", err
+	}
+	fmt.Fprintf(&cfg, "    \"modes\": %s,\n    \"themes\": [\n",
+		strings.ReplaceAll(string(ms), ",", ", "))
+	for _, t := range groups[0] {
+		fmt.Fprintf(&cfg, "      [%s, %s],\n", q(t.Name), q(t.Label))
+	}
+	cfg.WriteString("    ],\n  }")
+	return cfg.String(), nil
 }
 
 const script = `(() => {
@@ -231,7 +313,14 @@ const script = `(() => {
   const resolve = (mode) => {
     if (mode !== "system") return mode;
     const want = light.matches ? "light" : "dark";
-    return cfg.modes.includes(want) ? want : cfg.mode;
+    return cfg.modes.includes(want) ? want : cfg.base;
+  };
+
+  // favicon returns the URL of the favicon of a theme and mode, or "".
+  const favicon = (name, mode) => {
+    const key = name + "-" + mode;
+    if (cfg.favicons) return cfg.favicons[key] || "";
+    return cfg.favicon ? cfg.favicon + key + ".svg" : "";
   };
 
   // icon points the page's favicon at the theme and mode. The link is not
@@ -239,10 +328,10 @@ const script = `(() => {
   // again.
   const icon = () => {
     const link = document.querySelector('link[rel~="icon"]');
-    if (!cfg.favicon || !link) return;
+    const href = favicon(root.dataset.theme, root.dataset.mode);
+    if (!href || !link) return;
     link.type = "image/svg+xml";
-    link.href = cfg.favicon + root.dataset.theme + "-" + root.dataset.mode +
-      ".svg";
+    link.href = href;
   };
 
   const sync = () => {
@@ -255,6 +344,11 @@ const script = `(() => {
     for (const el of document.querySelectorAll("select[data-mode-picker]")) {
       el.value = getMode();
     }
+    document.dispatchEvent(
+      new CustomEvent("mklv:theme", {
+        detail: { theme: root.dataset.theme, mode: root.dataset.mode },
+      }),
+    );
   };
 
   const set = (name) => {
@@ -309,6 +403,7 @@ const script = `(() => {
     set,
     getMode,
     setMode,
+    favicon,
   };
 })();
 `

@@ -30,6 +30,10 @@ type Mode string
 const (
 	Dark  Mode = "dark"
 	Light Mode = "light"
+	// System is not a mode of a theme. It is a choice of the reader: the
+	// page follows the system setting (prefers-color-scheme). A site can
+	// make it the default mode.
+	System Mode = "system"
 )
 
 // Variant is the Material scheme variant. It decides how much of the seed's
