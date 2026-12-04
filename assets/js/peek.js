@@ -11,7 +11,8 @@
 // - A mouse hover that rests on a trigger (hover intent), or a keyboard
 //   focus on it, shows the peek next to the trigger. The peek stays inside
 //   the screen and below the header (--mk-top), and never takes the pointer.
-//   A scroll, Esc, or the pointer leaving hides it.
+//   A scroll, Esc, or the pointer leaving hides it. The peek of a keyboard
+//   focus stays when the browser scrolls the trigger into view.
 // - A click on a trigger or a button with data-mk-peek-open opens the view
 //   in a dialog. data-mk-peek-open="<source>" names another view.
 // - On a touch screen, data-mk-peek-touch picks the gesture of a trigger:
@@ -107,6 +108,8 @@
   let pending = null;
   let token = 0;
   let timer = 0;
+  // byFocus is true when a keyboard focus started the current peek.
+  let byFocus = false;
 
   const tipEl = () => {
     if (!tip) {
@@ -123,6 +126,7 @@
     clearTimeout(timer);
     token++;
     pending = null;
+    byFocus = false;
     if (tip) {
       tip.hidden = true;
       tip.replaceChildren();
@@ -219,13 +223,28 @@
   document.addEventListener("focusin", (e) => {
     const el = e.target.closest?.(TRIGGER);
     if (!el || restoring || dialogOpen()) return;
-    if (e.target.matches(":focus-visible")) intend(el);
+    if (e.target.matches(":focus-visible")) {
+      intend(el);
+      byFocus = true;
+    }
   });
   document.addEventListener("focusout", (e) => {
     if (e.target.closest?.(TRIGGER) === pending) hide();
   });
 
-  addEventListener("scroll", hide, { passive: true, capture: true });
+  // A scroll hides the peek. A keyboard focus on a trigger off the screen
+  // scrolls the trigger into view: that peek stays and moves with it.
+  addEventListener(
+    "scroll",
+    () => {
+      if (byFocus && pending?.contains(document.activeElement)) {
+        if (tip && !tip.hidden) place(pending);
+        return;
+      }
+      hide();
+    },
+    { passive: true, capture: true },
+  );
 
   // ---- The dialog ------------------------------------------------------
 
