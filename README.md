@@ -771,6 +771,44 @@ The options of `DateNav`:
 The keys `←` and `→` follow the previous and the next link. Add them to
 `Site.Shortcuts`, so the Help dialog lists them.
 
+## Preview images
+
+The `preview` package draws the preview images of a site in pure Go: the
+link preview (`preview.OG`, 1200×630) for Discord, Slack, iMessage and X,
+and a square tile (`preview.Square`, 600×600) for an index page.
+
+```go
+pal, _ := preview.PaletteOf(darkTheme.Colors)
+img, err := preview.Render(preview.Spec{
+    Title:    "Chains",
+    Subtitle: "Sort 16 cards into 4 groups, daily",
+    Footer:   "chains.example.com",
+    Cards:    cards, // image.Image values, from preview.Fetch
+    Palette:  pal,
+}, preview.OG)
+jpg, err := preview.JPEG(img, 150<<10)
+```
+
+| Field      | Use                                                           |
+| ---------- | ------------------------------------------------------------- |
+| `Title`    | The large text, one line. It shrinks to fit                   |
+| `Subtitle` | Up to 3 lines under the title. A square image leaves it out   |
+| `Footer`   | The small line at the bottom, such as the host                |
+| `Logo`     | An image above the title of a wide image                      |
+| `Cards`    | The images of the fan, 1 to 7. The middle one is on top       |
+| `Tiles`    | A row of letter tiles under the subtitle                      |
+| `Backdrop` | An image under the background, darkened into the palette      |
+| `Fonts`    | The title and text fonts. The default is Inter (OFL)          |
+
+- A wide size puts the text at the left and the fan at the right. A square
+  size puts the fan at the top and the title under it.
+- `Render` depends only on the spec and the size. Draw the images at build
+  time, or at run time with a cache and a versioned URL.
+- `JPEG` takes the best quality under a byte limit. It returns
+  `ErrTooLarge` if no quality fits.
+- `Fetch` fails on a status other than 200, so an image never shows
+  missing art. `Decode` reads WebP, PNG and JPEG.
+
 ## Development
 
 Run `mage ci:fix && mage ci:check`. It must print `ALL GREEN`.

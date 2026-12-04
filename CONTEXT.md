@@ -49,3 +49,5 @@
 | Dialog    | A native `<dialog>` of the menu: Theme, About, Help or Feedback.                       |
 | Tile      | One theme in the theme dialog, in the colors of that theme.                            |
 | Date nav  | The previous day, the calendar, the next day, Today and Random of a daily page.        |
+| Preview   | An image of a site for a link preview (1200×630) or a tile on an index page (square).  |
+| Fan       | The images of a preview, such as card art, turned and laid over each other.            |
