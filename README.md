@@ -820,6 +820,8 @@ jpg, err := preview.JPEG(img, 150<<10)
   `Grid` (and `GridCells`), `Image`, `Box`, `Outline`, `Text`, `TextIn`,
   `Pill`, `Label` (a callout with a line to a pin), `Line`, `Dot` and
   `Arrow`. Sizes are in units of `Canvas.Scale`.
+- `Cache` keeps the images that a site draws at run time, by key, such as a
+  day. It does not keep a fallback.
 - `RenderLayer` draws the art alone on a clear background. `Split` turns it
   into a JPEG of the colors and a PNG of the alpha. A page shows the JPEG
   with the PNG as its CSS mask over its own theme colors, so the picture

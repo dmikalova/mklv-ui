@@ -296,3 +296,34 @@ func TestLayerAndSplit(t *testing.T) {
 		t.Errorf("mask alpha %d at the middle card", a)
 	}
 }
+
+// TestCache checks that a Cache keeps an image, drops the oldest past its
+// size, and does not keep a fallback.
+func TestCache(t *testing.T) {
+	c := preview.NewCache(2)
+	draws := 0
+	draw := func(keep bool) func() ([]byte, bool, error) {
+		return func() ([]byte, bool, error) {
+			draws++
+
+			return []byte("x"), keep, nil
+		}
+	}
+
+	for _, k := range []string{"a", "a", "b", "c", "a"} {
+		if _, _, err := c.Get(k, draw(true)); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	if draws != 4 {
+		t.Errorf("%d draws, want 4: a once, b, c, then a again after it was dropped", draws)
+	}
+
+	_, keep, _ := c.Get("f", draw(false))
+	_, _, _ = c.Get("f", draw(false))
+
+	if keep || draws != 6 {
+		t.Errorf("a fallback was kept: keep %v, %d draws", keep, draws)
+	}
+}
