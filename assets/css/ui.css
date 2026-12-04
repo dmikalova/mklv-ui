@@ -248,6 +248,13 @@ h1 {
   flex: none;
 }
 
+/* The value of a setting at the end of its item, such as the language code. */
+.mk-item-value {
+  margin-left: auto;
+  color: var(--on-surface-variant);
+  font-size: 0.85em;
+}
+
 /* The page actions show in the menu only on a narrow screen. */
 .mk-page-items {
   display: none;
@@ -449,6 +456,57 @@ h1 {
   width: 1px;
   height: 1px;
   opacity: 0;
+}
+
+/* The language dialog */
+
+.mk-lang-dialog {
+  width: min(24rem, calc(100vw - 24px));
+}
+
+.mk-langs {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.mk-lang {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+  padding: 0.65rem 0.85rem;
+  border: 2px solid var(--outline-variant);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--on-surface);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.mk-lang:hover {
+  border-color: var(--outline);
+}
+
+.mk-lang:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.mk-lang[aria-pressed="true"] {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary);
+}
+
+.mk-lang-name {
+  font-weight: 600;
+}
+
+.mk-lang-note {
+  color: var(--on-surface-variant);
+  font-size: 0.85em;
 }
 
 /* The theme dialog */

@@ -11,6 +11,8 @@
 //   first open.
 // - The theme dialog applies a theme on a click on a tile and stays open.
 //   Its radio buttons set the mode. Both use globalThis.mklvTheme.
+// - The language dialog keeps the language in its cookie and loads the
+//   page again.
 // - The keys: / goes to the [data-mk-search] field, ? opens the help, r
 //   clicks [data-mk-random], t opens the theme dialog, ← and → follow the
 //   previous and the next link of the date navigation, and Esc closes the
@@ -131,6 +133,34 @@
   };
   document.addEventListener("mklv:theme", syncColor);
 
+  // ---- The language dialog ----------------------------------------------
+
+  // setLang keeps the language in the cookie of the dialog, on its domain
+  // when the page is on that domain, and loads the page again. A page URL
+  // with the language parameter gets the new language, or loses the
+  // parameter for the default language.
+  const setLang = (code, d) => {
+    if (!code || !d) return;
+    const cfg = d.dataset;
+    let c = cfg.mkCookie + "=" + encodeURIComponent(code) +
+      "; Path=/; Max-Age=31536000; SameSite=Lax";
+    const host = location.hostname;
+    const domain = cfg.mkDomain;
+    if (domain && (host === domain || host.endsWith("." + domain))) {
+      c += "; Domain=" + domain;
+    }
+    if (location.protocol === "https:") c += "; Secure";
+    document.cookie = c;
+    const url = new URL(location.href);
+    if (url.searchParams.has(cfg.mkParam)) {
+      if (code === cfg.mkDefault) url.searchParams.delete(cfg.mkParam);
+      else url.searchParams.set(cfg.mkParam, code);
+      location.assign(url.href);
+      return;
+    }
+    location.reload();
+  };
+
   // ---- Clicks -----------------------------------------------------------
 
   document.addEventListener("click", (e) => {
@@ -162,6 +192,11 @@
     const tile = t.closest("[data-mk-tile]");
     if (tile) {
       globalThis.mklvTheme?.set(tile.dataset.mkTile);
+      return;
+    }
+    const lang = t.closest("[data-mk-lang]");
+    if (lang) {
+      setLang(lang.dataset.mkLang, lang.closest("dialog"));
       return;
     }
     // A page item of the menu closes the menu.

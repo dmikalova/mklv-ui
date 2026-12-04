@@ -25,6 +25,7 @@ import (
 
 	"github.com/a-h/templ"
 
+	"github.com/dmikalova/mklv-ui/lang"
 	"github.com/dmikalova/mklv-ui/static"
 	"github.com/dmikalova/mklv-ui/theme"
 )
@@ -45,6 +46,9 @@ type Site struct {
 	SiteName string
 	// Lang is the language of the pages. The default is "en".
 	Lang string
+	// Language is the language setting: the Language item in the menu and
+	// its dialog. It shows with two or more languages. It is optional.
+	Language *lang.Setting
 	// Home is the URL of the home page of the site. The default is "/".
 	Home string
 	// Parent is the link of the mark at the left of the header, such as the
@@ -111,6 +115,13 @@ type Site struct {
 	// Shortcuts are the keys of the site, in addition to the standard keys.
 	// The Help dialog lists them.
 	Shortcuts []Shortcut
+}
+
+// Alternate is the URL of a page in one language.
+type Alternate struct {
+	// Lang is the hreflang value: a language code, or "x-default".
+	Lang string
+	URL  string
 }
 
 // Link is a URL with its text.
@@ -209,6 +220,14 @@ type Page struct {
 	Feedback templ.Attributes
 	// Help takes the place of Site.Help on this page.
 	Help *Help
+	// Lang is the language of this page, for the lang attribute and the
+	// Language dialog. The default is Site.Lang.
+	Lang string
+	// Alternates are the URLs of this page in the other languages, for the
+	// hreflang links. Give the page in every language, with itself, and
+	// "x-default" for the URL without a language. The URLs are absolute.
+	Alternates []Alternate
+
 	// TZDay is the local day that the server made the page for, as
 	// YYYY-MM-DD, on a daily page of a site with TZ. If tz.js writes a new
 	// zone and the local day of the reader is another day, tz.js loads the
@@ -312,7 +331,20 @@ type Help struct {
 	Page string
 }
 
-// lang returns the page language.
+// pageLang returns the language of a page.
+func (s *Site) pageLang(p Page) string {
+	if p.Lang != "" {
+		return p.Lang
+	}
+	return s.lang()
+}
+
+// languages reports whether the Language item and dialog show.
+func (s *Site) languages() bool {
+	return s.Language != nil && len(s.Language.Languages) > 1
+}
+
+// lang returns the site language.
 func (s *Site) lang() string {
 	if s.Lang == "" {
 		return "en"
@@ -591,4 +623,12 @@ func sourceLabel(l Link) string {
 		return l.Label
 	}
 	return "Source code"
+}
+
+// pressed returns the aria-pressed value.
+func pressed(b bool) string {
+	if b {
+		return "true"
+	}
+	return "false"
 }

@@ -21,6 +21,7 @@ Run `mage ci:fix && mage ci:check` before you call work done. It must print
 | `httpx`           | The security headers and the trailing slash redirect         |
 | `assets`          | The browser files: `ui.js`, `ui.css`, `tz.js`, Datastar      |
 | `localday`        | The date of a reader from the `tz` cookie, up to UTC+14      |
+| `lang`            | The language setting: the languages, the cookie, the pick    |
 | `feedback`        | The feedback form handler and the Discord webhook sender     |
 | `icons`           | The SVG icons as templ components                            |
 | `layout`          | The page shell, header, menu, dialogs, 404 and date nav      |

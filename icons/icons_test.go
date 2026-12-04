@@ -25,7 +25,7 @@ func render(t *testing.T, icon icons.Icon, opts ...icons.Option) string {
 func TestAll(t *testing.T) {
 	want := []string{
 		"calendar", "chart", "chevron-left", "chevron-right", "close", "copy",
-		"download", "feedback", "help", "info", "menu", "palette", "print",
+		"download", "feedback", "help", "info", "language", "menu", "palette", "print",
 		"random", "search", "share", "shuffle", "today",
 	}
 	if len(icons.All) != len(want) {

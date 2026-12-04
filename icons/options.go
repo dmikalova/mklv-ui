@@ -78,6 +78,7 @@ var All = map[string]Icon{
 	"feedback":      Feedback,
 	"help":          Help,
 	"info":          Info,
+	"language":      Language,
 	"menu":          Menu,
 	"palette":       Palette,
 	"print":         Print,

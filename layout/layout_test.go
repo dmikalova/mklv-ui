@@ -14,6 +14,7 @@ import (
 
 	"github.com/dmikalova/mklv-ui/assets"
 	"github.com/dmikalova/mklv-ui/icons"
+	"github.com/dmikalova/mklv-ui/lang"
 	"github.com/dmikalova/mklv-ui/layout"
 	"github.com/dmikalova/mklv-ui/static"
 	"github.com/dmikalova/mklv-ui/theme"
@@ -664,4 +665,50 @@ func TestShellEmojiAfterLoad(t *testing.T) {
 	if !ok || !bytes.Contains(css, []byte(`font-family: "Noto Color Emoji"`)) {
 		t.Error("emoji.css has no emoji font rules")
 	}
+}
+
+// TestLanguage checks the Language item, its dialog, the lang attribute and
+// the hreflang links.
+func TestLanguage(t *testing.T) {
+	t.Parallel()
+
+	s := testSite(t)
+	s.Language = &lang.Setting{
+		Languages: []lang.Language{{Code: "en"}, {Code: "de", Note: "90% of the cards"}},
+		Cookie:    "kf-lang",
+		Domain:    "keyforge.cards",
+	}
+	p := testPage()
+	p.Lang = "de"
+	p.Alternates = []layout.Alternate{
+		{Lang: "en", URL: "https://gallery.keyforge.cards/syntax"},
+		{Lang: "de", URL: "https://gallery.keyforge.cards/syntax?lang=de"},
+		{Lang: "x-default", URL: "https://gallery.keyforge.cards/syntax"},
+	}
+	html := render(t, layout.Shell(s, p))
+
+	contains(
+		t,
+		html,
+		`<html lang="de"`,
+		`<link rel="alternate" hreflang="de" href="https://gallery.keyforge.cards/syntax?lang=de">`,
+		`<link rel="alternate" hreflang="x-default" href="https://gallery.keyforge.cards/syntax">`,
+		`data-mk-open="mk-lang"`,
+		`<span class="mk-item-value">de</span>`,
+		`<dialog id="mk-lang" class="mk-dialog mk-lang-dialog" aria-labelledby="mk-lang-title" data-mk-cookie="kf-lang" data-mk-param="lang" data-mk-default="en" data-mk-domain="keyforge.cards">`,
+		`data-mk-lang="en" aria-pressed="false"><span class="mk-lang-name">English (en)</span>`,
+		`data-mk-lang="de" aria-pressed="true"><span class="mk-lang-name">Deutsch (de)</span> <span class="mk-lang-note">90% of the cards</span>`,
+	)
+
+	// One language: no item and no dialog.
+	s.Language.Languages = s.Language.Languages[:1]
+	html = render(t, layout.Shell(s, testPage()))
+
+	for _, no := range []string{`id="mk-lang"`, `data-mk-open="mk-lang"`, `hreflang`} {
+		if strings.Contains(html, no) {
+			t.Errorf("page with one language has %s", no)
+		}
+	}
+
+	contains(t, html, `<html lang="en"`)
 }

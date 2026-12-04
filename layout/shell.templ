@@ -10,7 +10,7 @@ import (
 // dialogs. Load nothing else in the head: Site and Page give the rest.
 templ Shell(s *Site, p Page) {
 	<!DOCTYPE html>
-	<html lang={ s.lang() } { p.HTML... }>
+	<html lang={ s.pageLang(p) } { p.HTML... }>
 		<head>
 			@Head(s, p)
 		</head>
@@ -35,6 +35,9 @@ templ Head(s *Site, p Page) {
 	}
 	if c := s.canonical(p); c != "" {
 		<link rel="canonical" href={ c }/>
+	}
+	for _, a := range p.Alternates {
+		<link rel="alternate" hreflang={ a.Lang } href={ a.URL }/>
 	}
 	@openGraph(s, p, s.og(p))
 	if c := s.themeColor(theme.Dark); c != "" {
@@ -250,6 +253,13 @@ templ Menu(s *Site, p Page) {
 			@icons.Info(icons.Size(18))
 			<span>About</span>
 		</button>
+		if s.languages() {
+			<button type="button" class="mk-item" role="menuitem" data-mk-open="mk-lang">
+				@icons.Language(icons.Size(18))
+				<span>Language</span>
+				<span class="mk-item-value">{ s.pageLang(p) }</span>
+			</button>
+		}
 		if s.Theme != nil {
 			<button type="button" class="mk-item" role="menuitem" data-mk-open="mk-theme" aria-keyshortcuts="t">
 				@icons.Palette(icons.Size(18))
@@ -271,6 +281,9 @@ templ Dialogs(s *Site, p Page) {
 	@AboutDialog(s)
 	if s.Theme != nil {
 		@ThemeDialog(s)
+	}
+	if s.languages() {
+		@LanguageDialog(s, p)
 	}
 	@HelpDialog(s, s.help(p))
 }
@@ -316,6 +329,25 @@ templ ThemeDialog(s *Site) {
 						<i class="mk-sw-secondary"></i>
 						<i class="mk-sw-tertiary"></i>
 					</span>
+				</button>
+			}
+		</div>
+	</dialog>
+}
+
+// LanguageDialog lists the languages of the site, with their names in the
+// languages themselves and their codes. A click keeps the choice in the
+// cookie and loads the page again (assets.UI).
+templ LanguageDialog(s *Site, p Page) {
+	<dialog id="mk-lang" class="mk-dialog mk-lang-dialog" aria-labelledby="mk-lang-title" data-mk-cookie={ s.Language.CookieName() } data-mk-param={ s.Language.ParamName() } data-mk-default={ s.Language.DefaultCode() } if s.Language.Domain != "" { data-mk-domain={ s.Language.Domain } }>
+		@dialogHead("mk-lang", "Language")
+		<div class="mk-dialog-body mk-langs">
+			for _, l := range s.Language.Languages {
+				<button type="button" class="mk-lang" lang={ l.Code } data-mk-lang={ l.Code } aria-pressed={ pressed(l.Code == s.pageLang(p)) }>
+					<span class="mk-lang-name">{ l.Label() }</span>
+					if l.Note != "" {
+						<span class="mk-lang-note">{ l.Note }</span>
+					}
 				</button>
 			}
 		</div>
