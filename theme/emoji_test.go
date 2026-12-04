@@ -70,7 +70,14 @@ func TestWriteEmojiCSS(t *testing.T) {
 			t.Errorf("%s does not cover U+%X", EmojiFamily, r)
 		}
 	}
-	for _, r := range []rune{'#', '*', '0', '9', '©', '®', '™', '↔', '▶', '❤', '☀', '✔'} {
+	// No family takes Basic Latin or Latin-1, so the digits stay in the text
+	// font and do not change width when the emoji font loads.
+	for _, r := range []rune{' ', '#', '*', '0', '9', '©', '®'} {
+		if coveredBy(faces[EmojiFirstFamily], r) || coveredBy(faces[EmojiFamily], r) {
+			t.Errorf("an emoji family covers the Latin U+%X", r)
+		}
+	}
+	for _, r := range []rune{'™', '↔', '▶', '❤', '☀', '✔'} {
 		if coveredBy(faces[EmojiFirstFamily], r) {
 			t.Errorf("%s covers the text-style U+%X", EmojiFirstFamily, r)
 		}

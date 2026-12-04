@@ -206,15 +206,22 @@ chunks that a page uses. Each rule gives two files:
 | Safari          | `svg/<n>.woff2` (OpenType-SVG). Safari skips the COLRv1. |
 
 Put both families in each font stack. Put `"Noto Color Emoji First"` first
-and `"Noto Color Emoji"` after the text fonts, before the generic family:
+and `"Noto Color Emoji"` last, after the generic family:
 
 ```css
 body {
   font-family:
     "Noto Color Emoji First", -apple-system, BlinkMacSystemFont, "Segoe UI",
-    Roboto, "Noto Color Emoji", sans-serif;
+    Roboto, sans-serif, "Noto Color Emoji";
 }
 ```
+
+- No rule of either family has a code point of Basic Latin or Latin-1
+  (U+0020 to U+00FF). So the emoji font never takes the space, the digits,
+  `#`, `©` or `®` from the text font. Before, on a system without the text
+  fonts of the stack, such as Linux, the digits came from the emoji font.
+  They changed width when the font loaded, and the lines moved. A keycap
+  emoji, such as #️⃣, keeps its base character in the text font.
 
 - `"Noto Color Emoji First"` has only the code points that show as emoji with
   no variation selector, such as 🟨 and 😀. It does not take digits, `#`,

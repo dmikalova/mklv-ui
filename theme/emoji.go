@@ -29,6 +29,12 @@ const (
 // the zero width joiner, the emoji variation selector, the keycap mark and
 // the tag characters of the subdivision flags. The first family keeps them,
 // so a sequence stays in one font.
+// emojiLatin are the code points of Basic Latin and Latin-1 that the font has:
+// the space, "#", "*", the digits, "©" and "®". No rule takes them. With them,
+// the font takes the digits from the text font when a text font in the stack
+// is not on the system, and the digits change width when the font loads.
+var emojiLatin = span{0x20, 0xff}
+
 var emojiJoiners = []span{
 	{0x200d, 0x200d},
 	{0x20e3, 0x20e3},
@@ -71,6 +77,7 @@ func WriteEmojiCSS(w io.Writer, base string) error {
 			if family == EmojiFirstFamily {
 				spans = intersectSpans(spans, first)
 			}
+			spans = subtractSpan(spans, emojiLatin)
 			if len(spans) == 0 {
 				continue
 			}
@@ -153,6 +160,25 @@ func mergeSpans(in []span) []span {
 			continue
 		}
 		out = append(out, sp)
+	}
+	return out
+}
+
+// subtractSpan returns the code points of spans that are not in x. spans must
+// be merged.
+func subtractSpan(spans []span, x span) []span {
+	var out []span
+	for _, sp := range spans {
+		if sp.hi < x.lo || sp.lo > x.hi {
+			out = append(out, sp)
+			continue
+		}
+		if sp.lo < x.lo {
+			out = append(out, span{sp.lo, x.lo - 1})
+		}
+		if sp.hi > x.hi {
+			out = append(out, span{x.hi + 1, sp.hi})
+		}
 	}
 	return out
 }
