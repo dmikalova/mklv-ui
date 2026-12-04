@@ -4,6 +4,7 @@ import (
 	"image"
 	"image/color"
 
+	"golang.org/x/image/draw"
 	"golang.org/x/image/font"
 	"golang.org/x/image/vector"
 )
@@ -49,23 +50,32 @@ func (r tileRow) draw(dst *image.RGBA, x, y int) {
 }
 
 // roundRect fills a box with round corners of radius rad.
-func roundRect(dst *image.RGBA, box image.Rectangle, rad float64, c color.RGBA) {
+func roundRect(dst draw.Image, box image.Rectangle, rad float64, c color.Color) {
+	if box.Empty() {
+		return
+	}
+
 	z := vector.NewRasterizer(box.Dx(), box.Dy())
-	w, h := float32(box.Dx()), float32(box.Dy())
-	q := float32(rad)
+	roundPath(z, 0, 0, float32(box.Dx()), float32(box.Dy()), float32(rad))
+	z.Draw(dst, box, image.NewUniform(c), image.Point{})
+}
+
+// roundPath adds a box from x0, y0 to x1, y1 with round corners of radius q
+// to z.
+func roundPath(z *vector.Rasterizer, x0, y0, x1, y1, q float32) {
+	q = min(q, (x1-x0)/2, (y1-y0)/2)
 	// k places the control points of a cubic curve close to a quarter
 	// circle.
 	k := q * 0.4477
 
-	z.MoveTo(q, 0)
-	z.LineTo(w-q, 0)
-	z.CubeTo(w-k, 0, w, k, w, q)
-	z.LineTo(w, h-q)
-	z.CubeTo(w, h-k, w-k, h, w-q, h)
-	z.LineTo(q, h)
-	z.CubeTo(k, h, 0, h-k, 0, h-q)
-	z.LineTo(0, q)
-	z.CubeTo(0, k, k, 0, q, 0)
+	z.MoveTo(x0+q, y0)
+	z.LineTo(x1-q, y0)
+	z.CubeTo(x1-k, y0, x1, y0+k, x1, y0+q)
+	z.LineTo(x1, y1-q)
+	z.CubeTo(x1, y1-k, x1-k, y1, x1-q, y1)
+	z.LineTo(x0+q, y1)
+	z.CubeTo(x0+k, y1, x0, y1-k, x0, y1-q)
+	z.LineTo(x0, y0+q)
+	z.CubeTo(x0, y0+k, x0+k, y0, x0+q, y0)
 	z.ClosePath()
-	z.Draw(dst, box, image.NewUniform(c), image.Point{})
 }

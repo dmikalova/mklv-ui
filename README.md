@@ -803,6 +803,7 @@ jpg, err := preview.JPEG(img, 150<<10)
 | `Footer`   | The small line at the bottom, such as the host                |
 | `Logo`     | An image above the title of a wide image                      |
 | `Cards`    | The images of the fan, 1 to 7. The middle one is on top       |
+| `Art`      | A picture in place of the fan, drawn on a `Canvas`            |
 | `Tiles`    | A row of letter tiles under the subtitle                      |
 | `Backdrop` | An image under the background, darkened into the palette      |
 | `Fonts`    | The title and text fonts. The default is Inter (OFL)          |
@@ -815,6 +816,14 @@ jpg, err := preview.JPEG(img, 150<<10)
   `ErrTooLarge` if no quality fits.
 - `Fetch` fails on a status other than 200, so an image never shows
   missing art. `Decode` reads WebP, PNG and JPEG.
+- An `Art` draws in the art box with the parts of `Canvas`: `Card`, `Fan`,
+  `Grid` (and `GridCells`), `Image`, `Box`, `Outline`, `Text`, `TextIn`,
+  `Pill`, `Label` (a callout with a line to a pin), `Line`, `Dot` and
+  `Arrow`. Sizes are in units of `Canvas.Scale`.
+- `RenderLayer` draws the art alone on a clear background. `Split` turns it
+  into a JPEG of the colors and a PNG of the alpha. A page shows the JPEG
+  with the PNG as its CSS mask over its own theme colors, so the picture
+  follows the theme of the reader.
 
 ## Development
 

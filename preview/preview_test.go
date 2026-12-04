@@ -228,3 +228,71 @@ func TestFetch(t *testing.T) {
 		t.Error("Fetch of a missing image: no error")
 	}
 }
+
+// TestArt checks that an Art draws in place of the fan, with the parts of
+// the canvas, at the right of a wide image.
+func TestArt(t *testing.T) {
+	s := spec()
+	s.Art = func(c *preview.Canvas, box image.Rectangle) {
+		cells := c.Grid(s.Cards, box, 3, 5.0/7)
+		if len(cells) != 3 || !cells[0].In(box) {
+			t.Errorf("cells %v not in %v", cells, box)
+		}
+
+		c.Box(
+			image.Rect(box.Min.X, box.Max.Y-40, box.Min.X+40, box.Max.Y),
+			8,
+			color.RGBA{0xff, 0, 0, 0xff},
+			0,
+		)
+		c.Label("Power", float64(box.Min.X), 40, 0, float64(box.Min.X)+100, 80,
+			preview.TextStyle{Size: 20, Ink: color.RGBA{A: 0xff}}, s.Palette.Title)
+		c.Arrow(float64(box.Min.X), 300, float64(box.Min.X)+100, 300, 5, s.Palette.Text)
+		c.TextIn("A long text that wraps", image.Rect(box.Min.X, 400, box.Min.X+120, 460), 2,
+			preview.TextStyle{Size: 30, Ink: s.Palette.Text})
+	}
+
+	img, err := preview.Render(s, preview.OG)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if !hasColor(img, image.Rect(620, 540, 680, 600), color.RGBA{0xff, 0, 0, 0xff}) {
+		t.Error("no box at the bottom left of the art box")
+	}
+}
+
+// TestLayerAndSplit checks that a layer has a clear background and the art,
+// and that Split gives a JPEG and a PNG mask of the same size.
+func TestLayerAndSplit(t *testing.T) {
+	layer, err := preview.RenderLayer(spec(), preview.Square)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if a := layer.RGBAAt(2, 2).A; a != 0 {
+		t.Errorf("corner alpha %d, want a clear background", a)
+	}
+
+	if a := layer.RGBAAt(300, 246).A; a != 0xff {
+		t.Errorf("middle card alpha %d, want opaque", a)
+	}
+
+	jpg, mask, err := preview.Split(layer, 100<<10)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	m, err := png.Decode(bytes.NewReader(mask))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if m.Bounds() != layer.Bounds() || len(jpg) < 1000 {
+		t.Errorf("mask %v, jpg %d bytes", m.Bounds(), len(jpg))
+	}
+
+	if _, _, _, a := m.At(300, 246).RGBA(); a != 0xffff {
+		t.Errorf("mask alpha %d at the middle card", a)
+	}
+}

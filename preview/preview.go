@@ -81,6 +81,8 @@ type Spec struct {
 	Cards []image.Image
 	// Tiles are an optional row of tiles under the subtitle.
 	Tiles []Tile
+	// Art draws the picture in place of the fan of Cards.
+	Art Art
 	// Backdrop is an optional image that fills the background, darkened
 	// into the palette.
 	Backdrop image.Image

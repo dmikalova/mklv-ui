@@ -25,21 +25,9 @@ func renderWide(dst *image.RGBA, s Spec, f faces) error {
 	margin := wideMargin * k
 
 	textW := float64(b.Dx()) - 2*margin
-	if len(s.Cards) > 0 {
+	if s.hasArt() {
 		textW = float64(b.Dx())*0.47 - margin
-		fan(dst, s.Cards, fanShape{
-			cx: float64(b.Dx()) * 0.76,
-			cy: float64(b.Dy()) * 0.53,
-			h:  float64(b.Dy()) * 0.72,
-			step: float64(
-				b.Dx(),
-			) * spread(
-				len(s.Cards),
-				0.085,
-				0.26,
-			),
-			turn: spread(len(s.Cards), 8, 24),
-		})
+		drawArt(dst, s, f, k, wideArtBox(b))
 	}
 
 	blk, err := wideBlock(s, f, k, int(textW))
@@ -151,20 +139,8 @@ func renderSquare(dst *image.RGBA, s Spec, f faces) error {
 	b := dst.Bounds()
 	k := float64(b.Dx()) / float64(Square.W)
 
-	if len(s.Cards) > 0 {
-		fan(dst, s.Cards, fanShape{
-			cx: float64(b.Dx()) * 0.5,
-			cy: float64(b.Dy()) * 0.41,
-			h:  float64(b.Dy()) * 0.6,
-			step: float64(
-				b.Dx(),
-			) * spread(
-				len(s.Cards),
-				0.16,
-				0.44,
-			),
-			turn: spread(len(s.Cards), 9, 26),
-		})
+	if s.hasArt() {
+		drawArt(dst, s, f, k, squareArtBox(b))
 	}
 
 	// A scrim at the bottom keeps the title clear of the cards.
@@ -206,4 +182,34 @@ func spread(n int, one, all float64) float64 {
 	}
 
 	return math.Min(one, all/float64(n-1))
+}
+
+// hasArt reports whether s has a picture: an Art or cards.
+func (s Spec) hasArt() bool { return s.Art != nil || len(s.Cards) > 0 }
+
+// wideArtBox is the box of the picture of a wide image: the right half.
+func wideArtBox(b image.Rectangle) image.Rectangle {
+	w, h := float64(b.Dx()), float64(b.Dy())
+
+	return image.Rect(int(w*0.52), int(h*0.07), int(w*0.98), int(h*0.95))
+}
+
+// squareArtBox is the box of the picture of a square image: above the
+// title.
+func squareArtBox(b image.Rectangle) image.Rectangle {
+	w, h := float64(b.Dx()), float64(b.Dy())
+
+	return image.Rect(int(w*0.04), int(h*0.05), int(w*0.96), int(h*0.77))
+}
+
+// drawArt draws the Art of s in box, or the fan of its cards.
+func drawArt(dst *image.RGBA, s Spec, f faces, k float64, box image.Rectangle) {
+	c := &Canvas{Dst: dst, Palette: s.Palette, Scale: k, fonts: f}
+	if s.Art != nil {
+		s.Art(c, box)
+
+		return
+	}
+
+	c.Fan(s.Cards, box)
 }
