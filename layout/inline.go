@@ -6,6 +6,8 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+
+	"github.com/dmikalova/mklv-ui/theme"
 )
 
 // The head puts the files that block the first paint in the page: the theme
@@ -100,4 +102,21 @@ func (s *Site) styleTag(name string) string {
 	}
 
 	return `<link rel="stylesheet" href="` + html.EscapeString(s.asset(name)) + `">`
+}
+
+// emojiLoader returns a script that adds the emoji style sheet after the
+// load event, and a noscript link for a page without scripts. Then the emoji
+// font never takes bandwidth from the first paint, and a page without emoji
+// does not load it. Until it loads, emoji show in the system emoji font. A
+// browser loads only the chunks of the font that the page uses.
+func (s *Site) emojiLoader() string {
+	if s.Theme == nil || !s.Theme.HasEmoji() {
+		return ""
+	}
+
+	href := html.EscapeString(s.asset(theme.EmojiCSSFile))
+
+	return `<script>addEventListener("load",()=>{const l=document.createElement("link");` +
+		`l.rel="stylesheet";l.href="` + href + `";document.head.append(l)})</script>` +
+		`<noscript><link rel="stylesheet" href="` + href + `"></noscript>`
 }

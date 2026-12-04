@@ -84,6 +84,7 @@ templ Head(s *Site, p Page) {
 	for _, st := range s.Styles {
 		@templ.Raw(s.styleTag(st))
 	}
+	@templ.Raw(s.emojiLoader())
 	<script src={ s.asset(assets.UI) } defer></script>
 	if s.Feedback {
 		<script src={ s.asset(assets.Feedback) } defer></script>

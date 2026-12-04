@@ -1,6 +1,7 @@
 package layout_test
 
 import (
+	"bytes"
 	"context"
 	"net/http"
 	"net/http/httptest"
@@ -620,4 +621,47 @@ func TestShellInlineURLs(t *testing.T) {
 		`c{background:url('/d.png')}`,
 		`d{content:"\3c /style>"}`,
 	)
+}
+
+// TestShellEmojiAfterLoad checks that the emoji font rules are not in the
+// page, and that a script adds them after the load event.
+func TestShellEmojiAfterLoad(t *testing.T) {
+	t.Parallel()
+
+	s := testSite(t)
+	if strings.Contains(render(t, layout.Shell(s, layout.Page{})), "emoji.css") {
+		t.Error("a site without the emoji font loads emoji.css")
+	}
+
+	b, err := theme.NewBundle(theme.Config{
+		Default:  "default",
+		Mode:     theme.System,
+		Variant:  theme.Fidelity,
+		Cookie:   theme.Cookie{Name: "kf-theme"},
+		Themes:   []theme.Spec{{Name: "default", Label: "Default", Seed: "#f5a623"}},
+		EmojiURL: "https://example.com/emoji/v50/",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	s.Theme = b
+	s.Files = static.New(fstest.MapFS{}, static.Mount(assets.Prefix, assets.FS), b.Mount())
+	html := render(t, layout.Shell(s, layout.Page{}))
+	href := s.Files.Asset(theme.EmojiCSSFile)
+
+	contains(t, html,
+		`<script>addEventListener("load",()=>{`,
+		`l.href="`+href+`"`,
+		`<noscript><link rel="stylesheet" href="`+href+`"></noscript>`,
+	)
+
+	if strings.Contains(html, "@font-face {\n  font-family: \"Noto Color Emoji") {
+		t.Error("the emoji font rules are in the page")
+	}
+
+	css, ok := s.Files.Bytes(theme.EmojiCSSFile)
+	if !ok || !bytes.Contains(css, []byte(`font-family: "Noto Color Emoji"`)) {
+		t.Error("emoji.css has no emoji font rules")
+	}
 }

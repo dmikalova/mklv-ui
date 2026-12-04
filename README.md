@@ -198,7 +198,11 @@ every system, not in the style of the system emoji font. To turn it on, add
 
 The CSS then gets `@font-face` rules for two families. Each rule is one
 chunk of the font with its `unicode-range`, so a browser downloads only the
-chunks that a page uses. Each rule gives two files:
+chunks that a page uses. In a Go site the rules are in the bundle file
+`emoji.css`, and `layout.Shell` adds it after the load event. So the emoji
+font never takes bandwidth from the first paint. Until it loads, emoji show
+in the system emoji font. The `mklv-theme build` command still puts the
+rules in `theme.css`. Each rule gives two files:
 
 | Browser         | File                                                     |
 | --------------- | -------------------------------------------------------- |

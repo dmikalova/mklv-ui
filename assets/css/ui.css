@@ -118,6 +118,8 @@
   display: flex;
   flex: none;
   align-items: center;
+  /* A tap target of 24 px or more (WCAG 2.5.8). The text stays in the middle. */
+  min-height: 24px;
   gap: 0.5rem;
   color: var(--on-surface);
   text-decoration: none;

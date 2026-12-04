@@ -23,6 +23,11 @@ const (
 	CSSFile = Prefix + "theme.css"
 	// ScriptFile applies the reader's theme and mode before the first paint.
 	ScriptFile = Prefix + "theme.js"
+	// EmojiCSSFile has the @font-face rules of the emoji font, if the config has
+	// EmojiURL. The page loads it after the load event (layout.Shell), so the
+	// emoji font never takes bandwidth from the first paint. Until then the
+	// emoji show in the system emoji font.
+	EmojiCSSFile = Prefix + "emoji.css"
 )
 
 // Config is the theme setup of a site. A site defines it in Go and builds
@@ -121,12 +126,14 @@ func (b *Bundle) write() error {
 	if err := WriteSystemCSS(&css, b.themes, b.cfg.Default, b.base); err != nil {
 		return err
 	}
+	b.add(strings.TrimPrefix(CSSFile, Prefix), css.Bytes())
 	if b.cfg.EmojiURL != "" {
-		if err := WriteEmojiCSS(&css, b.cfg.EmojiURL); err != nil {
+		var emoji bytes.Buffer
+		if err := WriteEmojiCSS(&emoji, b.cfg.EmojiURL); err != nil {
 			return err
 		}
+		b.add(strings.TrimPrefix(EmojiCSSFile, Prefix), emoji.Bytes())
 	}
-	b.add(strings.TrimPrefix(CSSFile, Prefix), css.Bytes())
 	sc := Script{Default: b.cfg.Default, Mode: b.cfg.Mode, Base: b.base, Cookie: b.cfg.Cookie}
 	if b.cfg.Favicon != "" {
 		sc.Favicons = map[string]string{}
@@ -185,6 +192,9 @@ func (b *Bundle) Favicon(name string, mode Mode) string {
 	}
 	return Prefix + file
 }
+
+// HasEmoji reports whether the bundle has EmojiCSSFile.
+func (b *Bundle) HasEmoji() bool { return b.cfg.EmojiURL != "" }
 
 // DefaultFavicon returns the static name of the favicon of the default theme
 // in the base mode: the icon of a page before the script runs.
