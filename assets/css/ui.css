@@ -129,10 +129,32 @@
   height: 2rem;
 }
 
+/* Site.Logo.Outline: a thin outline in the text role around a light logo,
+   so its edge keeps contrast on a light header. Two small drop shadows
+   make a sharp edge. */
+:root[data-mode="light"] .mk-logo-outline {
+  filter: drop-shadow(0 0 0.6px var(--on-surface)) drop-shadow(0 0 0.6px var(--on-surface));
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-mode]) .mk-logo-outline {
+    filter: drop-shadow(0 0 0.6px var(--on-surface)) drop-shadow(0 0 0.6px var(--on-surface));
+  }
+}
+
+/* The heading font of the site (Site.HeadingFont) is on the page name and
+   on h1. Without it the headings keep the body font. A site rule for a
+   heading comes later and wins. */
+h1 {
+  font-family: var(--mk-font-heading, inherit);
+  font-weight: var(--mk-font-heading-weight, 700);
+}
+
 .mk-name {
   color: var(--primary);
+  font-family: var(--mk-font-heading, inherit);
   font-size: 1.3rem;
-  font-weight: 700;
+  font-weight: var(--mk-font-heading-weight, 700);
   line-height: 1;
   white-space: nowrap;
 }

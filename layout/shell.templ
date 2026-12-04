@@ -61,18 +61,26 @@ templ Head(s *Site, p Page) {
 	for _, f := range s.Fonts {
 		<link rel="preload" href={ s.asset(f.Name) } as="font" type={ f.Type } crossorigin/>
 	}
+	if f := s.HeadingFont; f != nil && f.Preload && f.File.Name != "" {
+		<link rel="preload" href={ s.asset(f.File.Name) } as="font" type={ f.File.Type } crossorigin/>
+	}
 	if s.Theme != nil {
 		<script src={ s.asset(theme.ScriptFile) }></script>
+	}
+	// tz.js runs before the style sheets, because a script after a style
+	// sheet waits for it. So a reload for another day (Page.TZDay) is early.
+	if s.TZ {
+		<script src={ s.asset(assets.TZ) } { tzAttrs(s, p)... }></script>
+	}
+	if s.Theme != nil {
 		<link rel="stylesheet" href={ s.asset(theme.CSSFile) }/>
+	}
+	if css := s.headingFontCSS(); css != "" {
+		@templ.Raw("<style>" + css + "</style>")
 	}
 	<link rel="stylesheet" href={ s.asset(assets.UICSS) }/>
 	for _, st := range s.Styles {
 		<link rel="stylesheet" href={ s.asset(st) }/>
-	}
-	if s.TZ && s.TZDomain != "" {
-		<script src={ s.asset(assets.TZ) } data-domain={ s.TZDomain }></script>
-	} else if s.TZ {
-		<script src={ s.asset(assets.TZ) }></script>
 	}
 	<script src={ s.asset(assets.UI) } defer></script>
 	if s.Feedback {
@@ -135,7 +143,7 @@ templ Header(s *Site, p Page) {
 		}
 		<a class="mk-brand" href={ templ.SafeURL(s.home()) }>
 			if s.Logo.Src != "" {
-				<img class="mk-logo" src={ s.Logo.Src } alt={ s.Logo.Alt } width={ itoa(s.Logo.Width) } height={ itoa(s.Logo.Height) }/>
+				<img class={ "mk-logo", templ.KV("mk-logo-outline", s.Logo.Outline) } src={ s.Logo.Src } alt={ s.Logo.Alt } width={ itoa(s.Logo.Width) } height={ itoa(s.Logo.Height) }/>
 			}
 			<span class="mk-name">{ s.Name }</span>
 		</a>

@@ -223,6 +223,73 @@ func TestHeader(t *testing.T) {
 	}
 }
 
+func TestHeaderLogoOutline(t *testing.T) {
+	t.Parallel()
+
+	s := testSite(t)
+	s.Logo.Outline = true
+	contains(t, render(t, layout.Header(s, layout.Page{})),
+		`<img class="mk-logo mk-logo-outline" src="https://example.com/logo.webp"`)
+}
+
+func TestShellHeadingFont(t *testing.T) {
+	t.Parallel()
+
+	s := testSite(t)
+	s.Files = static.New(
+		fstest.MapFS{"font/h.woff": {Data: []byte("woff")}},
+		static.Mount(assets.Prefix, assets.FS),
+		s.Theme.Mount(),
+	)
+	s.HeadingFont = &layout.HeadingFont{
+		Family:  `Teu"ton`,
+		File:    layout.Font{Name: "font/h.woff", Type: "font/woff"},
+		Preload: true,
+	}
+	url := s.Files.Asset("font/h.woff")
+	html := render(t, layout.Shell(s, layout.Page{}))
+
+	contains(t, html,
+		`<link rel="preload" href="`+url+`" as="font" type="font/woff" crossorigin>`,
+		`<style>@font-face{font-family:"Teu\22 ton";src:url("`+url+`") format("woff");`+
+			`font-weight:400;font-style:normal;font-display:swap}`+
+			`:root{--mk-font-heading:"Teu\22 ton",serif;--mk-font-heading-weight:400}</style>`,
+	)
+
+	// The custom properties are set before ui.css uses them.
+	if strings.Index(html, "<style>@font-face") > strings.Index(html, "ui.css") {
+		t.Error("the heading font comes after ui.css")
+	}
+
+	s.HeadingFont.Preload = false
+	if strings.Contains(render(t, layout.Shell(s, layout.Page{})), `rel="preload"`) {
+		t.Error("the heading font has a preload without Preload")
+	}
+
+	s.HeadingFont = nil
+	if strings.Contains(render(t, layout.Shell(s, layout.Page{})), "@font-face") {
+		t.Error("a site without a heading font has a font-face rule")
+	}
+}
+
+func TestShellTZDay(t *testing.T) {
+	t.Parallel()
+
+	s := testSite(t)
+	s.TZ = true
+	s.TZDomain = "keyforge.cards"
+	html := render(t, layout.Shell(s, layout.Page{TZDay: "2026-12-03"}))
+
+	tz := `<script src="/static/mklv-ui/js/tz.js?v=` + s.Files.Version(assets.TZ) +
+		`" data-day="2026-12-03" data-domain="keyforge.cards"></script>`
+	contains(t, html, tz)
+
+	// tz.js runs before the style sheets, so a reload comes early.
+	if strings.Index(html, tz) > strings.Index(html, `rel="stylesheet"`) {
+		t.Error("tz.js comes after a style sheet")
+	}
+}
+
 func TestHeaderWithoutMiddle(t *testing.T) {
 	t.Parallel()
 

@@ -21,6 +21,7 @@ package layout
 import (
 	"maps"
 	"strconv"
+	"strings"
 
 	"github.com/a-h/templ"
 
@@ -66,6 +67,9 @@ type Site struct {
 	AppTitle string
 	// Fonts are the fonts to preload.
 	Fonts []Font
+	// HeadingFont is the font of the page name in the header and of the h1
+	// headings. It is optional. Without it the headings use the body font.
+	HeadingFont *HeadingFont
 	// Styles are the static names of the site's style sheets.
 	Styles []string
 	// Scripts are the static names of the site's scripts. They load with
@@ -114,6 +118,10 @@ type Image struct {
 	Alt    string
 	Width  int
 	Height int
+	// Outline draws a thin outline in the --on-surface role around the
+	// image in light mode. Use it for a light logo that has low contrast on
+	// a light header.
+	Outline bool
 }
 
 // Font is a font file to preload.
@@ -122,6 +130,29 @@ type Font struct {
 	Name string
 	// Type is the MIME type, such as "font/woff2".
 	Type string
+}
+
+// HeadingFont is the font of the headings. The head of each page gets its
+// @font-face rule with font-display: swap, so the text shows at once in the
+// fallback font. The head also sets two CSS custom properties on :root:
+//
+//   - --mk-font-heading: the family and the fallback.
+//   - --mk-font-heading-weight: the weight of the face.
+//
+// ui.css uses them on the page name and on h1. A site uses them on its own
+// headings.
+type HeadingFont struct {
+	// Family is the CSS family name, such as "TeutonFett".
+	Family string
+	// File is the static file of the font, with its MIME type.
+	File Font
+	// Fallback is the font list after Family. The default is "serif".
+	Fallback string
+	// Weight is the weight of the face. The default is 400.
+	Weight int
+	// Preload preloads the file, so the text shows in the font sooner. Turn
+	// it on if the headings are in the first screen.
+	Preload bool
 }
 
 // Shortcut is one key of the Help dialog.
@@ -171,6 +202,12 @@ type Page struct {
 	Feedback templ.Attributes
 	// Help takes the place of Site.Help on this page.
 	Help *Help
+	// TZDay is the local day that the server made the page for, as
+	// YYYY-MM-DD, on a daily page of a site with TZ. If tz.js writes a new
+	// zone and the local day of the reader is another day, tz.js loads the
+	// page again at once, one time each day. Leave it empty on a page of a
+	// fixed day.
+	TZDay string
 }
 
 // OG is the link preview of a page. Each empty text takes the page title or
@@ -460,6 +497,85 @@ func lifetime(e Entry) string {
 		return ""
 	}
 	return " (" + e.Lifetime + ")"
+}
+
+// tzAttrs returns the data attributes of the tz script: the cookie domain
+// and the day of the page, if they are set.
+func tzAttrs(s *Site, p Page) templ.Attributes {
+	a := templ.Attributes{}
+	if s.TZDomain != "" {
+		a["data-domain"] = s.TZDomain
+	}
+
+	if p.TZDay != "" {
+		a["data-day"] = p.TZDay
+	}
+
+	return a
+}
+
+// fontFormats maps a font MIME type to its CSS format name.
+var fontFormats = map[string]string{
+	"font/woff2": "woff2",
+	"font/woff":  "woff",
+	"font/ttf":   "truetype",
+	"font/otf":   "opentype",
+}
+
+// headingFontCSS returns the @font-face rule of the heading font and the
+// custom properties, or "".
+func (s *Site) headingFontCSS() string {
+	f := s.HeadingFont
+	if f == nil || f.Family == "" || f.File.Name == "" {
+		return ""
+	}
+
+	weight := f.Weight
+	if weight == 0 {
+		weight = 400
+	}
+
+	fallback := f.Fallback
+	if fallback == "" || strings.ContainsAny(fallback, "<>{};\\") {
+		fallback = "serif"
+	}
+
+	src := "url(" + cssString(s.asset(f.File.Name)) + ")"
+	if format, ok := fontFormats[f.File.Type]; ok {
+		src += " format(" + cssString(format) + ")"
+	}
+
+	family := cssString(f.Family)
+	w := strconv.Itoa(weight)
+
+	return "@font-face{font-family:" + family + ";src:" + src +
+		";font-weight:" + w + ";font-style:normal;font-display:swap}" +
+		":root{--mk-font-heading:" + family + "," + fallback +
+		";--mk-font-heading-weight:" + w + "}"
+}
+
+// cssString returns s as a quoted CSS string. It escapes the quote, the
+// backslash, the angle brackets and the line breaks, so the string cannot
+// end the string or the style element.
+func cssString(s string) string {
+	var b strings.Builder
+
+	b.WriteByte('"')
+
+	for _, r := range s {
+		switch r {
+		case '"', '\\', '<', '>', '\n', '\r', '\f':
+			b.WriteByte('\\')
+			b.WriteString(strconv.FormatInt(int64(r), 16))
+			b.WriteByte(' ')
+		default:
+			b.WriteRune(r)
+		}
+	}
+
+	b.WriteByte('"')
+
+	return b.String()
 }
 
 // sourceLabel returns the text of the source link.

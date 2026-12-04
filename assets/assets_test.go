@@ -32,6 +32,8 @@ func TestTZ(t *testing.T) {
 		`"; Domain=" + domain`,
 		`"; Secure"`,
 		`globalThis.mklvTZ`,
+		`dataset.day`,
+		`day && result.changed && day !== localDay()`,
 	} {
 		if !strings.Contains(js, want) {
 			t.Errorf("tz.js has no %s", want)

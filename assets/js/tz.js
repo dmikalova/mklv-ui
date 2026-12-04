@@ -22,9 +22,16 @@
 // - before: the zone in the cookie before the script ran, or undefined.
 // - changed: true if the script wrote a new zone and the browser kept it.
 // - read(), sync(), localDay(date) and reloadOnce(key).
+//
+// data-day is the local day that the server made the page for, as
+// YYYY-MM-DD. If the script wrote a new zone and the local day of the reader
+// is another day, it loads the page again at once, one time each day. The
+// script runs in the head, so the reload comes before the page loads its
+// images.
 (() => {
   const script = document.currentScript;
   const domain = script?.dataset.domain || "";
+  const day = script?.dataset.day || "";
   const name = script?.dataset.cookie || "tz";
   const maxLen = 64;
 
@@ -93,5 +100,10 @@
     return true;
   };
 
-  globalThis.mklvTZ = { ...sync(), read, sync, localDay, reloadOnce };
+  const result = sync();
+  globalThis.mklvTZ = { ...result, read, sync, localDay, reloadOnce };
+
+  if (day && result.changed && day !== localDay()) {
+    reloadOnce("mklv-tz-reload");
+  }
 })();
