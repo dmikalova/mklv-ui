@@ -64,23 +64,25 @@ templ Head(s *Site, p Page) {
 	if f := s.HeadingFont; f != nil && f.Preload && f.File.Name != "" {
 		<link rel="preload" href={ s.asset(f.File.Name) } as="font" type={ f.File.Type } crossorigin/>
 	}
+	// The scripts and the style sheets that block the first paint are in the
+	// page (inline.go), so the first paint needs no more requests.
 	if s.Theme != nil {
-		<script src={ s.asset(theme.ScriptFile) }></script>
+		@templ.Raw(s.scriptTag(theme.ScriptFile, nil))
 	}
 	// tz.js runs before the style sheets, because a script after a style
 	// sheet waits for it. So a reload for another day (Page.TZDay) is early.
 	if s.TZ {
-		<script src={ s.asset(assets.TZ) } { tzAttrs(s, p)... }></script>
+		@templ.Raw(s.scriptTag(assets.TZ, tzAttrs(s, p)))
 	}
 	if s.Theme != nil {
-		<link rel="stylesheet" href={ s.asset(theme.CSSFile) }/>
+		@templ.Raw(s.styleTag(theme.CSSFile))
 	}
 	if css := s.headingFontCSS(); css != "" {
 		@templ.Raw("<style>" + css + "</style>")
 	}
-	<link rel="stylesheet" href={ s.asset(assets.UICSS) }/>
+	@templ.Raw(s.styleTag(assets.UICSS))
 	for _, st := range s.Styles {
-		<link rel="stylesheet" href={ s.asset(st) }/>
+		@templ.Raw(s.styleTag(st))
 	}
 	<script src={ s.asset(assets.UI) } defer></script>
 	if s.Feedback {

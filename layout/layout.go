@@ -74,7 +74,10 @@ type Site struct {
 	// HeadingFont is the font of the page name in the header and of the h1
 	// headings. It is optional. Without it the headings use the body font.
 	HeadingFont *HeadingFont
-	// Styles are the static names of the site's style sheets.
+	// Styles are the static names of the site's style sheets. The head puts
+	// them in the page, with the theme files, ui.css and tz.js, so the first
+	// paint needs no more requests. Keep them small. A relative url() in a
+	// sheet becomes the versioned URL of the file.
 	Styles []string
 	// Scripts are the static names of the site's scripts. They load with
 	// defer, after the scripts of mklv-ui.
@@ -505,8 +508,8 @@ func lifetime(e Entry) string {
 
 // tzAttrs returns the data attributes of the tz script: the cookie domain
 // and the day of the page, if they are set.
-func tzAttrs(s *Site, p Page) templ.Attributes {
-	a := templ.Attributes{}
+func tzAttrs(s *Site, p Page) map[string]string {
+	a := map[string]string{}
 	if s.TZDomain != "" {
 		a["data-domain"] = s.TZDomain
 	}

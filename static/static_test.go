@@ -180,3 +180,15 @@ func TestNilTree(t *testing.T) {
 		t.Error("the mount is missing")
 	}
 }
+
+func TestBytes(t *testing.T) {
+	f := static.New(site(), static.Mount("mklv-ui/", lib()))
+
+	if b, ok := f.Bytes("mklv-ui/js/tz.js"); !ok || string(b) != "tz()" {
+		t.Errorf("Bytes = %q, %v", b, ok)
+	}
+
+	if _, ok := f.Bytes("nope.js"); ok {
+		t.Error("Bytes found a missing file")
+	}
+}

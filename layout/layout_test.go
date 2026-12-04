@@ -140,22 +140,28 @@ func TestShellHead(t *testing.T) {
 		`media="(prefers-color-scheme: light)"`,
 		`<link rel="manifest" href="/manifest.webmanifest">`,
 		`<link rel="icon" type="image/svg+xml" href="/static/mklv-theme/favicon/default-dark.svg?v=`,
-		`<script src="/static/mklv-theme/theme.js?v=`,
-		`<link rel="stylesheet" href="/static/mklv-theme/theme.css?v=`,
-		`<link rel="stylesheet" href="/static/mklv-ui/css/ui.css?v=`,
-		`<link rel="stylesheet" href="/static/css/app.css?v=`,
 		`<script src="/static/mklv-ui/js/ui.js?v=`,
 		`<script src="/static/mklv-ui/js/feedback.js?v=`,
 		`<script type="module" src="/static/mklv-ui/js/datastar.min.js?v=`,
 		`data-signals="{&#34;q&#34;:&#34;&#34;}"`,
 	)
 
-	// The theme script runs in the head before the first paint: no defer.
-	if strings.Contains(html, `theme.js?v=`+s.Files.Version(theme.ScriptFile)+`" defer`) {
-		t.Error("the theme script is deferred")
+	// The theme script, the theme CSS, ui.css and the site CSS are in the page,
+	// so the first paint needs no more requests.
+	for _, name := range []string{theme.ScriptFile, theme.CSSFile, assets.UICSS, "css/app.css"} {
+		if strings.Contains(html, s.Files.Asset(name)) {
+			t.Errorf("the page links %s", name)
+		}
 	}
 
-	if strings.Contains(html, "tz.js") {
+	contains(t, html, "<style>body{}</style>", `--primary:`, `.mk-header`)
+
+	// The theme script runs in the head before the first paint.
+	if !strings.Contains(html, "globalThis.mklvTheme") {
+		t.Error("the theme script is not in the page")
+	}
+
+	if strings.Contains(html, "mklvTZ") {
 		t.Error("a site without TZ loads tz.js")
 	}
 }
@@ -169,9 +175,8 @@ func TestShellTZ(t *testing.T) {
 	s.Scripts = []string{"css/app.css"}
 	html := render(t, layout.Shell(s, testPage()))
 
-	tz := `<script src="/static/mklv-ui/js/tz.js?v=` + s.Files.Version(assets.TZ) +
-		`" data-domain="keyforge.cards"></script>`
-	contains(t, html, tz)
+	tz := `<script data-domain="keyforge.cards">`
+	contains(t, html, tz, "globalThis.mklvTZ")
 
 	// tz.js runs before the deferred scripts of the site, not deferred.
 	if i, j := strings.Index(html, tz), strings.Index(html, `src="/static/css/app.css`); i > j {
@@ -179,8 +184,7 @@ func TestShellTZ(t *testing.T) {
 	}
 
 	s.TZDomain = ""
-	contains(t, render(t, layout.Shell(s, testPage())),
-		`<script src="/static/mklv-ui/js/tz.js?v=`+s.Files.Version(assets.TZ)+`"></script>`)
+	contains(t, render(t, layout.Shell(s, testPage())), "<script>// The tz cookie")
 }
 
 func TestHeader(t *testing.T) {
@@ -273,7 +277,7 @@ func TestShellHeadingFont(t *testing.T) {
 	)
 
 	// The custom properties are set before ui.css uses them.
-	if strings.Index(html, "<style>@font-face") > strings.Index(html, "ui.css") {
+	if strings.Index(html, "<style>@font-face") > strings.Index(html, ".mk-header") {
 		t.Error("the heading font comes after ui.css")
 	}
 
@@ -296,12 +300,11 @@ func TestShellTZDay(t *testing.T) {
 	s.TZDomain = "keyforge.cards"
 	html := render(t, layout.Shell(s, layout.Page{TZDay: "2026-12-03"}))
 
-	tz := `<script src="/static/mklv-ui/js/tz.js?v=` + s.Files.Version(assets.TZ) +
-		`" data-day="2026-12-03" data-domain="keyforge.cards"></script>`
+	tz := `<script data-day="2026-12-03" data-domain="keyforge.cards">// The tz cookie`
 	contains(t, html, tz)
 
 	// tz.js runs before the style sheets, so a reload comes early.
-	if strings.Index(html, tz) > strings.Index(html, `rel="stylesheet"`) {
+	if strings.Index(html, tz) > strings.Index(html, "<style>") {
 		t.Error("tz.js comes after a style sheet")
 	}
 }
@@ -356,7 +359,7 @@ func TestDialogsWithoutFeedback(t *testing.T) {
 	s.Random = false
 	html := render(t, layout.Shell(s, layout.Page{}))
 
-	for _, no := range []string{"mk-feedback", "feedback.js", "<kbd>r</kbd>"} {
+	for _, no := range []string{`id="mk-feedback"`, "feedback.js", "<kbd>r</kbd>"} {
 		if strings.Contains(html, no) {
 			t.Errorf("page has %s", no)
 		}
@@ -590,5 +593,31 @@ func TestDateNavLabels(t *testing.T) {
 		`<span>This week</span>`,
 		`aria-label="Random week" title="Random week (r)"`,
 		`<p class="mk-cal-legend"><span><i class="mk-swatch" data-status="won" aria-hidden="true"></i>Bingo</span>`,
+	)
+}
+
+// TestShellInlineURLs checks that a relative url() of an inline style sheet
+// points at the versioned file, and that the others stay.
+func TestShellInlineURLs(t *testing.T) {
+	t.Parallel()
+
+	s := testSite(t)
+	s.Files = static.New(
+		fstest.MapFS{
+			"css/app.css": {Data: []byte(`a{background:url("../img/a.svg")}` +
+				`b{background:url(https://x.test/b.png)}c{background:url('/d.png')}` +
+				`d{content:"</style>"}`)},
+			"img/a.svg": {Data: []byte("<svg></svg>")},
+		},
+		static.Mount(assets.Prefix, assets.FS),
+		s.Theme.Mount(),
+	)
+	html := render(t, layout.Shell(s, layout.Page{}))
+
+	contains(t, html,
+		`a{background:url("`+s.Files.Asset("img/a.svg")+`")}`,
+		`b{background:url(https://x.test/b.png)}`,
+		`c{background:url('/d.png')}`,
+		`d{content:"\3c /style>"}`,
 	)
 }

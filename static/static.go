@@ -55,6 +55,7 @@ type file struct {
 	fsys    fs.FS
 	name    string // the name in fsys
 	version string
+	data    []byte
 }
 
 // Files is a set of static file trees under one base path.
@@ -142,7 +143,7 @@ func (f *Files) add(prefix string, fsys fs.FS) {
 			return fmt.Errorf("two files are named %s", key)
 		}
 
-		f.files[key] = file{fsys: fsys, name: name, version: Version(b)}
+		f.files[key] = file{fsys: fsys, name: name, version: Version(b), data: b}
 
 		return nil
 	})
@@ -176,6 +177,15 @@ func (f *Files) HasAsset(name string) bool {
 	_, ok := f.files[name]
 
 	return ok
+}
+
+// Bytes returns the contents of file name, and false if it is not a file.
+// The layout package uses it to put a small file in the page. Do not change
+// the bytes.
+func (f *Files) Bytes(name string) ([]byte, bool) {
+	v, ok := f.files[name]
+
+	return v.data, ok
 }
 
 // Version returns the version of file name, or "".
