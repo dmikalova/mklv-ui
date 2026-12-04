@@ -25,6 +25,7 @@ Run `mage ci:fix && mage ci:check` before you call work done. It must print
 | `icons`           | The SVG icons as templ components                            |
 | `layout`          | The page shell, header, menu, dialogs, 404 and date nav      |
 | `preview`         | The link preview and square tile images, drawn in pure Go    |
+| `complete`        | The autocomplete combobox of a field, and a name list server |
 
 ## Rules
 
