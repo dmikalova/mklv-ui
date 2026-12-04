@@ -1,0 +1,383 @@
+/* The card view of the peek package: the view itself (.mk-card), the hover
+   peek (.mk-peek) and the dialog (.mk-peek-dialog). Theme roles only, so
+   the view looks right in each theme and mode. */
+
+.mk-card {
+  display: flex;
+  gap: 1.25rem;
+  align-items: flex-start;
+  color: var(--on-surface);
+  text-align: start;
+}
+
+.mk-card-image {
+  flex: 0 1 380px;
+  min-width: 0;
+  margin: 0;
+}
+
+.mk-card-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 80vh;
+  object-fit: contain;
+  /* The corner of a printed card. */
+  border-radius: 4.5% / 3.2%;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.mk-card-noimage {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 5 / 7;
+  padding: 1rem;
+  border-radius: var(--mk-radius, 12px);
+  background: var(--surface-container-high);
+  text-align: center;
+}
+
+.mk-card-info {
+  position: relative;
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.mk-card-title {
+  margin: 0 0 0.5rem;
+  padding-right: 2.5rem;
+  font-family: var(--mk-font-heading, inherit);
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+
+.mk-card-sub {
+  margin: 0.75rem 0 0.25rem;
+  color: var(--on-surface-variant);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.mk-card-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--outline);
+  border-radius: 50%;
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+  line-height: 0;
+  cursor: pointer;
+}
+
+.mk-card-close:focus-visible,
+.mk-peek-step:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.mk-card-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.4rem;
+  margin: 0 0 0.5rem;
+  color: var(--on-surface-variant);
+}
+
+.mk-card-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+}
+
+.mk-card-chip + .mk-card-chip::before {
+  content: "·";
+  margin-right: 0.1rem;
+}
+
+.mk-card-icon {
+  width: 1.15em;
+  height: 1.15em;
+  object-fit: contain;
+}
+
+.mk-card-mask {
+  display: inline-block;
+  background-color: currentColor;
+  -webkit-mask: var(--mk-icon) center / contain no-repeat;
+  mask: var(--mk-icon) center / contain no-repeat;
+}
+
+.mk-card-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.15rem 0.75rem;
+  margin: 0;
+}
+
+.mk-card-facts dt {
+  color: var(--on-surface-variant);
+}
+
+.mk-card-facts dd {
+  margin: 0;
+}
+
+.mk-card-text {
+  margin-top: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--mk-radius, 12px);
+  background: var(--surface-container-high);
+}
+
+.mk-card-text p {
+  margin: 0;
+}
+
+.mk-card-text p + p {
+  margin-top: 0.35rem;
+}
+
+.mk-card-flavor {
+  margin: 0.6rem 0 0;
+  color: var(--on-surface-variant);
+  font-style: italic;
+}
+
+.mk-card-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 0.9rem 0 0;
+}
+
+.mk-card-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  color: var(--primary);
+  font-weight: 600;
+}
+
+/* ---- The hover peek: the view without its buttons and links. ---------- */
+
+.mk-peek {
+  position: fixed;
+  z-index: 60;
+  width: min(34rem, calc(100vw - 16px));
+  max-height: calc(100dvh - var(--mk-top, 0px) - 16px);
+  overflow: hidden;
+  padding: 0.75rem;
+  border: 1px solid var(--outline-variant);
+  border-radius: 14px;
+  background: var(--surface-container-low);
+  box-shadow: var(--mk-shadow, 0 10px 30px rgb(0 0 0 / 45%));
+  pointer-events: none;
+}
+
+.mk-peek[hidden] {
+  display: none;
+}
+
+.mk-peek .mk-card {
+  gap: 0.9rem;
+}
+
+.mk-peek .mk-card-image {
+  flex: 0 0 15rem;
+}
+
+.mk-peek .mk-card-image img {
+  max-height: calc(100dvh - var(--mk-top, 0px) - 48px);
+}
+
+.mk-peek .mk-card-info {
+  flex: 1 1 12rem;
+}
+
+.mk-peek .mk-card-title {
+  padding-right: 0;
+  font-size: 1.15rem;
+}
+
+.mk-peek .mk-card-close,
+.mk-peek .mk-card-links {
+  display: none;
+}
+
+/* A view with the image only, or a view without sections on a narrow
+   peek, is the image alone. */
+.mk-peek.mk-peek-bare {
+  width: 15rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.mk-peek.mk-peek-bare img {
+  box-shadow: 0 10px 30px rgb(0 0 0 / 55%);
+}
+
+/* ---- The dialog ------------------------------------------------------ */
+
+.mk-peek-dialog {
+  width: min(48rem, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  overflow: visible;
+  border: 1px solid var(--outline-variant);
+  border-radius: 14px;
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+  box-shadow: var(--mk-shadow, 0 10px 30px rgb(0 0 0 / 45%));
+}
+
+.mk-peek-dialog::backdrop {
+  background: color-mix(in srgb, var(--scrim) 70%, transparent);
+}
+
+.mk-peek-body {
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1rem;
+  border-radius: inherit;
+}
+
+.mk-peek-dialog .mk-card-image img {
+  max-height: calc(100dvh - 56px);
+}
+
+/* A view with the image only fits the image. */
+.mk-peek-dialog:has(.mk-card-bare) {
+  width: min(24rem, calc(100vw - 24px));
+}
+
+.mk-peek-dialog .mk-card-bare .mk-card-image {
+  flex: 1 1 auto;
+}
+
+.mk-peek-step {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 1px solid var(--outline);
+  border-radius: 50%;
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+
+.mk-peek-step[hidden] {
+  display: none;
+}
+
+.mk-peek-prev {
+  left: 0.5rem;
+}
+
+.mk-peek-next {
+  right: 0.5rem;
+}
+
+/* A wide screen has room for the step buttons beside the dialog. */
+@media (min-width: 54rem) {
+  .mk-peek-prev {
+    left: -1.25rem;
+  }
+
+  .mk-peek-next {
+    right: -1.25rem;
+  }
+}
+
+@media (hover: hover) {
+  .mk-card-close:hover,
+  .mk-peek-step:hover {
+    background: var(--surface-container-highest);
+  }
+}
+
+@media (max-width: 720px) {
+  .mk-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .mk-card-image {
+    flex-basis: auto;
+    align-self: center;
+    width: min(300px, 100%);
+  }
+
+  .mk-peek-dialog .mk-card-image img {
+    max-height: 60dvh;
+  }
+
+  /* On a phone the close button is at the top right corner of the view,
+     and the step buttons are a row under it. A swipe steps too. */
+  .mk-peek-dialog .mk-card {
+    position: relative;
+  }
+
+  .mk-peek-dialog .mk-card-info {
+    position: static;
+  }
+
+  .mk-peek-dialog .mk-card-title {
+    padding-right: 0;
+  }
+
+  .mk-peek-dialog[open] {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .mk-peek-body {
+    grid-column: 1 / -1;
+    max-height: calc(100dvh - 24px - 3.5rem);
+  }
+
+  .mk-peek-step {
+    position: static;
+    margin: 0.5rem;
+    transform: none;
+  }
+
+  .mk-peek-prev {
+    grid-column: 1;
+    justify-self: start;
+  }
+
+  .mk-peek-next {
+    grid-column: 2;
+    justify-self: end;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mk-peek:not([hidden]) {
+    animation: mk-peek-in 0.12s ease-out;
+  }
+}
+
+@keyframes mk-peek-in {
+  from {
+    opacity: 0;
+  }
+}

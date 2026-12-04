@@ -1,0 +1,131 @@
+package peek
+
+import "github.com/dmikalova/mklv-ui/icons"
+
+// Card is the view: the picture, then the title and the sections. The peek,
+// the dialog and a panel of a site all show it.
+templ Card(v View) {
+	<div class="mk-card" { v.Attrs... }>
+		<figure class="mk-card-image">
+			if v.Image.URL != "" {
+				<img src={ v.Image.URL } alt={ v.alt() } width={ v.Image.width() } height={ v.Image.height() } draggable="false" { v.Image.attrs()... }/>
+			} else {
+				<span class="mk-card-noimage">{ v.Title }</span>
+			}
+		</figure>
+		<div class="mk-card-info">
+			if v.Close {
+				@CloseButton()
+			}
+			if v.H1 {
+				<h1 class="mk-card-title">{ v.Title }</h1>
+			} else {
+				<h2 class="mk-card-title">{ v.Title }</h2>
+			}
+			for _, s := range v.Sections {
+				@s
+			}
+		</div>
+	</div>
+}
+
+// CloseButton closes the dialog of the view. A panel of a site handles its
+// click itself.
+templ CloseButton() {
+	<button type="button" class="mk-card-close" data-mk-close aria-label="Close" title="Close (Esc)">
+		@icons.Close(icons.Size(16))
+	</button>
+}
+
+// Dialog is the view in a modal dialog of its own, closed. A button with
+// data-mk-open="<id>" of ui.js, or a trigger, opens it.
+templ Dialog(id string, v View) {
+	<dialog id={ id } class="mk-peek-dialog" aria-label={ v.Title }>
+		<div class="mk-peek-body">
+			@Card(v.withClose())
+		</div>
+	</dialog>
+}
+
+// Template holds the view for a trigger with data-mk-peek="#<id>". The
+// browser does not load its images until the view shows.
+templ Template(id string, v View) {
+	<template id={ id }>
+		@Card(v)
+	</template>
+}
+
+// Line is a short line of values under the title, such as the house, the
+// type and the rarity of a card.
+templ Line(chips []Chip) {
+	if len(chips) > 0 {
+		<p class="mk-card-line">
+			for _, c := range chips {
+				<span class="mk-card-chip">
+					if c.Icon != "" && c.Mask {
+						<span class="mk-card-icon mk-card-mask" style={ c.maskStyle() } aria-hidden="true"></span>
+					} else if c.Icon != "" {
+						<img class="mk-card-icon" src={ c.Icon } alt="" width="18" height="18"/>
+					}
+					{ c.Text }
+				</span>
+			}
+		</p>
+	}
+}
+
+// Facts are rows of a label and a value, such as the power and the armor.
+templ Facts(fs []Fact) {
+	if len(fs) > 0 {
+		<dl class="mk-card-facts">
+			for _, f := range fs {
+				<dt>{ f.Label }</dt>
+				<dd>{ f.Value }</dd>
+			}
+		</dl>
+	}
+}
+
+// Text is the text of the item, one paragraph for each line.
+templ Text(paragraphs []string) {
+	if len(paragraphs) > 0 {
+		<div class="mk-card-text">
+			for _, p := range paragraphs {
+				<p>{ p }</p>
+			}
+		</div>
+	}
+}
+
+// Flavor is the flavor text, in italics.
+templ Flavor(text string) {
+	if text != "" {
+		<p class="mk-card-flavor">{ text }</p>
+	}
+}
+
+// Links are the links at the end of the view, such as the page of the item
+// on another site. The peek hides them, because it takes no click.
+templ Links(ls []Link) {
+	if len(ls) > 0 {
+		<p class="mk-card-links">
+			for _, l := range ls {
+				if l.NewTab {
+					<a href={ templ.SafeURL(l.URL) } target="_blank" rel="noopener">{ l.Label } ↗</a>
+				} else {
+					<a href={ templ.SafeURL(l.URL) }>{ l.Label }</a>
+				}
+			}
+		</p>
+	}
+}
+
+// Heading is the heading of a section, one level under the title: an h3,
+// or an h2 in a view whose title is the h1.
+templ Heading(text string, h1 bool) {
+	if h1 {
+		<h2 class="mk-card-sub">{ text }</h2>
+	} else {
+		<h3 class="mk-card-sub">{ text }</h3>
+	}
+}

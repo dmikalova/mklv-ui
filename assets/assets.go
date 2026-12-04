@@ -27,6 +27,11 @@ const (
 	UICSS = Prefix + "css/ui.css"
 	// Calendar runs the month buttons and the day status of a calendar.
 	Calendar = Prefix + "js/calendar.js"
+	// Peek shows the card view of the peek package: the hover peek and the
+	// dialog of a trigger with data-mk-peek.
+	Peek = Prefix + "js/peek.js"
+	// PeekCSS styles the card view, the hover peek and the dialog.
+	PeekCSS = Prefix + "css/peek.css"
 	// Datastar is the Datastar module, v1.0.5, that every site shares. Its
 	// license is in the NOTICE file.
 	Datastar = Prefix + "js/datastar.min.js"

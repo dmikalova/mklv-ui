@@ -50,4 +50,8 @@
 | Tile      | One theme in the theme dialog, in the colors of that theme.                            |
 | Date nav  | The previous day, the calendar, the next day, Today and Random of a daily page.        |
 | Preview   | An image of a site for a link preview (1200×630) or a tile on an index page (square).  |
+| Card view | The picture, the title and the sections of one item, such as a card: `peek.Card`.      |
+| Peek      | The card view next to a trigger on a hover or a keyboard focus. It takes no pointer.   |
+| Trigger   | An element with `data-mk-peek`. It names its card view by a template ID or a URL.      |
+| Section   | One part of a card view under the title, such as the text. A site picks its sections.  |
 | Fan       | The images of a preview, such as card art, turned and laid over each other.            |

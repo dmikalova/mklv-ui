@@ -1,0 +1,153 @@
+package peek_test
+
+import (
+	"context"
+	"strings"
+	"testing"
+
+	"github.com/a-h/templ"
+
+	"github.com/dmikalova/mklv-ui/peek"
+)
+
+func render(t *testing.T, c templ.Component) string {
+	t.Helper()
+
+	var b strings.Builder
+	if err := c.Render(context.Background(), &b); err != nil {
+		t.Fatal(err)
+	}
+
+	return b.String()
+}
+
+func view() peek.View {
+	return peek.View{
+		Title: "Troll",
+		Image: peek.Image{URL: "https://img.example/troll.webp"},
+		Sections: []templ.Component{
+			peek.Line(
+				[]peek.Chip{
+					{Text: "Brobnar", Icon: "https://img.example/brobnar.webp"},
+					{Text: "Creature"},
+				},
+			),
+			peek.Facts([]peek.Fact{{Label: "Power", Value: "8"}}),
+			peek.Text([]string{"Reap: Troll heals 3 damage.", "Fight: Deal 2 damage."}),
+			peek.Flavor("Big."),
+			peek.Links(
+				[]peek.Link{
+					{URL: "https://gallery.example/card/troll", Label: "Open", NewTab: true},
+				},
+			),
+		},
+	}
+}
+
+func TestCard(t *testing.T) {
+	html := render(t, peek.Card(view()))
+
+	for _, want := range []string{
+		`<div class="mk-card">`,
+		`<img src="https://img.example/troll.webp" alt="Troll" width="300" height="420"`,
+		`<h2 class="mk-card-title">Troll</h2>`,
+		`<span class="mk-card-chip"><img class="mk-card-icon" src="https://img.example/brobnar.webp" alt=""`,
+		`<dt>Power</dt><dd>8</dd>`,
+		`<p>Reap: Troll heals 3 damage.</p><p>Fight: Deal 2 damage.</p>`,
+		`<p class="mk-card-flavor">Big.</p>`,
+		`target="_blank" rel="noopener">Open ↗</a>`,
+	} {
+		if !strings.Contains(html, want) {
+			t.Errorf("Card has no %s in\n%s", want, html)
+		}
+	}
+
+	if strings.Contains(html, "mk-card-close") {
+		t.Error("Card without Close has a close button")
+	}
+}
+
+func TestCardOptions(t *testing.T) {
+	v := view()
+	v.H1 = true
+	v.Close = true
+	v.Image = peek.Image{
+		URL:    "x.webp",
+		Alt:    "Troll card",
+		Width:  60,
+		Height: 84,
+		ID:     "zoom-img",
+		Lazy:   true,
+	}
+	v.Attrs = templ.Attributes{"data-card": "troll-brobnar"}
+	html := render(t, peek.Card(v))
+
+	for _, want := range []string{
+		`<div class="mk-card" data-card="troll-brobnar">`,
+		`alt="Troll card" width="60" height="84"`,
+		`id="zoom-img"`,
+		`loading="lazy"`,
+		`<h1 class="mk-card-title">Troll</h1>`,
+		`class="mk-card-close" data-mk-close aria-label="Close"`,
+	} {
+		if !strings.Contains(html, want) {
+			t.Errorf("Card has no %s in\n%s", want, html)
+		}
+	}
+}
+
+func TestNoImage(t *testing.T) {
+	html := render(t, peek.Card(peek.View{Title: "Missing"}))
+	if !strings.Contains(html, `<span class="mk-card-noimage">Missing</span>`) {
+		t.Errorf("no image box in %s", html)
+	}
+}
+
+func TestDialogAndTemplate(t *testing.T) {
+	d := render(t, peek.Dialog("peek-1", view()))
+	if !strings.HasPrefix(d, `<dialog id="peek-1" class="mk-peek-dialog" aria-label="Troll">`) ||
+		!strings.Contains(d, "mk-card-close") {
+		t.Errorf("Dialog = %s", d)
+	}
+
+	tp := render(t, peek.Template("peek-1", view()))
+	if !strings.HasPrefix(tp, `<template id="peek-1"><div class="mk-card">`) {
+		t.Errorf("Template = %s", tp)
+	}
+}
+
+func TestEmptySections(t *testing.T) {
+	for name, c := range map[string]templ.Component{
+		"Line":   peek.Line(nil),
+		"Facts":  peek.Facts(nil),
+		"Text":   peek.Text(nil),
+		"Flavor": peek.Flavor(""),
+		"Links":  peek.Links(nil),
+	} {
+		if html := render(t, c); html != "" {
+			t.Errorf("%s of nothing = %q", name, html)
+		}
+	}
+}
+
+func TestHeading(t *testing.T) {
+	if got := render(t, peek.Heading("Sets", false)); got != `<h3 class="mk-card-sub">Sets</h3>` {
+		t.Errorf("Heading = %s", got)
+	}
+
+	if got := render(t, peek.Heading("Sets", true)); got != `<h2 class="mk-card-sub">Sets</h2>` {
+		t.Errorf("Heading in a page = %s", got)
+	}
+}
+
+func TestMaskChip(t *testing.T) {
+	html := render(
+		t,
+		peek.Line([]peek.Chip{{Text: "Rare", Icon: "https://img.example/rare.svg", Mask: true}}),
+	)
+	want := `<span class="mk-card-icon mk-card-mask" style="--mk-icon:url(https://img.example/rare.svg);" aria-hidden="true"></span>`
+
+	if !strings.Contains(html, want) {
+		t.Errorf("Line = %s", html)
+	}
+}

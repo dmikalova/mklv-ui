@@ -61,3 +61,34 @@ func TestFeedback(t *testing.T) {
 		}
 	}
 }
+
+// TestPeek pins the parts of the peek script that the peek package and the
+// sites rely on.
+func TestPeek(t *testing.T) {
+	js := read(t, assets.Peek)
+
+	for _, want := range []string{
+		`"[data-mk-peek]"`,
+		`dataset.mkPeekImg`,
+		`dataset.mkPeekTouch || "press"`,
+		`"[data-mk-peek-open]"`,
+		`"[data-mk-peek-group]"`,
+		`HTMLTemplateElement`,
+		`credentials: "omit"`,
+		`"--mk-top"`,
+		`"mklv:open"`,
+		`globalThis.mklvPeek`,
+		`ArrowLeft: -1, ArrowRight: 1`,
+	} {
+		if !strings.Contains(js, want) {
+			t.Errorf("peek.js has no %s", want)
+		}
+	}
+
+	css := read(t, assets.PeekCSS)
+	for _, want := range []string{".mk-card {", ".mk-peek {", ".mk-peek-dialog {"} {
+		if !strings.Contains(css, want) {
+			t.Errorf("peek.css has no %s", want)
+		}
+	}
+}

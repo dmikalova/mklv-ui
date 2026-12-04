@@ -831,10 +831,63 @@ jpg, err := preview.JPEG(img, 150<<10)
   with the PNG as its CSS mask over its own theme colors, so the picture
   follows the theme of the reader.
 
+## Card peek
+
+The `peek` package is the card view of an item, such as a card: the
+picture, the title and the sections that a site turns on. A site shows it in
+three places:
+
+- The peek: a mouse hover that rests on a trigger, or a keyboard focus,
+  shows the view next to the trigger.
+- The dialog: a click on a `data-mk-peek-open` button, a tap or a long press
+  opens the view in a modal dialog. `←`, `→` and a swipe step through the
+  group. Esc, the close button and the backdrop close it.
+- A panel of the site: the site puts `peek.Card` in its own container.
+
+Load `assets.Peek` and `assets.PeekCSS` with the scripts and the styles of
+the site. A trigger names its view with `data-mk-peek`: the ID of a
+`peek.Template` on the page, or the URL of an HTML fragment that `peek.Card`
+renders.
+
+```templ
+<li data-mk-peek="#peek-3" data-mk-peek-touch="tap">Troll</li>
+@peek.Template("peek-3", peek.View{
+    Title: "Troll",
+    Image: peek.Image{URL: img},
+    Sections: []templ.Component{
+        peek.Line([]peek.Chip{{Text: "Brobnar"}, {Text: "Creature"}}),
+        peek.Links([]peek.Link{{URL: page, Label: "Open the card page"}}),
+    },
+})
+```
+
+| Attribute            | Use                                                         |
+| -------------------- | ----------------------------------------------------------- |
+| `data-mk-peek`       | The view: `#<template id>`, or the URL of a fragment        |
+| `data-mk-peek-img`   | An image that shows if the view does not load               |
+| `data-mk-peek-open`  | A click opens the dialog. A value names another view        |
+| `data-mk-peek-touch` | The touch gesture: `press` (the default), `tap` or `none`   |
+| `data-mk-peek-group` | On a container: the dialog steps through the triggers in it |
+
+| Section   | Use                                                         |
+| --------- | ----------------------------------------------------------- |
+| `Line`    | A short line of values with icons, such as house · type     |
+| `Facts`   | Rows of a label and a value                                 |
+| `Text`    | The text, one paragraph for each line                       |
+| `Flavor`  | The flavor text                                             |
+| `Links`   | Links at the end, such as the page of the item. Peek hides  |
+| `Heading` | The heading of a section of the site                        |
+
+- A site adds its own sections as templ components, such as the set list
+  of a card gallery.
+- A fragment URL on another host needs `Access-Control-Allow-Origin`.
+- `globalThis.mklvPeek.open(source, trigger)` opens the dialog from a site
+  script.
+
 ## Development
 
 Run `mage ci:fix && mage ci:check`. It must print `ALL GREEN`.
 
-The `.templ` files are in `icons` and `layout`. After a change to one, run `mage templ`
+The `.templ` files are in `icons`, `layout` and `peek`. After a change to one, run `mage templ`
 and commit the `_templ.go` files. `ci:check` fails if the generated code is
 not current.
