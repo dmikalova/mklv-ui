@@ -55,9 +55,14 @@ func roundRect(dst draw.Image, box image.Rectangle, rad float64, c color.Color) 
 		return
 	}
 
+	// The shape goes to a mask first: the rasterizer must not draw past the
+	// edge of dst, and a box can reach past it.
 	z := vector.NewRasterizer(box.Dx(), box.Dy())
 	roundPath(z, 0, 0, float32(box.Dx()), float32(box.Dy()), float32(rad))
-	z.Draw(dst, box, image.NewUniform(c), image.Point{})
+
+	mask := image.NewAlpha(image.Rect(0, 0, box.Dx(), box.Dy()))
+	z.Draw(mask, mask.Bounds(), image.Opaque, image.Point{})
+	draw.DrawMask(dst, box, image.NewUniform(c), image.Point{}, mask, image.Point{}, draw.Over)
 }
 
 // roundPath adds a box from x0, y0 to x1, y1 with round corners of radius q
