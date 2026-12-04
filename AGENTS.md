@@ -28,6 +28,7 @@ Run `mage ci:fix && mage ci:check` before you call work done. It must print
 | `preview`         | The link preview and square tile images, drawn in pure Go    |
 | `complete`        | The autocomplete combobox of a field, and a name list server |
 | `peek`            | The card view: the hover peek, the dialog and the sections   |
+| `facets`          | The filter sidebar: sections, values, counts, chips, orders  |
 
 ## Rules
 

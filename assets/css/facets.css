@@ -1,0 +1,327 @@
+/* The filter sidebar of the facets package. Every color is a theme role.
+   A value is a row with a bar under it: the bar is its count as a part of
+   the largest count. */
+
+.mk-facets-hint {
+  margin: 0 0 0.75rem;
+  color: var(--error);
+}
+
+.mk-facets-disabled .mk-facet {
+  opacity: 0.5;
+}
+
+.mk-facets-disabled .mk-facet a[role="button"] {
+  pointer-events: none;
+}
+
+.mk-facet {
+  margin: 0 0 1rem;
+}
+
+.mk-facet h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 24px;
+  margin: 0 0 0.25rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--on-surface-variant);
+}
+
+.mk-facet-values {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mk-facet-values a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  /* A tap target of 24px or more (WCAG 2.5.8). */
+  min-height: 24px;
+  padding: 0.1rem 0.3rem;
+  border-radius: 4px;
+  color: var(--primary);
+  text-decoration: none;
+  /* A long press excludes the value, so it opens no link menu. */
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+/* A hover mark needs a mouse or a trackpad: a tap on a phone leaves the
+   hover state on, so the value would stay marked. */
+@media (hover: hover) {
+  .mk-facet-values a:hover {
+    background: var(--surface-container-high);
+  }
+}
+
+.mk-facet-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 4px;
+  background: var(--surface-container-high);
+}
+
+.mk-facet-label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.mk-facet-n {
+  position: relative;
+  color: var(--on-surface-variant);
+  font-variant-numeric: tabular-nums;
+}
+
+.mk-facet-values a.zero .mk-facet-label {
+  color: var(--on-surface-variant);
+}
+
+/* A value that the query filters on is clearly marked: a tinted fill, a
+   ring and bold text. A click removes the filter. */
+.mk-facet-values a.active {
+  background: color-mix(in srgb, var(--primary) 28%, transparent);
+  box-shadow: inset 0 0 0 2px var(--primary);
+}
+
+.mk-facet-values a.active .mk-facet-bar {
+  background: color-mix(in srgb, var(--primary) 30%, var(--surface-container-high));
+}
+
+.mk-facet-values a.active .mk-facet-label,
+.mk-facet-values a.active .mk-facet-n {
+  color: var(--on-surface);
+  font-weight: 700;
+}
+
+/* An excluded value (a negated filter) has a dashed ring and a struck
+   label. A click removes the negation. */
+.mk-facet-values a.excluded {
+  box-shadow: inset 0 0 0 1px var(--on-surface-variant);
+  outline: 1px dashed var(--tertiary);
+  outline-offset: -1px;
+}
+
+.mk-facet-values a.excluded .mk-facet-label {
+  color: var(--on-surface-variant);
+  text-decoration: line-through;
+}
+
+.mk-facet-values a:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+.mk-facet-more > summary {
+  min-height: 24px;
+  margin-top: 0.15rem;
+  padding: 0.1rem 0.3rem;
+  line-height: 24px;
+  font-size: 0.85rem;
+  color: var(--on-surface-variant);
+  cursor: pointer;
+}
+
+/* A fold section: the heading opens and closes it. */
+.mk-facet-fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  cursor: pointer;
+  list-style: none;
+}
+
+.mk-facet-fold > summary::-webkit-details-marker {
+  display: none;
+}
+
+.mk-facet-fold > summary h2 {
+  margin: 0;
+}
+
+.mk-facet-fold > summary::after {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-left: auto;
+  margin-right: 0.5rem;
+  border: solid var(--on-surface-variant);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.mk-facet-fold[open] > summary {
+  margin-bottom: 0.35rem;
+}
+
+.mk-facet-fold[open] > summary::after {
+  transform: rotate(-135deg);
+}
+
+/* The heading of a section with an order is a button. The mark at the
+   right shows the order (facets.js sets data-mode). */
+.mk-facet-sort {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  width: 100%;
+  min-height: 24px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  text-transform: inherit;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .mk-facet-sort:hover {
+    color: var(--on-surface);
+  }
+}
+
+/* The order icon: one 16px box for every order, so the heading does not
+   move when the order changes. */
+.mk-facet-sort::after,
+.mk-facet-mode {
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background-color: var(--on-surface-variant);
+  -webkit-mask: var(--mk-order) center / contain no-repeat;
+  mask: var(--mk-order) center / contain no-repeat;
+}
+
+.mk-facet-sort::after {
+  margin-right: 0.3rem;
+  margin-left: auto;
+}
+
+.mk-facet-mode {
+  width: 14px;
+  height: 14px;
+  background-color: currentColor;
+}
+
+.mk-facets [data-mode="natural"] {
+  --mk-order: url("../img/sort-natural.svg");
+}
+
+.mk-facets [data-mode="alpha"] {
+  --mk-order: url("../img/sort-alpha.svg");
+}
+
+.mk-facets [data-mode="ralpha"] {
+  --mk-order: url("../img/sort-ralpha.svg");
+}
+
+.mk-facets [data-mode="count"] {
+  --mk-order: url("../img/sort-count.svg");
+}
+
+.mk-facets [data-mode="rcount"] {
+  --mk-order: url("../img/sort-rcount.svg");
+}
+
+/* A chip section, such as the sort keys: a row of small chips, so it
+   stays short. */
+.mk-facet-chips .mk-facet-values {
+  flex-flow: row wrap;
+  gap: 0.25rem;
+}
+
+.mk-facet-chips .mk-facet-values a {
+  justify-content: flex-start;
+  gap: 0.3rem;
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--surface-container-high);
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+
+/* The place of a chip in a list, such as a sort key. */
+.mk-facet-place {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.1rem;
+  height: 1.1rem;
+  padding: 0 0.2rem;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.mk-ico {
+  display: inline-block;
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  object-fit: contain;
+}
+
+.mk-ico.mask {
+  background-color: currentColor;
+  -webkit-mask: var(--mk-ico) center / contain no-repeat;
+  mask: var(--mk-ico) center / contain no-repeat;
+}
+
+/* On a phone the narrow sections sit in a strip that scrolls sideways:
+   two whole columns fit the screen, so a scroll stops at a column and no
+   name is cut at the edge. A long section scrolls inside its column, so
+   the sidebar stays short and the results start close under it. */
+@media (max-width: 720px) {
+  .mk-facets-strip {
+    display: grid;
+    grid-auto-columns: calc((100% - 1rem) / 2);
+    grid-auto-flow: column;
+    align-items: start;
+    gap: 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+  }
+
+  .mk-facets-strip > .mk-facet {
+    max-height: 15rem;
+    margin-bottom: 0.5rem;
+    overflow-y: auto;
+    scroll-snap-align: start;
+  }
+
+  /* A name longer than the column wraps to a second line. */
+  .mk-facets-strip .mk-facet-label {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .mk-facets-strip > .mk-facet h2 {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--surface);
+  }
+}

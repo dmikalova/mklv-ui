@@ -1,0 +1,149 @@
+package facets
+
+import "strconv"
+
+// View is the sidebar.
+templ View(s Sidebar) {
+	<aside
+		if s.ID != "" {
+			id={ s.ID }
+		}
+		class={ s.class() }
+		aria-label={ s.label() }
+		data-mk-facets={ s.store() }
+	>
+		if s.Hint != "" {
+			<p class="mk-facets-hint">{ s.Hint }</p>
+		}
+		if s.Head != nil {
+			<div class="mk-facets-head">
+				@s.Head
+			</div>
+		}
+		for _, g := range groups(s.Sections) {
+			if g.wide {
+				@section(s, g.sections[0])
+			} else {
+				<div class="mk-facets-strip">
+					for _, sec := range g.sections {
+						@section(s, sec)
+					}
+				</div>
+			}
+		}
+	</aside>
+}
+
+templ section(s Sidebar, sec Section) {
+	if sec.Fold {
+		<details class={ sec.class() + " mk-facet-fold" } data-facet={ sec.Key } open?={ sec.Open }>
+			<summary>
+				<h2>
+					@icon(sec.Icon)
+					{ sec.title() }
+				</h2>
+			</summary>
+			@sectionBody(s, sec)
+		</details>
+	} else {
+		<section
+			class={ sec.class() }
+			data-facet={ sec.Key }
+			if sec.sortable() {
+				data-sort={ sec.Order }
+			}
+		>
+			<h2>
+				if sec.sortable() {
+					<button type="button" class="mk-facet-sort" data-mode={ sec.Order } title="Sort the values: click to change the order">
+						@icon(sec.Icon)
+						{ sec.title() }
+					</button>
+				} else {
+					@icon(sec.Icon)
+					{ sec.title() }
+				}
+			</h2>
+			@sectionBody(s, sec)
+		</section>
+	}
+}
+
+templ sectionBody(s Sidebar, sec Section) {
+	if sec.Body != nil {
+		@sec.Body
+	}
+	if len(sec.Values) > 0 {
+		<ul class="mk-facet-values">
+			for _, v := range sec.Values {
+				@value(s, sec, v)
+			}
+		</ul>
+	}
+	if len(sec.More) > 0 {
+		<details class="mk-facet-more">
+			<summary>{ strconv.Itoa(len(sec.More)) } more</summary>
+			<ul class="mk-facet-values">
+				for _, v := range sec.More {
+					@value(s, sec, v)
+				}
+			</ul>
+		</details>
+	}
+}
+
+// value is one value: a link with the button role. Space presses it
+// (facets.js), and a click runs the action.
+templ value(s Sidebar, sec Section, v Value) {
+	<li data-o={ strconv.Itoa(v.Order) } data-n={ strconv.Itoa(v.N) }>
+		<a
+			href={ templ.SafeURL(v.URL) }
+			if v.rel() != "" {
+				rel={ v.rel() }
+			}
+			role="button"
+			if v.class() != "" {
+				class={ v.class() }
+			}
+			aria-pressed={ strconv.FormatBool(v.Active || v.Excluded) }
+			if v.title() != "" {
+				title={ v.title() }
+			}
+			if v.Term != "" {
+				data-term={ v.Term }
+			}
+			if v.action(s) != "" {
+				data-on:click__prevent={ v.action(s) }
+			}
+		>
+			if !sec.Chips {
+				<span class="mk-facet-bar" style={ barStyle(v.Percent) }></span>
+			}
+			<span class="mk-facet-label">
+				@icon(v.Icon)
+				{ v.Label }
+			</span>
+			if v.Place > 0 {
+				<span class="mk-facet-place" aria-label={ "sort key " + strconv.Itoa(v.Place) }>{ strconv.Itoa(v.Place) }</span>
+			}
+			if v.Mode != "" {
+				<span class="mk-facet-mode" data-mode={ v.Mode } aria-hidden="true"></span>
+			}
+			if !sec.Chips && v.N >= 0 {
+				<span class="mk-facet-n">{ Commas(v.N) }</span>
+			}
+		</a>
+	</li>
+}
+
+templ icon(i Icon) {
+	if i.URL != "" {
+		if i.Mask {
+			<span class="mk-ico mask" style={ i.maskStyle() } aria-hidden="true"></span>
+		} else {
+			<img class="mk-ico" src={ i.URL } alt="" aria-hidden="true" width="18" height="18"/>
+		}
+	} else if i.Blank {
+		<span class="mk-ico" aria-hidden="true"></span>
+	}
+}

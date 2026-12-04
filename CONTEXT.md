@@ -55,3 +55,8 @@
 | Trigger   | An element with `data-mk-peek`. It names its card view by a template ID or a URL.      |
 | Section   | One part of a card view under the title, such as the text. A site picks its sections.  |
 | Fan       | The images of a preview, such as card art, turned and laid over each other.            |
+| Sidebar   | The filter panel of a search page, from the facets package. It holds sections.         |
+| Section   | One group of the sidebar, such as the houses: a heading and values, or a site body.    |
+| Value     | One choice of a section: a link with the button role, its count and its bar.           |
+| Strip     | The narrow sections on a phone: two columns that scroll sideways.                      |
+| Order     | The order of the values of a section. The heading changes it. The browser keeps it.    |

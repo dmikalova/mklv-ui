@@ -39,5 +39,5 @@ const (
 
 // FS holds the files. The names have no Prefix, such as "js/tz.js".
 //
-//go:embed js css
+//go:embed js css img
 var FS embed.FS
