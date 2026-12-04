@@ -150,6 +150,8 @@ h1 {
   font-weight: var(--mk-font-heading-weight, 700);
 }
 
+/* Site.LogoText: a text logo before the page name, in the text role. */
+.mk-logo-text,
 .mk-name {
   color: var(--primary);
   font-family: var(--mk-font-heading, inherit);
@@ -157,6 +159,12 @@ h1 {
   font-weight: var(--mk-font-heading-weight, 700);
   line-height: 1;
   white-space: nowrap;
+}
+
+.mk-logo-text {
+  /* A word space to the name, not the whole gap of the brand. */
+  margin-right: -0.2rem;
+  color: var(--on-surface);
 }
 
 .mk-middle {
@@ -265,6 +273,7 @@ h1 {
     height: 1.7rem;
   }
 
+  .mk-logo-text,
   .mk-name {
     font-size: 1.15rem;
   }

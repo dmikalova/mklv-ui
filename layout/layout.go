@@ -52,6 +52,10 @@ type Site struct {
 	Parent Link
 	// Logo is the logo image next to the page name. It is optional.
 	Logo Image
+	// LogoText is a word before the page name, in the heading font and the
+	// --on-surface role, such as the name of the family of sites. It is a text
+	// logo in place of a logo image. It is optional.
+	LogoText string
 
 	// Files is the static tree of the site. It must have the assets and the
 	// theme bundle mounted.

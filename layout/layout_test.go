@@ -223,6 +223,22 @@ func TestHeader(t *testing.T) {
 	}
 }
 
+func TestHeaderLogoText(t *testing.T) {
+	t.Parallel()
+
+	s := testSite(t)
+	s.Logo = layout.Image{}
+	s.LogoText = "KeyForge"
+	html := render(t, layout.Header(s, layout.Page{}))
+	contains(t, html,
+		`<a class="mk-brand" href="/"><span class="mk-logo-text">KeyForge</span> `+
+			`<span class="mk-name">Cards</span></a>`)
+
+	if strings.Contains(html, "<img") {
+		t.Error("a text logo has an image")
+	}
+}
+
 func TestHeaderLogoOutline(t *testing.T) {
 	t.Parallel()
 

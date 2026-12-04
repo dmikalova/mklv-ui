@@ -145,6 +145,9 @@ templ Header(s *Site, p Page) {
 			if s.Logo.Src != "" {
 				<img class={ "mk-logo", templ.KV("mk-logo-outline", s.Logo.Outline) } src={ s.Logo.Src } alt={ s.Logo.Alt } width={ itoa(s.Logo.Width) } height={ itoa(s.Logo.Height) }/>
 			}
+			if s.LogoText != "" {
+				<span class="mk-logo-text">{ s.LogoText }</span>
+			}
 			<span class="mk-name">{ s.Name }</span>
 		</a>
 		if p.Middle != nil {
