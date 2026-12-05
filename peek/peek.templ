@@ -80,7 +80,11 @@ templ Facts(fs []Fact) {
 		<dl class="mk-card-facts">
 			for _, f := range fs {
 				<dt>{ f.Label }</dt>
-				<dd>{ f.Value }</dd>
+				if f.Class != "" {
+					<dd class={ f.Class }>{ f.Value }</dd>
+				} else {
+					<dd>{ f.Value }</dd>
+				}
 			}
 		</dl>
 	}

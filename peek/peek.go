@@ -84,6 +84,9 @@ type Chip struct {
 type Fact struct {
 	Label string
 	Value string
+	// Class is an optional CSS class of the value, for example to show it
+	// in a font of the site.
+	Class string
 }
 
 // Link is one link of Links.

@@ -32,7 +32,10 @@ func view() peek.View {
 					{Text: "Creature"},
 				},
 			),
-			peek.Facts([]peek.Fact{{Label: "Power", Value: "8"}}),
+			peek.Facts([]peek.Fact{
+				{Label: "Power", Value: "8", Class: "kf-stat"},
+				{Label: "Traits", Value: "Giant"},
+			}),
 			peek.Text([]string{"Reap: Troll heals 3 damage.", "Fight: Deal 2 damage."}),
 			peek.Flavor("Big."),
 			peek.Links(
@@ -52,7 +55,8 @@ func TestCard(t *testing.T) {
 		`<img src="https://img.example/troll.webp" alt="Troll" width="300" height="420"`,
 		`<h2 class="mk-card-title">Troll</h2>`,
 		`<span class="mk-card-chip"><img class="mk-card-icon" src="https://img.example/brobnar.webp" alt=""`,
-		`<dt>Power</dt><dd>8</dd>`,
+		`<dt>Power</dt><dd class="kf-stat">8</dd>`,
+		`<dt>Traits</dt><dd>Giant</dd>`,
 		`<p>Reap: Troll heals 3 damage.</p><p>Fight: Deal 2 damage.</p>`,
 		`<p class="mk-card-flavor">Big.</p>`,
 		`target="_blank" rel="noopener">Open ↗</a>`,
