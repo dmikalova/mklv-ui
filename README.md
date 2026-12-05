@@ -877,6 +877,7 @@ renders.
 | `Flavor`  | The flavor text                                             |
 | `Links`   | Links at the end, such as the page of the item. Peek hides  |
 | `Heading` | The heading of a section of the site                        |
+| `More`    | Sections for the dialog only, such as a list. Peek hides    |
 
 - A site adds its own sections as templ components, such as the set list
   of a card gallery.

@@ -129,3 +129,15 @@ templ Heading(text string, h1 bool) {
 		<h3 class="mk-card-sub">{ text }</h3>
 	}
 }
+
+// More holds the sections that only the dialog and a panel show, such as a
+// long list of links. The hover peek hides them, as it hides Links.
+templ More(sections ...templ.Component) {
+	if len(sections) > 0 {
+		<div class="mk-card-more">
+			for _, s := range sections {
+				@s
+			}
+		</div>
+	}
+}

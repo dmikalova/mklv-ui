@@ -123,6 +123,7 @@ func TestEmptySections(t *testing.T) {
 		"Text":   peek.Text(nil),
 		"Flavor": peek.Flavor(""),
 		"Links":  peek.Links(nil),
+		"More":   peek.More(),
 	} {
 		if html := render(t, c); html != "" {
 			t.Errorf("%s of nothing = %q", name, html)
@@ -137,6 +138,16 @@ func TestHeading(t *testing.T) {
 
 	if got := render(t, peek.Heading("Sets", true)); got != `<h2 class="mk-card-sub">Sets</h2>` {
 		t.Errorf("Heading in a page = %s", got)
+	}
+}
+
+func TestMore(t *testing.T) {
+	got := render(t, peek.More(peek.Heading("Sets", false), peek.Flavor("Old.")))
+	want := `<div class="mk-card-more"><h3 class="mk-card-sub">Sets</h3>` +
+		`<p class="mk-card-flavor">Old.</p></div>`
+
+	if got != want {
+		t.Errorf("More = %s", got)
 	}
 }
 

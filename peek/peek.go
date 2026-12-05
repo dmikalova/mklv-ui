@@ -17,7 +17,8 @@
 //	@peek.Template("peek-3", peek.View{Title: "Card name", Image: img, Sections: s})
 //
 // The sections are templ components. Line, Facts, Text, Flavor, Links and
-// Heading are the common ones. A site can add its own component, such as
+// Heading are the common ones. More holds the sections that the hover peek
+// hides. A site can add its own component, such as
 // the set list of the gallery.
 package peek
 

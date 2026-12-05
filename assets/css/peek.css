@@ -208,7 +208,8 @@
 }
 
 .mk-peek .mk-card-close,
-.mk-peek .mk-card-links {
+.mk-peek .mk-card-links,
+.mk-peek .mk-card-more {
   display: none;
 }
 
