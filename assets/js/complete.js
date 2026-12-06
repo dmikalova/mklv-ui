@@ -210,7 +210,50 @@
     return { items: items.slice(0, max || 50), start: start + neg, end };
   };
 
-  globalThis.mklvComplete = { suggest, fold, matchNames };
+
+  // closes reports whether a "(" at the caret gets its ")": the caret is
+  // not in quotes, and no word comes right after it.
+  const closes = (value, caret) =>
+    openParen(value.slice(0, caret)).quote < 0 && /^($|[\s)])/.test(value.slice(caret));
+
+  // balanced reports whether each "(" of the value outside quotes has its
+  // ")".
+  const balanced = (value) => {
+    let depth = 0;
+    let quote = false;
+    for (const c of value) {
+      if (c === '"') quote = !quote;
+      else if (quote) continue;
+      else if (c === "(") depth++;
+      else if (c === ")") depth--;
+    }
+    return depth === 0;
+  };
+
+  // paren returns the value and the caret after a key in the field, or null
+  // when the key needs no help. "(" adds its ")", or puts a selection in
+  // parentheses. ")" steps over a ")" that is already there. Backspace
+  // between "(" and ")" removes both.
+  const paren = (value, start, end, key) => {
+    const before = value.slice(0, start);
+    const after = value.slice(end);
+    if (key === "(" && start !== end && openParen(before).quote < 0) {
+      return { value: `${before}(${value.slice(start, end)})${after}`, caret: end + 2 };
+    }
+    if (start !== end) return null;
+    if (key === "(" && closes(value, start)) {
+      return { value: `${before}()${after}`, caret: start + 1 };
+    }
+    if (key === ")" && after[0] === ")" && balanced(value)) {
+      return { value, caret: start + 1 };
+    }
+    if (key === "Backspace" && before.endsWith("(") && after[0] === ")" && balanced(value)) {
+      return { value: before.slice(0, -1) + after.slice(1), caret: start - 1 };
+    }
+    return null;
+  };
+
+  globalThis.mklvComplete = { suggest, fold, matchNames, paren };
 
   if (typeof document === "undefined") return;
 
@@ -329,8 +372,13 @@
     const it = state?.items[i];
     if (!it) return;
     const { start, end } = state;
-    input.value = input.value.slice(0, start) + it.insert + input.value.slice(end);
-    const caret = start + it.insert.length;
+    const after = input.value.slice(end);
+    let value = input.value.slice(0, start) + it.insert;
+    const caret = value.length;
+    // A field that takes a query, and "(", get their ")" as a typed "("
+    // does.
+    if (it.insert.endsWith("(") && closes(value + after, caret)) value += ")";
+    input.value = value + after;
     input.setSelectionRange?.(caret, caret);
     close(input);
     quiet = true;
@@ -352,7 +400,22 @@
         e.preventDefault();
         e.stopImmediatePropagation();
       };
-      const open = state && state.input === input && !listOf(input)?.hidden;
+      if (!e.isComposing && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const p = paren(
+          input.value,
+          input.selectionStart ?? input.value.length,
+          input.selectionEnd ?? input.value.length,
+          e.key,
+        );
+        if (p) {
+          stop();
+          input.value = p.value;
+          input.setSelectionRange?.(p.caret, p.caret);
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+          return;
+        }
+      }
+      const open =state && state.input === input && !listOf(input)?.hidden;
       if (open) {
         const n = state.items.length;
         if (e.key === "ArrowDown" || e.key === "ArrowUp") {

@@ -303,3 +303,75 @@ func TestCSSUsesRoles(t *testing.T) {
 		t.Errorf("complete.css has a color value: %s", m)
 	}
 }
+
+func TestParen(t *testing.T) {
+	src, err := fs.ReadFile(assets.FS, strings.TrimPrefix(JS, assets.Prefix))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	vm := goja.New()
+	if _, err := vm.RunString(string(src)); err != nil {
+		t.Fatal(err)
+	}
+
+	fn, ok := goja.AssertFunction(vm.Get("mklvComplete").ToObject(vm).Get("paren"))
+	if !ok {
+		t.Fatal("mklvComplete.paren is not a function")
+	}
+
+	// The | is the caret, and [ ] is a selection.
+	tests := []struct{ in, key, want string }{
+		{"card|", "(", "card(|)"},
+		{"|", "(", "(|)"},
+		{"a | b", "(", "a (|) b"},
+		{"(a|)", "(", "(a(|))"},
+		{"|abc", "(", ""},
+		{`"a|"`, "(", ""},
+		{"[a or b]", "(", "(a or b)|"},
+		{"card(a|)", ")", "card(a)|"},
+		{"card(a|", ")", ""},
+		{"(a|))", ")", ""},
+		{"card(|)", "Backspace", "card|"},
+		{"card(|", "Backspace", ""},
+		{"x|", "a", ""},
+	}
+	for _, tt := range tests {
+		value, start, end := parseCaret(tt.in)
+
+		v, err := fn(
+			goja.Undefined(),
+			vm.ToValue(value),
+			vm.ToValue(start),
+			vm.ToValue(end),
+			vm.ToValue(tt.key),
+		)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		got := ""
+		if !goja.IsNull(v) {
+			o := v.ToObject(vm)
+			s, c := o.Get("value").String(), int(o.Get("caret").ToInteger())
+			got = s[:c] + "|" + s[c:]
+		}
+
+		if got != tt.want {
+			t.Errorf("paren(%q, %q) = %q, want %q", tt.in, tt.key, got, tt.want)
+		}
+	}
+}
+
+// parseCaret returns the value and the selection of a test text: "|" is
+// the caret, and "[" and "]" are the ends of a selection.
+func parseCaret(s string) (string, int, int) {
+	if i := strings.Index(s, "|"); i >= 0 {
+		return s[:i] + s[i+1:], i, i
+	}
+
+	i := strings.Index(s, "[")
+	j := strings.Index(s, "]") - 1
+
+	return strings.ReplaceAll(strings.ReplaceAll(s, "[", ""), "]", ""), i, j
+}
