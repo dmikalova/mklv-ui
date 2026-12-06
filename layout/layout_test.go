@@ -712,3 +712,29 @@ func TestLanguage(t *testing.T) {
 
 	contains(t, html, `<html lang="en"`)
 }
+
+// TestShellNoDescription checks that a page with NoDescription has no
+// description, not even the site description.
+func TestShellNoDescription(t *testing.T) {
+	t.Parallel()
+
+	s := testSite(t)
+	s.Description = "The site description."
+	p := testPage()
+	p.Description = "The page description."
+
+	contains(
+		t,
+		render(t, layout.Shell(s, p)),
+		`<meta name="description" content="The page description.">`,
+	)
+
+	p.NoDescription = true
+	html := render(t, layout.Shell(s, p))
+
+	for _, tag := range []string{`name="description"`, `og:description`, `twitter:description`} {
+		if strings.Contains(html, tag) {
+			t.Errorf("a page without a description has %s", tag)
+		}
+	}
+}

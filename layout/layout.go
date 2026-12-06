@@ -189,6 +189,10 @@ type Page struct {
 	// Description is the page description. The default is
 	// Site.Description.
 	Description string
+	// NoDescription leaves out the description: no meta description and no
+	// description in the link preview. A chat app then shows only the title
+	// and the image of a link.
+	NoDescription bool
 	// Path is the canonical path of the page, such as "/syntax". If it is
 	// empty, the page has no canonical link.
 	Path string
@@ -379,6 +383,9 @@ func (s *Site) title(p Page) string {
 
 // description returns the page description.
 func (s *Site) description(p Page) string {
+	if p.NoDescription {
+		return ""
+	}
 	if p.Description != "" {
 		return p.Description
 	}
