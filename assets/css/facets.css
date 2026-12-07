@@ -90,6 +90,12 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* A value with no results is dim, so the values that narrow the results
+   stand out. */
+.mk-facet-values a.zero {
+  opacity: 0.55;
+}
+
 .mk-facet-values a.zero .mk-facet-label {
   color: var(--on-surface-variant);
 }
@@ -290,14 +296,60 @@
   mask: var(--mk-ico) center / contain no-repeat;
 }
 
-/* On a phone the narrow sections sit in a strip that scrolls sideways:
-   two whole columns fit the screen, so a scroll stops at a column and no
-   name is cut at the edge. A long section scrolls inside its column, so
-   the sidebar stays short and the results start close under it. */
+/* The button that opens the sidebar shows on a phone only. */
+.mk-facets-toggle {
+  display: none;
+}
+
+/* On a phone the sidebar is closed under a "Filters (n)" button, so the
+   results start at the top of the screen. Open, the narrow sections sit in
+   a strip that scrolls sideways. A column is as wide as its longest name,
+   so a name stays on one line. A name breaks between words only if its
+   column is wider than the screen. A long section scrolls inside its
+   column, so the sidebar stays short. */
 @media (max-width: 720px) {
+  .mk-facets-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 2.5rem;
+    margin: 0 0 0.75rem;
+    padding: 0.4rem 0.9rem;
+    border: 1px solid var(--outline-variant);
+    border-radius: 999px;
+    background: var(--surface-container);
+    color: var(--on-surface);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .mk-facets-toggle::after {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    border: solid var(--on-surface-variant);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+
+  .mk-facets-open .mk-facets-toggle::after {
+    transform: rotate(-135deg);
+  }
+
+  .mk-facets-toggle:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  .mk-facets:not(.mk-facets-open) .mk-facets-body {
+    display: none;
+  }
+
   .mk-facets-strip {
     display: grid;
-    grid-auto-columns: calc((100% - 1rem) / 2);
+    grid-auto-columns: max-content;
     grid-auto-flow: column;
     align-items: start;
     gap: 1rem;
@@ -309,13 +361,15 @@
     max-height: 15rem;
     margin-bottom: 0.5rem;
     overflow-y: auto;
+    max-width: calc(100vw - 2rem);
     scroll-snap-align: start;
   }
 
-  /* A name longer than the column wraps to a second line. */
+  /* A name wraps between words only when its column hits the screen
+     width. */
   .mk-facets-strip .mk-facet-label {
     white-space: normal;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 
   .mk-facets-strip > .mk-facet h2 {

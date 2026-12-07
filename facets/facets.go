@@ -28,6 +28,7 @@
 package facets
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 
@@ -340,4 +341,44 @@ func Commas(n int) string {
 	}
 
 	return b.String()
+}
+
+// active returns the number of values that the query filters on, as
+// selected or as excluded. A chip section, such as the sort keys, is not a
+// filter.
+func (s Sidebar) active() int {
+	n := 0
+
+	for _, sec := range s.Sections {
+		if sec.Chips {
+			continue
+		}
+
+		for _, v := range slices.Concat(sec.Values, sec.More) {
+			if v.Active || v.Excluded {
+				n++
+			}
+		}
+	}
+
+	return n
+}
+
+// toggleText is the text of the button that opens the sidebar on a phone:
+// "Filters", with the number of active filters.
+func (s Sidebar) toggleText() string {
+	if n := s.active(); n > 0 {
+		return s.label() + " (" + strconv.Itoa(n) + ")"
+	}
+
+	return s.label()
+}
+
+// bodyID is the id of the part of the sidebar that the phone button opens.
+func (s Sidebar) bodyID() string {
+	if s.ID == "" {
+		return "mk-facets-body"
+	}
+
+	return s.ID + "-body"
 }

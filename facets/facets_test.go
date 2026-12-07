@@ -173,3 +173,17 @@ func TestFiles(t *testing.T) {
 		}
 	}
 }
+
+// TestToggle checks the phone button: it names the active filters and
+// opens the body of the sidebar.
+func TestToggle(t *testing.T) {
+	html := render(t, facets.View(sidebar()))
+
+	if !strings.Contains(html, `aria-controls="facets-body">Filters (2)</button>`) {
+		t.Error("no toggle with the 2 active filters")
+	}
+
+	if !strings.Contains(html, `<div class="mk-facets-body" id="facets-body">`) {
+		t.Error("no body with the id of the toggle")
+	}
+}

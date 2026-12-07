@@ -69,7 +69,7 @@
   // query does not hold it, because it does not change the results.
   const modes = ["alpha", "ralpha", "count", "rcount"];
   const names = {
-    natural: "default order",
+    natural: "in the default order",
     alpha: "A to Z",
     ralpha: "Z to A",
     count: "most first",
@@ -116,7 +116,9 @@
     const btn = sec.querySelector(".mk-facet-sort");
     if (btn && btn.dataset.mode !== mode) {
       btn.dataset.mode = mode;
-      btn.setAttribute("aria-label", `${sec.dataset.facet}: ${names[mode]}`);
+      const title = sec.querySelector("h2")?.textContent.trim() || sec.dataset.facet;
+      btn.setAttribute("aria-label", `${title}, sorted ${names[mode]}. Change the order`);
+      btn.title = `Sorted ${names[mode]}. Click to change the order`;
     }
     const lists = [...sec.querySelectorAll("ul.mk-facet-values")];
     const items = lists
@@ -154,8 +156,31 @@
     sortSection(sec);
   });
 
+  // ---- The phone button ------------------------------------------------
+
+  // On a phone the sidebar is closed under its "Filters" button. The page
+  // keeps the state, because a new query replaces the sidebar.
+  let open = false;
+  const showOpen = () => {
+    for (const aside of document.querySelectorAll(".mk-facets")) {
+      if (aside.classList.contains("mk-facets-open") !== open) {
+        aside.classList.toggle("mk-facets-open", open);
+      }
+      const btn = aside.querySelector(".mk-facets-toggle");
+      if (btn && btn.getAttribute("aria-expanded") !== String(open)) {
+        btn.setAttribute("aria-expanded", String(open));
+      }
+    }
+  };
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest?.(".mk-facets-toggle")) return;
+    open = !open;
+    showOpen();
+  });
+
   // The server sends the sections in their default order, and a new
-  // query replaces them, so the order is set again after each change.
+  // query replaces them, so the order and the open state are set again
+  // after each change.
   let queued = false;
   const queue = () => {
     if (queued) return;
@@ -163,6 +188,7 @@
     requestAnimationFrame(() => {
       queued = false;
       sortAll();
+      showOpen();
     });
   };
   const start = () => {
