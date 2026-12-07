@@ -76,6 +76,10 @@ type Site struct {
 	AppTitle string
 	// Fonts are the fonts to preload.
 	Fonts []Font
+	// Preconnect are the origins that the pages load images from, such as an
+	// image bucket. The browser opens the connection early, so the first
+	// image comes sooner.
+	Preconnect []string
 	// HeadingFont is the font of the page name in the header and of the h1
 	// headings. It is optional. Without it the headings use the body font.
 	HeadingFont *HeadingFont

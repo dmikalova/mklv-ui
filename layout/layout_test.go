@@ -168,6 +168,19 @@ func TestShellHead(t *testing.T) {
 	}
 }
 
+// TestShellPreconnect checks the preconnect link of an image origin.
+func TestShellPreconnect(t *testing.T) {
+	t.Parallel()
+
+	s := testSite(t)
+	s.Preconnect = []string{"https://storage.googleapis.com"}
+	contains(
+		t,
+		render(t, layout.Shell(s, testPage())),
+		`<link rel="preconnect" href="https://storage.googleapis.com">`,
+	)
+}
+
 func TestShellTZ(t *testing.T) {
 	t.Parallel()
 

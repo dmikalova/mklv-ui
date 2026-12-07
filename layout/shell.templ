@@ -70,6 +70,9 @@ templ Head(s *Site, p Page) {
 	if s.AppTitle != "" {
 		<meta name="apple-mobile-web-app-title" content={ s.AppTitle }/>
 	}
+	for _, o := range s.Preconnect {
+		<link rel="preconnect" href={ o }/>
+	}
 	for _, f := range s.Fonts {
 		<link rel="preload" href={ s.asset(f.Name) } as="font" type={ f.Type } crossorigin/>
 	}
