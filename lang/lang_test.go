@@ -73,9 +73,9 @@ func TestURL(t *testing.T) {
 // TestLabel checks the dialog text of a language.
 func TestLabel(t *testing.T) {
 	cases := map[Language]string{
-		{Code: "de"}:                 "Deutsch (de)",
-		{Code: "fr", Name: "French"}: "French (fr)",
-		{Code: "xx"}:                 "xx (xx)",
+		{Code: "de"}:                 "Deutsch",
+		{Code: "fr", Name: "French"}: "French",
+		{Code: "xx"}:                 "xx",
 	}
 	for l, want := range cases {
 		if got := l.Label(); got != want {

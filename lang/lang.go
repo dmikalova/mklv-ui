@@ -42,10 +42,10 @@ type Language struct {
 	Note string
 }
 
-// Label returns the text of the language in the dialog: the name and the
-// code, such as "Deutsch (de)".
+// Label returns the text of the language in the dialog: its name, such as
+// "Deutsch", or the code if the name is not known.
 func (l Language) Label() string {
-	return cmp.Or(l.Name, Names[l.Code], l.Code) + " (" + l.Code + ")"
+	return cmp.Or(l.Name, Names[l.Code], l.Code)
 }
 
 // Names are the names of common languages in the languages themselves, by

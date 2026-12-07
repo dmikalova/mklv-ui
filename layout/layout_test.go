@@ -696,8 +696,8 @@ func TestLanguage(t *testing.T) {
 		`data-mk-open="mk-lang"`,
 		`<span class="mk-item-value">de</span>`,
 		`<dialog id="mk-lang" class="mk-dialog mk-lang-dialog" aria-labelledby="mk-lang-title" data-mk-cookie="kf-lang" data-mk-param="lang" data-mk-default="en" data-mk-domain="keyforge.cards">`,
-		`data-mk-lang="en" aria-pressed="false"><span class="mk-lang-name">English (en)</span>`,
-		`data-mk-lang="de" aria-pressed="true"><span class="mk-lang-name">Deutsch (de)</span> <span class="mk-lang-note">90% of the cards</span>`,
+		`data-mk-lang="en" aria-pressed="false"><span class="mk-lang-name">English</span>`,
+		`data-mk-lang="de" aria-pressed="true"><span class="mk-lang-name">Deutsch</span> <span class="mk-lang-note">90% of the cards</span>`,
 	)
 
 	// One language: no item and no dialog.
