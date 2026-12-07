@@ -91,7 +91,7 @@ type Sidebar struct {
 	// Disabled dims the sections and turns off the values.
 	Disabled bool
 	// Head is an optional part above the sections, such as the result
-	// count.
+	// count. It stays in view on a phone, above the Filters button.
 	Head templ.Component
 	// Sections are the sections, in order.
 	Sections []Section

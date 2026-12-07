@@ -15,13 +15,13 @@ templ View(s Sidebar) {
 		if s.Hint != "" {
 			<p class="mk-facets-hint">{ s.Hint }</p>
 		}
+		if s.Head != nil {
+			<div class="mk-facets-head">
+				@s.Head
+			</div>
+		}
 		<button type="button" class="mk-facets-toggle" aria-expanded="false" aria-controls={ s.bodyID() }>{ s.toggleText() }</button>
 		<div class="mk-facets-body" id={ s.bodyID() }>
-			if s.Head != nil {
-				<div class="mk-facets-head">
-					@s.Head
-				</div>
-			}
 			for _, g := range groups(s.Sections) {
 				if g.wide {
 					@section(s, g.sections[0])
