@@ -21,7 +21,8 @@
 // - In the dialog, ← and → and a swipe step to the previous and the next
 //   view of the group: the triggers in the closest [data-mk-peek-group], or
 //   on the page. Esc, the close button and a click on the backdrop close
-//   the dialog. The focus goes back to where it was.
+//   the dialog. The focus goes back to where it was, but not after a mouse
+//   or touch click opened the dialog: no focus ring shows then.
 // - "mklv:open" of ui.js (a dialog of the frame) hides the peek and closes
 //   the dialog.
 // - globalThis.mklvPeek.open(source, trigger) opens the dialog from a site
@@ -252,6 +253,8 @@
   // opener is the trigger of the open view, and openSrc its source.
   let opener = null;
   let openSrc = "";
+  // byPointer is true when a mouse or touch click opened the dialog.
+  let byPointer = false;
 
   const dialogOpen = () => Boolean(dlg?.open);
 
@@ -319,6 +322,10 @@
       openSrc = "";
       restoring = true;
       setTimeout(() => (restoring = false), 0);
+      // The dialog gives the focus back to the trigger. After a click,
+      // that focus would show a focus ring that the user did not ask for.
+      if (byPointer && document.activeElement?.closest?.(TRIGGER)) document.activeElement.blur();
+      byPointer = false;
     });
     document.body.append(dlg);
     return dlg;
@@ -470,6 +477,7 @@
       const btn = t.closest("[data-mk-peek-open]");
       if (btn) {
         e.preventDefault();
+        byPointer = e.detail > 0;
         const el = btn.closest(TRIGGER) || btn;
         open(btn.dataset.mkPeekOpen || source(el), el);
         return;
@@ -478,6 +486,7 @@
       if (el && !canHover() && gesture(el) === "tap") {
         e.preventDefault();
         e.stopImmediatePropagation();
+        byPointer = true;
         open(source(el), el);
       }
     },
