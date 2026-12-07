@@ -100,6 +100,27 @@ func TestCardOptions(t *testing.T) {
 	}
 }
 
+// TestTitleURL checks that a TitleURL makes the title a link, in a new tab
+// with TitleNewTab.
+func TestTitleURL(t *testing.T) {
+	v := view()
+	v.TitleURL = "https://gallery.example/card/troll"
+
+	if html := render(t, peek.Card(v)); !strings.Contains(html,
+		`<h2 class="mk-card-title"><a href="https://gallery.example/card/troll">Troll</a></h2>`) {
+		t.Errorf("no title link in %s", html)
+	}
+
+	v.TitleNewTab = true
+
+	if html := render(t, peek.Card(v)); !strings.Contains(
+		html,
+		`<a href="https://gallery.example/card/troll" target="_blank" rel="noopener">Troll</a></h2>`,
+	) {
+		t.Errorf("no new tab title link in %s", html)
+	}
+}
+
 func TestNoImage(t *testing.T) {
 	html := render(t, peek.Card(peek.View{Title: "Missing"}))
 	if !strings.Contains(html, `<span class="mk-card-noimage">Missing</span>`) {

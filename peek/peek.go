@@ -59,6 +59,10 @@ type View struct {
 	// H1 makes the title the h1 of the page, for a page of one item. The
 	// default is an h2.
 	H1 bool
+	// TitleURL makes the title a link, such as to the page of the item on
+	// another site. TitleNewTab opens it in a new tab.
+	TitleURL    string
+	TitleNewTab bool
 	// Image is the picture.
 	Image Image
 	// Close adds a close button. The dialog adds one when the view has

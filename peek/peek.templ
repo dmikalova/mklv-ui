@@ -18,9 +18,9 @@ templ Card(v View) {
 				@CloseButton()
 			}
 			if v.H1 {
-				<h1 class="mk-card-title">{ v.Title }</h1>
+				<h1 class="mk-card-title">@title(v)</h1>
 			} else {
-				<h2 class="mk-card-title">{ v.Title }</h2>
+				<h2 class="mk-card-title">@title(v)</h2>
 			}
 			for _, s := range v.Sections {
 				@s
@@ -105,6 +105,17 @@ templ Text(paragraphs []string) {
 templ Flavor(text string) {
 	if text != "" {
 		<p class="mk-card-flavor">{ text }</p>
+	}
+}
+
+// title is the text of the title, a link if the view has a TitleURL.
+templ title(v View) {
+	if v.TitleURL == "" {
+		{ v.Title }
+	} else if v.TitleNewTab {
+		<a href={ templ.SafeURL(v.TitleURL) } target="_blank" rel="noopener">{ v.Title }</a>
+	} else {
+		<a href={ templ.SafeURL(v.TitleURL) }>{ v.Title }</a>
 	}
 }
 
