@@ -46,6 +46,8 @@
 | Shell     | The whole page of the layout package: the head, the header, the content, the dialogs.  |
 | Header    | The bar at the top of each page: the mark, the logo, the name, the middle, the menu.   |
 | Action    | An icon of a page in the header. Below 720px it moves into the menu.                   |
+| Bar       | The search bar of a site in the middle of the header: `layout.SearchBar`.              |
+| Skip link | The first Tab stop of a page. It jumps past the header to the content or the results.  |
 | Dialog    | A native `<dialog>` of the menu: Theme, About, Help or Feedback.                       |
 | Tile      | One theme in the theme dialog, in the colors of that theme.                            |
 | Date nav  | The previous day, the calendar, the next day, Today and Random of a daily page.        |

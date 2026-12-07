@@ -15,7 +15,16 @@ templ Shell(s *Site, p Page) {
 			@Head(s, p)
 		</head>
 		<body { p.Body... }>
+			// The skip link is the first stop of the Tab key. It is hidden until
+			// it has the focus. A keyboard or screen reader user can then jump
+			// past the header (the search bar, the actions and the menu) to
+			// the results or to the content, and does not go through the
+			// header on each page (WCAG 2.4.1, Bypass Blocks).
+			@skipLink(p)
 			@Header(s, p)
+			// mk-content is the start of the page content: the target of the
+			// skip link on a page without Results.
+			<div id="mk-content" class="mk-content"></div>
 			{ children... }
 			@Dialogs(s, p)
 		</body>
@@ -100,6 +109,16 @@ templ Head(s *Site, p Page) {
 	}
 	if p.Head != nil {
 		@p.Head
+	}
+}
+
+// skipLink jumps to the results of the page, or to the start of the page
+// content.
+templ skipLink(p Page) {
+	if p.Results != "" {
+		<a class="mk-skip" href={ templ.SafeURL("#" + p.Results) }>Skip to results</a>
+	} else {
+		<a class="mk-skip" href="#mk-content">Skip to content</a>
 	}
 }
 

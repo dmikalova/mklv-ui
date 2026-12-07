@@ -20,6 +20,7 @@ package layout
 
 import (
 	"maps"
+	"net/http"
 	"strconv"
 	"strings"
 
@@ -115,6 +116,11 @@ type Site struct {
 	// Shortcuts are the keys of the site, in addition to the standard keys.
 	// The Help dialog lists them.
 	Shortcuts []Shortcut
+	// NotFoundPage gives the frame of the 404 page for a request, such as
+	// the search bar of the site in Middle. Then the 404 page keeps the bar
+	// of the other pages. NotFoundHandler sets the title and NoIndex. It is
+	// optional: a site without a search has no bar on its 404 page.
+	NotFoundPage func(r *http.Request) Page
 }
 
 // Alternate is the URL of a page in one language.
@@ -213,6 +219,10 @@ type Page struct {
 	// Wide gives the middle the whole width it can get, such as a search
 	// bar.
 	Wide bool
+	// Results is the id of the results of a search page. The skip link at
+	// the top of the page then jumps to them, as "Skip to results". Without
+	// it, the skip link jumps to the start of the page content.
+	Results string
 	// Actions are the icons of the page, right of the middle. Below the
 	// narrow width they move into the menu.
 	Actions []Action

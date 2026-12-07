@@ -17,6 +17,45 @@
   white-space: nowrap;
 }
 
+/* Focus. Every focus mark of the sites is the same: a 2px outline in the
+   primary role. A hover can show a border, but a focus shows the outline,
+   so a keyboard user sees where the focus is. A site rule keeps the outline
+   and changes only its offset. */
+:root {
+  accent-color: var(--primary);
+}
+
+:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* The skip link is the first stop of the Tab key. It is off the screen
+   until it has the focus, then it shows at the top left of the page. It
+   jumps past the header to the results or to the content. */
+.mk-skip {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 50;
+  padding: 0.45rem 0.9rem;
+  border-radius: var(--mk-radius);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.mk-skip:focus {
+  transform: none;
+}
+
+/* The target of a skip link stays clear of the sticky header. */
+:target {
+  scroll-margin-top: 5rem;
+}
+
 /* Buttons */
 
 .mk-icon-btn {
@@ -186,6 +225,93 @@ h1 {
   min-width: 0;
 }
 
+/* The search bar (layout.SearchBar): the query field, the error line under
+   it and the Search button. Every site has the same shape and font: a
+   rounded box with the query in a monospace font. */
+.mk-query {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mk-qwrap {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.mk-qwrap input {
+  width: 100%;
+  min-height: 2.25rem;
+  margin: 0;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--on-surface-variant);
+  border-radius: var(--mk-radius);
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.95rem;
+}
+
+.mk-qwrap input:focus {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* The clear button of the field: an X in the error role, clear of the
+   rounded edge. The SVG is a mask: only its shape counts, not its color. */
+.mk-qwrap input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0 0.1rem 0 0.5rem;
+  background-color: var(--error);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  cursor: pointer;
+}
+
+.mk-query .mk-button {
+  min-height: 2.25rem;
+}
+
+/* Under the field, the error line and the site content (Bar.Drop) float
+   over the page, so they move nothing. The error line comes first. */
+.mk-qdrop {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.mk-qdrop > * {
+  pointer-events: auto;
+}
+
+.mk-qerror {
+  margin: 0;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--error);
+  border-radius: var(--mk-radius);
+  background: var(--surface-container-high);
+  color: var(--error);
+  font-size: 0.85rem;
+  box-shadow: var(--mk-shadow);
+}
+
+.mk-qerror:empty {
+  display: none;
+}
+
 .mk-spacer {
   flex: 1 1 0;
 }
@@ -307,6 +433,13 @@ h1 {
   html.mk-scrolled .mk-middle {
     order: 0;
     flex: 1 1 0;
+  }
+
+  /* The Enter key sends the query, and a live search changes the results
+     as the user types, so a narrow screen does not need the Search
+     button. */
+  .mk-query .mk-button {
+    display: none;
   }
 }
 

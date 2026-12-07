@@ -52,8 +52,8 @@
   line-height: 1.2;
 }
 
-/* A linked title looks like the title. A hover or a focus shows its
-   border, as on the chips of a site. */
+/* A linked title looks like the title. A hover shows its border, as on
+   the chips of a site. A focus shows the focus outline of ui.css. */
 .mk-card-title a {
   margin: 0 -0.35rem;
   padding: 0 0.3rem;
@@ -61,11 +61,6 @@
   border-radius: 0.35rem;
   color: inherit;
   text-decoration: none;
-}
-
-.mk-card-title a:focus-visible {
-  border-color: var(--muted);
-  outline: none;
 }
 
 @media (hover: hover) {

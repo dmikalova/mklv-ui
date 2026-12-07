@@ -706,6 +706,33 @@ right:
 A site uses them to patch an action, such as a link that changes with the
 search.
 
+### The search bar
+
+`layout.SearchBar(layout.Bar{...})` is the search bar of a site, for
+`Page.Middle` with `Page.Wide`. Every site has the same bar: a rounded box,
+the query in a monospace font, the error line under it, and the Search
+button. Below 720px the Search button is hidden, because Enter sends the
+query.
+
+- `Bar.Example` makes the hint `Try <example>`. Give another short query
+  on each page load, so the hint teaches the query language.
+- `Bar.Form` and `Bar.Input` add the wiring of the site, such as the
+  Datastar attributes and the combobox attributes of a completion list.
+- `Bar.Drop` floats under the field, after the error line. `Bar.List` comes
+  after the field, such as the list of a `complete.Box`.
+- The ids are fixed: `bar`, `q` and `qerror`. A live search sends
+  `layout.QueryError(msg)` to change the error line.
+
+### Focus and the skip link
+
+`ui.css` gives every element with `:focus-visible` the same mark: a 2px
+outline in the `--primary` role. A hover can show a border, but a focus
+always shows the outline.
+
+The first stop of the Tab key is a skip link. It is off the screen until it
+has the focus. It jumps past the header to the content, or to the results
+with `Page.Results` (the id of the results), as "Skip to results".
+
 ### The dialogs
 
 The dialogs are native `<dialog>` elements. `ui.js` opens them.
@@ -746,6 +773,10 @@ status 404. Route the paths that no other route takes to it:
 ```go
 mux.Handle("GET /", layout.NotFoundHandler(site))
 ```
+
+Set `Site.NotFoundPage` to give the 404 page the frame of the other pages,
+such as the search bar of the site in `Middle`. A site without a search
+leaves it out, and its 404 page has no bar.
 
 ### The date navigation
 

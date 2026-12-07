@@ -10,13 +10,20 @@ import (
 //
 //	mux.Handle("GET /", layout.NotFoundHandler(site))
 //
-// A GET pattern also takes HEAD requests.
+// The page has the frame of Site.NotFoundPage, such as the search bar of
+// the site. A GET pattern also takes HEAD requests.
 func NotFoundHandler(s *Site) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")
 		w.WriteHeader(http.StatusNotFound)
-		page := Page{Title: "Page not found", NoIndex: true}
+
+		var page Page
+		if s.NotFoundPage != nil {
+			page = s.NotFoundPage(r)
+		}
+
+		page.Title, page.FullTitle, page.NoIndex, page.Path = "Page not found", "", true, ""
 		if err := notFoundPage(s, page).Render(r.Context(), w); err != nil {
 			slog.Warn("render the 404 page", "error", err)
 		}

@@ -1,0 +1,46 @@
+package layout
+
+// SearchBar is the search bar of a site, for Page.Middle: the query field,
+// the error line under it, and the Search button. Every site has the same
+// shape, font and hint. The site adds its own wiring, such as the Datastar
+// attributes and the completion list, with the fields of Bar.
+//
+// The ids are fixed: the form is "bar", the field is "q", and the error line
+// is "qerror". A live search sends QueryError to change the error line.
+// Without JavaScript, the form sends the query to Bar.Action.
+templ SearchBar(b Bar) {
+	<form id="bar" class="mk-query" action={ templ.SafeURL(b.action()) } method="get" role="search" { b.Form... }>
+		<div class="mk-qwrap">
+			<input
+				id="q"
+				name="q"
+				type="search"
+				value={ b.Query }
+				placeholder={ b.Placeholder() }
+				autocomplete="off"
+				autocapitalize="off"
+				spellcheck="false"
+				enterkeyhint="search"
+				aria-label={ b.label() }
+				data-mk-search
+				{ b.inputAttrs()... }
+			/>
+			<div class="mk-qdrop">
+				@QueryError("")
+				if b.Drop != nil {
+					@b.Drop
+				}
+			</div>
+			if b.List != nil {
+				@b.List
+			}
+		</div>
+		<button type="submit" class="mk-button mk-primary">Search</button>
+	</form>
+}
+
+// QueryError is the error line under the search bar. A live search sends
+// it with the short error of the query, or with "" to clear it.
+templ QueryError(msg string) {
+	<p id="qerror" class="mk-qerror" role="status">{ msg }</p>
+}
