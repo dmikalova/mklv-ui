@@ -393,14 +393,3 @@
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .mk-peek:not([hidden]) {
-    animation: mk-peek-in 0.12s ease-out;
-  }
-}
-
-@keyframes mk-peek-in {
-  from {
-    opacity: 0;
-  }
-}

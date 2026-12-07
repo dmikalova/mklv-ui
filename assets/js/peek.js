@@ -8,7 +8,7 @@
 //   view (peek.Template), or the URL of an HTML fragment with it. The script
 //   loads a URL once and keeps it. data-mk-peek-img is an image URL that
 //   shows when the view does not load.
-// - A mouse hover that rests on a trigger (hover intent), or a keyboard
+// - A mouse hover on a trigger (at once, with no delay), or a keyboard
 //   focus on it, shows the peek next to the trigger. The peek stays inside
 //   the screen and below the header (--mk-top), and never takes the pointer.
 //   A scroll, Esc, or the pointer leaving hides it. The peek of a keyboard
@@ -31,8 +31,6 @@
   "use strict";
 
   const TRIGGER = "[data-mk-peek]";
-  // delay is the hover intent in ms: the pointer rests this long first.
-  const delay = 350;
   // pressTime is the length of a long press in ms, and slop how far in px a
   // finger can move in it.
   const pressTime = 450;
@@ -108,7 +106,6 @@
   // tells an old load from the current one.
   let pending = null;
   let token = 0;
-  let timer = 0;
   // byFocus is true when a keyboard focus started the current peek.
   let byFocus = false;
 
@@ -124,7 +121,6 @@
   };
 
   const hide = () => {
-    clearTimeout(timer);
     token++;
     pending = null;
     byFocus = false;
@@ -195,14 +191,15 @@
     put(el, card, mine);
   };
 
-  // intend starts the hover intent of a trigger.
+  // intend shows the peek of a trigger at once: a delay slows down a user
+  // who browses the cards.
   const intend = (el) => {
     if (el === pending) return;
     hide();
     pending = el;
     const src = source(el);
     if (src && !src.startsWith("#")) fetchHTML(src);
-    timer = setTimeout(() => show(el), delay);
+    show(el);
   };
 
   document.addEventListener("pointerover", (e) => {
