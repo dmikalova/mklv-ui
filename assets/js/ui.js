@@ -372,15 +372,18 @@
   const keys = {};
 
   document.addEventListener("keydown", (e) => {
+    // Esc closes a dialog beside the page, also from a field that keeps
+    // its text on Esc (complete.js).
+    const b = besideOpen();
+    if (e.key === "Escape" && b) {
+      e.preventDefault();
+      b.close();
+      return;
+    }
     if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === "Escape") {
       if (menuOpen()) {
         closeMenu();
-        return;
-      }
-      const b = besideOpen();
-      if (b) {
-        b.close();
         return;
       }
       if (!anyDialog() && typing(e.target)) e.target.blur();

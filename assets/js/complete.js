@@ -447,6 +447,12 @@
         stop();
         update(input);
       } else if (e.key === "Escape") {
+        // With a dialog beside the page open, Esc closes it (ui.js), and the
+        // field keeps the focus.
+        if (document.querySelector("dialog[open][data-mk-beside]")) {
+          e.preventDefault();
+          return;
+        }
         // A search field clears its text on Esc. Here Esc leaves the field
         // and keeps the text, as ui.js does for the other fields.
         stop();
