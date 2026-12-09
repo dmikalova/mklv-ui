@@ -471,8 +471,9 @@ templ privacy(p Privacy) {
 	}
 }
 
-// helpButton opens the help beside the page. It shows in the header where
-// the actions show, and the menu item of the help then hides.
+// helpButton opens the help beside the page. It shows in the header, and the
+// menu item of the help then hides. On a narrow screen it shows only at the
+// top of the page (ui.css).
 templ helpButton(h Help) {
 	<button type="button" class="mk-icon-btn mk-help-btn" data-mk-open="mk-help" title={ h.Title + " (?)" } aria-label={ h.Title } aria-haspopup="dialog" aria-keyshortcuts="?">
 		@icons.Help(icons.Size(20))

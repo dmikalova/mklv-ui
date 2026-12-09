@@ -489,10 +489,27 @@ html.mk-beside body::after {
   background: color-mix(in srgb, var(--scrim) 60%, transparent);
 }
 
-/* The menu item of a help beside the page shows only where the header has
-   no room for its button. */
+/* The ? button of a help beside the page shows in the header, and its menu
+   item then hides. On a narrow screen the button shows only at the top of
+   the page. After a scroll down (mk-scrolled) the header is one line, and
+   the button goes back into the menu. The other page actions stay in the
+   menu on a narrow screen. */
 @media (min-width: 721px) {
   .mk-beside-item {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  html:not(.mk-scrolled) .mk-actions:has(> .mk-help-btn) {
+    display: flex;
+  }
+
+  .mk-actions > :not(.mk-help-btn) {
+    display: none;
+  }
+
+  html:not(.mk-scrolled) .mk-beside-item {
     display: none;
   }
 }

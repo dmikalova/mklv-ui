@@ -366,8 +366,9 @@ type Help struct {
 	Page string
 	// Beside opens the help beside the page, for help that the reader
 	// uses with the search bar, such as the search examples. A ? button
-	// shows in the header where the actions show, and takes the place of
-	// the menu item. The dialog shows under the header, and the header
+	// shows in the header and takes the place of the menu item. On a narrow
+	// screen it shows only at the top of the page, and the menu item shows
+	// after a scroll down. The dialog shows under the header, and the header
 	// stays in use, so the reader can change the query and read the help.
 	Beside bool
 }
