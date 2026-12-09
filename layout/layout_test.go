@@ -751,3 +751,25 @@ func TestShellNoDescription(t *testing.T) {
 		}
 	}
 }
+
+func TestHelpBeside(t *testing.T) {
+	t.Parallel()
+
+	s := testSite(t)
+	s.Help.Beside = true
+	html := render(t, layout.Shell(s, layout.Page{Middle: templ.Raw(`<form id="bar"></form>`)}))
+
+	contains(t, html,
+		`<nav class="mk-actions" aria-label="Page actions">`,
+		`class="mk-icon-btn mk-help-btn" data-mk-open="mk-help"`,
+		`class="mk-item mk-beside-item" role="menuitem" data-mk-open="mk-help"`,
+		`aria-labelledby="mk-help-title" data-mk-beside>`,
+	)
+
+	html = render(t, layout.Shell(testSite(t), layout.Page{}))
+	for _, no := range []string{`class="mk-icon-btn mk-help-btn"`, `mk-item mk-beside-item`, `data-mk-beside>`} {
+		if strings.Contains(html, no) {
+			t.Errorf("a modal help has %s", no)
+		}
+	}
+}

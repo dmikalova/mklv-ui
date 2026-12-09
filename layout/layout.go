@@ -347,6 +347,12 @@ type Help struct {
 	Src string
 	// Page is the URL of the full help page, or "".
 	Page string
+	// Beside opens the help beside the page, for help that the reader
+	// uses with the search bar, such as the search examples. A ? button
+	// shows in the header where the actions show, and takes the place of
+	// the menu item. The dialog shows under the header, and the header
+	// stays in use, so the reader can change the query and read the help.
+	Beside bool
 }
 
 // pageLang returns the language of a page.

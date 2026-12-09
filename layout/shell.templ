@@ -185,10 +185,13 @@ templ Header(s *Site, p Page) {
 		} else {
 			<div class="mk-spacer"></div>
 		}
-		if len(p.Actions) > 0 {
+		if len(p.Actions) > 0 || s.help(p).Beside {
 			<nav class="mk-actions" aria-label="Page actions">
 				for _, a := range p.Actions {
 					@action(a, false)
+				}
+				if h := s.help(p); h.Beside {
+					@helpButton(h)
 				}
 			</nav>
 		}
@@ -288,7 +291,7 @@ templ Menu(s *Site, p Page) {
 				<span>Theme</span>
 			</button>
 		}
-		<button type="button" class="mk-item" role="menuitem" data-mk-open="mk-help" aria-keyshortcuts="?">
+		<button type="button" class={ "mk-item", templ.KV("mk-beside-item", s.help(p).Beside) } role="menuitem" data-mk-open="mk-help" aria-keyshortcuts="?">
 			@icons.Help(icons.Size(18))
 			<span>{ s.help(p).Title }</span>
 		</button>
@@ -462,10 +465,18 @@ templ privacy(p Privacy) {
 	}
 }
 
+// helpButton opens the help beside the page. It shows in the header where
+// the actions show, and the menu item of the help then hides.
+templ helpButton(h Help) {
+	<button type="button" class="mk-icon-btn mk-help-btn" data-mk-open="mk-help" title={ h.Title + " (?)" } aria-label={ h.Title } aria-haspopup="dialog" aria-keyshortcuts="?">
+		@icons.Help(icons.Size(20))
+	</button>
+}
+
 // HelpDialog shows the help of the page and the keys. Without Content, it
 // loads Src on the first open.
 templ HelpDialog(s *Site, h Help) {
-	<dialog id="mk-help" class="mk-dialog mk-help" aria-labelledby="mk-help-title">
+	<dialog id="mk-help" class="mk-dialog mk-help" aria-labelledby="mk-help-title" data-mk-beside?={ h.Beside }>
 		@dialogHead("mk-help", h.Title)
 		<div class="mk-dialog-body">
 			if h.Content != nil {

@@ -24,6 +24,14 @@
 //   line on a narrow screen with that class.
 // - Before a dialog opens, the script sends the event "mklv:open" on the
 //   document, with the dialog id in detail.id.
+// - A dialog with data-mk-beside opens beside the page, not as a modal: it
+//   shows under the header, and the header stays in use. Esc or a click
+//   outside the dialog and the header closes it.
+// - While a modal is open, the page under it does not scroll. A modal is a
+//   dialog of showModal, an open dialog with data-mk-beside, or an element
+//   with aria-modal="true" that shows (an open popover, or a visible
+//   element). The script then sets the class mk-locked on the html element.
+//   On a touch screen it also stops a drag that does not scroll an element.
 (() => {
   "use strict";
 
@@ -80,15 +88,26 @@
     }
   };
 
+  const beside = (d) => d.dataset.mkBeside !== undefined;
+
   const open = (id) => {
     const d = $(id);
     if (!(d instanceof HTMLDialogElement)) return false;
     closeMenu();
+    // The button of a dialog beside the page closes it again.
+    if (d.open && beside(d)) {
+      d.close();
+      return true;
+    }
     for (const other of document.querySelectorAll("dialog[open]")) {
       if (other !== d) other.close();
     }
     document.dispatchEvent(new CustomEvent("mklv:open", { detail: { id } }));
-    if (!d.open) d.showModal();
+    if (!d.open) {
+      if (beside(d)) d.show();
+      else d.showModal();
+    }
+    syncLock();
     load(d);
     if (id === "mk-theme") syncTheme();
     if (id === "mk-feedback") {
@@ -104,7 +123,104 @@
     if (d instanceof HTMLDialogElement && d.open) d.close();
   };
 
-  const anyDialog = () => document.querySelector("dialog[open]") !== null;
+  // anyDialog reports a dialog that takes the keys. A dialog beside the
+  // page leaves the keys to the page.
+  const anyDialog = () => document.querySelector("dialog:modal") !== null;
+
+  const besideOpen = () => document.querySelector("dialog[open][data-mk-beside]");
+
+  // ---- The scroll lock --------------------------------------------------
+
+  const visible = (el) =>
+    el.checkVisibility ? el.checkVisibility() : el.getClientRects().length > 0;
+
+  const modalUp = () => {
+    if (document.querySelector("dialog:modal") || besideOpen()) return true;
+    for (const el of document.querySelectorAll('[aria-modal="true"]')) {
+      if (el instanceof HTMLDialogElement) continue;
+      if (el.hasAttribute("popover")) {
+        if (el.matches(":popover-open")) return true;
+      } else if (visible(el)) {
+        return true;
+      }
+    }
+    return false;
+  };
+
+  function syncLock() {
+    root.classList.toggle("mk-zoomed", (globalThis.visualViewport?.scale ?? 1) > 1.01);
+    root.classList.toggle("mk-locked", modalUp());
+    root.classList.toggle("mk-beside", besideOpen() !== null);
+  }
+
+  // A change of the page can show or hide a modal, such as the card view of
+  // a site. The check runs at most one time in a frame.
+  let lockFrame = 0;
+  const queueLock = () => {
+    if (lockFrame) return;
+    lockFrame = requestAnimationFrame(() => {
+      lockFrame = 0;
+      syncLock();
+    });
+  };
+  new MutationObserver(queueLock).observe(document.body, {
+    subtree: true,
+    childList: true,
+    attributes: true,
+    attributeFilter: ["open", "hidden", "style", "class", "aria-modal"],
+  });
+  // The toggle event of a popover and the close event of a dialog do not
+  // bubble.
+  document.addEventListener("toggle", queueLock, true);
+  document.addEventListener("close", queueLock, true);
+  globalThis.visualViewport?.addEventListener("resize", queueLock);
+
+  // scrolls reports whether an element from el up to the page scrolls by
+  // the drag dx, dy. Then the drag moves that element, not the page.
+  const scrolls = (el, dx, dy) => {
+    const down = Math.abs(dy) >= Math.abs(dx);
+    for (let n = el; n && n !== document.body && n !== root; n = n.parentElement) {
+      const s = getComputedStyle(n);
+      if (down) {
+        if (!/auto|scroll/.test(s.overflowY)) continue;
+        if (dy > 0 && n.scrollTop > 0) return true;
+        if (dy < 0 && n.scrollTop + n.clientHeight < n.scrollHeight - 1) {
+          return true;
+        }
+      } else {
+        if (!/auto|scroll/.test(s.overflowX)) continue;
+        if (dx > 0 && n.scrollLeft > 0) return true;
+        if (dx < 0 && n.scrollLeft + n.clientWidth < n.scrollWidth - 1) {
+          return true;
+        }
+      }
+    }
+    return false;
+  };
+
+  // On a touch screen, overflow: hidden on the page does not stop every
+  // drag in every browser, and on a pinch-zoomed page it can stop the pan,
+  // so the CSS does not set it there (mk-zoomed). So here a drag of one
+  // finger that scrolls no element also stops. A pinch, and the pan of a
+  // pinch-zoomed page, stay free.
+  let touchX = 0;
+  let touchY = 0;
+  document.addEventListener("touchstart", (e) => {
+    if (e.touches.length !== 1) return;
+    touchX = e.touches[0].clientX;
+    touchY = e.touches[0].clientY;
+  }, { passive: true });
+  document.addEventListener("touchmove", (e) => {
+    if (!root.classList.contains("mk-locked") || e.touches.length !== 1) return;
+    if ((globalThis.visualViewport?.scale ?? 1) > 1.01) return;
+    const t = e.touches[0];
+    const dx = t.clientX - touchX;
+    const dy = t.clientY - touchY;
+    touchX = t.clientX;
+    touchY = t.clientY;
+    if (e.target instanceof Element && scrolls(e.target, dx, dy)) return;
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
 
   // ---- The theme dialog -------------------------------------------------
 
@@ -169,6 +285,13 @@
     if (!hasPopover && t.closest("#mk-menu-button")) {
       menu()?.classList.toggle("mk-open");
       syncMenuButton();
+      return;
+    }
+    // A click outside a dialog beside the page and outside the header
+    // closes the dialog. The scrim over the page takes that click.
+    const b = besideOpen();
+    if (b && !t.closest("dialog[data-mk-beside], #mk-header")) {
+      b.close();
       return;
     }
     const opener = t.closest("[data-mk-open]");
@@ -253,6 +376,11 @@
     if (e.key === "Escape") {
       if (menuOpen()) {
         closeMenu();
+        return;
+      }
+      const b = besideOpen();
+      if (b) {
+        b.close();
         return;
       }
       if (!anyDialog() && typing(e.target)) e.target.blur();

@@ -466,6 +466,49 @@ h1 {
   background: color-mix(in srgb, var(--scrim) 60%, transparent);
 }
 
+/* A dialog beside the page (data-mk-beside, ui.js) shows under the header.
+   The header stays over the scrim, so the reader can use the search bar
+   while the dialog is open. A click on the scrim closes the dialog. */
+.mk-dialog[data-mk-beside] {
+  position: fixed;
+  inset: calc(var(--mk-top, 3.5rem) + 8px) 0 auto;
+  z-index: 41;
+  max-height: calc(100dvh - var(--mk-top, 3.5rem) - 16px);
+  margin: 0 auto;
+}
+
+html.mk-beside .mk-header {
+  z-index: 42;
+}
+
+html.mk-beside body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: color-mix(in srgb, var(--scrim) 60%, transparent);
+}
+
+/* The menu item of a help beside the page shows only where the header has
+   no room for its button. */
+@media (min-width: 721px) {
+  .mk-beside-item {
+    display: none;
+  }
+}
+
+/* The scroll lock: ui.js sets mk-locked while a modal is open. On a
+   pinch-zoomed page (mk-zoomed) overflow: hidden can stop the pan of the
+   page, so there ui.js only stops the drags that scroll no element. */
+html.mk-locked:not(.mk-zoomed) {
+  overflow: hidden;
+}
+
+.mk-dialog-body,
+.mk-peek-body {
+  overscroll-behavior: contain;
+}
+
 .mk-dialog-head {
   display: flex;
   flex: none;
