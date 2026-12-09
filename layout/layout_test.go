@@ -773,3 +773,26 @@ func TestHelpBeside(t *testing.T) {
 		}
 	}
 }
+
+func TestActionMenuOnly(t *testing.T) {
+	t.Parallel()
+
+	p := testPage()
+	p.Actions = append(p.Actions, layout.Action{
+		ID: "dl", ItemID: "dl-item", Label: "Download JSON", Icon: icons.Random(),
+		Href: "/dl", MenuOnly: true,
+	})
+	html := render(t, layout.Shell(testSite(t), p))
+
+	if strings.Contains(html, `id="dl" class="mk-icon-btn"`) {
+		t.Error("a menu-only action has a header icon")
+	}
+
+	_, menu, ok := strings.Cut(html, `id="mk-menu"`)
+	if !ok {
+		t.Fatal("no menu")
+	}
+
+	_, items, _ := strings.Cut(menu, "</div>")
+	contains(t, items, `id="dl-item" class="mk-item mk-page-item"`)
+}

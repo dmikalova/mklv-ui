@@ -290,6 +290,23 @@ type Action struct {
 	// Attrs are more attributes of both elements, such as rel, download,
 	// data-on:click or data-mk-random.
 	Attrs templ.Attributes
+	// MenuOnly puts the action in the menu only, at every width: an action
+	// that the reader needs seldom, such as a download.
+	MenuOnly bool
+}
+
+// headerActions returns the actions with an icon in the header: the actions
+// without MenuOnly.
+func headerActions(as []Action) []Action {
+	var out []Action
+
+	for _, a := range as {
+		if !a.MenuOnly {
+			out = append(out, a)
+		}
+	}
+
+	return out
 }
 
 // About is the content of the About dialog. Each part is optional.

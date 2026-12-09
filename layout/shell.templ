@@ -185,9 +185,9 @@ templ Header(s *Site, p Page) {
 		} else {
 			<div class="mk-spacer"></div>
 		}
-		if len(p.Actions) > 0 || s.help(p).Beside {
+		if len(headerActions(p.Actions)) > 0 || s.help(p).Beside {
 			<nav class="mk-actions" aria-label="Page actions">
-				for _, a := range p.Actions {
+				for _, a := range headerActions(p.Actions) {
 					@action(a, false)
 				}
 				if h := s.help(p); h.Beside {
@@ -258,15 +258,21 @@ templ action(a Action, item bool) {
 }
 
 // Menu is the menu of the menu button: the page actions on a narrow screen,
-// then Feedback, About, Theme and Help.
+// the actions of the menu only (Action.MenuOnly), then Feedback, About,
+// Theme and Help.
 templ Menu(s *Site, p Page) {
 	<div id="mk-menu" class="mk-menu" popover role="menu" aria-label="Menu">
-		if len(p.Actions) > 0 {
+		if len(headerActions(p.Actions)) > 0 {
 			<div class="mk-page-items">
-				for _, a := range p.Actions {
+				for _, a := range headerActions(p.Actions) {
 					@action(a, true)
 				}
 			</div>
+		}
+		for _, a := range p.Actions {
+			if a.MenuOnly {
+				@action(a, true)
+			}
 		}
 		if s.Feedback {
 			<button type="button" class="mk-item" role="menuitem" data-mk-open="mk-feedback">
