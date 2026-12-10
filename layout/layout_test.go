@@ -256,6 +256,13 @@ func TestHeaderLogoText(t *testing.T) {
 	if strings.Contains(html, "<img") {
 		t.Error("a text logo has an image")
 	}
+
+	// A site whose name is its text logo shows the name once.
+	s.Name = "KeyForge"
+	html = render(t, layout.Header(s, layout.Page{}))
+	if strings.Contains(html, "mk-logo-text") {
+		t.Error("the header shows the text logo and the same name")
+	}
 }
 
 func TestHeaderLogoOutline(t *testing.T) {

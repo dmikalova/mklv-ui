@@ -1073,7 +1073,7 @@ func Header(s *Site, p Page) templ.Component {
 				return templ_7745c5c3_Err
 			}
 		}
-		if s.LogoText != "" {
+		if s.LogoText != "" && s.LogoText != s.Name {
 			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 91, "<span class=\"mk-logo-text\">")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
