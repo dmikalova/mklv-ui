@@ -556,14 +556,15 @@ the page of one zone to another zone.
 ## Feedback
 
 The `feedback` package takes the messages of the feedback form of a site
-and sends them to the maintenance Discord channel.
+and sends them to the admin inbox of the login service. The maintainer
+reads them at `https://admin.keyforge.cards/inbox` (login ADR 0003).
 
 ```go
 webhook, err := feedback.ReadWebhook(feedback.DefaultSecretsPath)
 // ...
 fb := feedback.New(feedback.Config{
     Site:     "keyfordle.keyforge.cards",
-    Sender:   feedback.NewDiscord(webhook),
+    Sender:   feedback.NewSender(webhook),
     Describe: feedback.Day("Day", "date", nil),
 })
 if fb.Enabled() {
@@ -582,9 +583,9 @@ such as `date`. The handler does these steps in order:
    minutes.
 5. If `Config.Store` is set, it stores the message. Then a failed send is
    logged, and the reader gets a success.
-6. It sends the message to Discord as an embed. The title is
-   `<Site> feedback`, with `#<ID>` for a stored message. The fields are
-   `Page` and the fields of `Config.Describe`.
+6. It sends the message to the Sender. The title is `<Site> feedback`, with
+   `#<ID>` for a stored message. The fields are `Page` and the fields of
+   `Config.Describe`.
 
 The default answer is 204, or a JSON error `{"error": "..."}`. Set
 `Config.Respond` to write another answer, such as a Datastar patch. The
@@ -598,6 +599,24 @@ The default answer is 204, or a JSON error `{"error": "..."}`. Set
 | `MessageField`, `HoneypotField`   | The JSON fields. The defaults are `message` and `website`.  |
 | `MaxMessage`, `Every`, `Burst`    | The limits. The defaults are 1500, 2 minutes and 5.         |
 | `Title`, `Origins`                | The title and the page URL prefixes. They come from `Site`. |
+
+`feedback.NewSender(webhook)` gives the Sender of a site:
+
+- On Cloud Run (`K_SERVICE` is set): `feedback.Inbox`, with the Discord
+  webhook as the fallback.
+- Elsewhere, such as local work and tests: the Discord webhook only. An empty
+  webhook turns it off.
+
+`FEEDBACK_INBOX_URL` replaces the inbox URL, also outside Cloud Run. The value
+`off` turns the inbox off.
+
+`feedback.Inbox` posts JSON to `https://admin.keyforge.cards/hooks/feedback`.
+The post has a Google ID token of the service account of the site, from the
+Cloud Run metadata server. The login service takes only the service accounts
+of its list, so the site needs no shared secret. A new site must go on that
+list (`INBOX_SENDERS` in the login stack of the infrastructure repository).
+The post has the page and the follow-up in their own values. If the post
+fails, `feedback.Fallback` sends the message to Discord.
 
 `feedback.Discord` posts to a webhook. It tries again after a timeout, a 429
 or a 5xx, up to three tries in all. Discord does not act on a mention in a

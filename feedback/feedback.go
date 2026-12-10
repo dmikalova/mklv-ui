@@ -1,11 +1,12 @@
 // Package feedback takes the messages of a site's feedback form and sends
-// them to the maintenance Discord channel.
+// them to the admin inbox of the login service (Inbox), or to a Discord
+// channel (Discord). NewSender picks the sender of a keyforge.cards site.
 //
 // A site makes one Handler and routes the form to it:
 //
 //	fb := feedback.New(feedback.Config{
 //		Site:   "gallery.keyforge.cards",
-//		Sender: feedback.NewDiscord(webhook),
+//		Sender: feedback.NewSender(webhook),
 //	})
 //	if fb.Enabled() {
 //		mux.Handle("POST /api/feedback", fb)
@@ -373,20 +374,24 @@ func (h *Handler) send(ctx context.Context, id int64, s Submission) error {
 
 	var fields []Field
 	if s.Page != "" {
-		fields = append(fields, Field{Name: "Page", Value: s.Page})
+		fields = append(fields, Field{Name: FieldPage, Value: s.Page})
 	}
 
 	if s.Person != nil {
 		fields = append(fields, Field{
-			Name:  "Follow-up",
+			Name:  FieldFollowUp,
 			Value: followUpNames[s.FollowUp] + " · account " + s.Person.ID + " (" + s.Person.Name + ")",
 		})
 	}
 
 	return h.cfg.Sender.Send(ctx, Message{
-		Title:  title,
-		Body:   s.Message,
-		Fields: append(fields, s.Fields...),
+		Title:    title,
+		Body:     s.Message,
+		Fields:   append(fields, s.Fields...),
+		Site:     h.cfg.Site,
+		Page:     s.Page,
+		FollowUp: s.FollowUp,
+		Person:   s.Person,
 	})
 }
 

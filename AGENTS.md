@@ -22,7 +22,7 @@ Run `mage ci:fix && mage ci:check` before you call work done. It must print
 | `assets`          | The browser files: `ui.js`, `ui.css`, `tz.js`, Datastar      |
 | `localday`        | The date of a reader from the `tz` cookie, up to UTC+14      |
 | `lang`            | The language setting: the languages, the cookie, the pick    |
-| `feedback`        | The feedback form handler and the Discord webhook sender     |
+| `feedback`        | The feedback form handler; the inbox and Discord senders     |
 | `icons`           | The SVG icons as templ components                            |
 | `layout`          | The shell, header, search bar, menu, dialogs, 404, date nav  |
 | `preview`         | The link preview and square tile images, drawn in pure Go    |

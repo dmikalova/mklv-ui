@@ -43,10 +43,19 @@ type Message struct {
 	Title  string
 	Body   string
 	Fields []Field
+	// Site is the host of the site, such as "gallery.keyforge.cards".
+	Site string
+	// Page is the page URL of the message, or "". Fields has it too, as
+	// FieldPage.
+	Page string
+	// FollowUp is FollowUpEmail or FollowUpDiscord, and Person is the reader
+	// who asks for the follow-up. Fields has them too, as FieldFollowUp.
+	FollowUp string
+	Person   *Person
 }
 
-// Sender posts a message. Discord is the Sender of the sites. A test or a
-// site can use another one.
+// Sender posts a message. NewSender gives the Sender of a site: Inbox with
+// Discord as the fallback. A test or a site can use another one.
 type Sender interface {
 	// Enabled reports whether the sender has a place to post to.
 	Enabled() bool
