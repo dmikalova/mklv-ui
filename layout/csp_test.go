@@ -82,6 +82,10 @@ func TestAccount(t *testing.T) {
 		`<span class="mk-signin-label">Sign in</span>`,
 	)
 
+	// The feedback form has the follow-up choice, hidden until account.js
+	// knows the reader.
+	contains(t, page, `<fieldset class="mk-feedback-contact" data-mk-feedback-contact hidden>`)
+
 	own := render(t, layout.Shell(s, layout.Page{Account: templ.Raw(`<b>me</b>`)}))
 	if !strings.Contains(own, "<b>me</b>") || strings.Contains(own, "data-mk-account") {
 		t.Error("Page.Account must take the place of the shared slot")
@@ -95,5 +99,12 @@ func TestAccount(t *testing.T) {
 		"account.js",
 	) {
 		t.Error("a site without Account loads account.js")
+	}
+
+	if strings.Contains(
+		render(t, layout.Shell(testSite(t), layout.Page{})),
+		"data-mk-feedback-contact",
+	) {
+		t.Error("a site without Account offers a follow-up")
 	}
 }

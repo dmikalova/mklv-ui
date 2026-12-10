@@ -552,6 +552,15 @@ templ FeedbackDialog(s *Site, p Page) {
 			}
 			<textarea id="feedback-text" name="message" rows="6" maxlength="1500" required aria-label="Feedback"></textarea>
 			<input class="mk-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"/>
+			if s.Account != nil {
+				// account.js shows the follow-up choice to a signed-in reader.
+				<fieldset class="mk-feedback-contact" data-mk-feedback-contact hidden>
+					<legend>Follow-up</legend>
+					<label><input type="radio" name="contact" value="" checked/> No follow-up</label>
+					<label data-mk-contact="email" hidden><input type="radio" name="contact" value="email"/> Email me</label>
+					<label data-mk-contact="discord" hidden><input type="radio" name="contact" value="discord"/> Message me on Discord</label>
+				</fieldset>
+			}
 			<div class="mk-feedback-row">
 				<span id="feedback-status" role="status"></span>
 				<button type="submit" class="mk-button mk-primary">Send</button>

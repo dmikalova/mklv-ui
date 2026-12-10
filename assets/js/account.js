@@ -43,6 +43,22 @@
       person.hidden = false;
     }
     link.hidden = false;
+    followUp(data);
+  };
+
+  // followUp shows the follow-up choice of the feedback form: email when an
+  // account sign-in has an email, Discord when Discord is a sign-in.
+  const followUp = (data) => {
+    const box = document.querySelector("[data-mk-feedback-contact]");
+    if (!box) return;
+    const ids = Array.isArray(data.identities) ? data.identities : [];
+    const has = { email: ids.some((i) => i.email), discord: ids.some((i) => i.provider === "discord") };
+    let any = false;
+    for (const label of box.querySelectorAll("[data-mk-contact]")) {
+      label.hidden = !has[label.dataset.mkContact];
+      any ||= !label.hidden;
+    }
+    box.hidden = !any;
   };
 
   (async () => {

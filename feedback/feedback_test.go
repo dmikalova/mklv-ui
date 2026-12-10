@@ -437,3 +437,53 @@ func TestRespondJSON(t *testing.T) {
 		t.Errorf("answer = %d %v %s", w.Code, w.Header(), w.Body)
 	}
 }
+
+// TestHandlerFollowUp checks that only a reader that Identify knows gets a
+// follow-up, and that the message names the account and no address.
+func TestHandlerFollowUp(t *testing.T) {
+	s := &fakeSender{}
+	h := feedback.New(feedback.Config{
+		Site:   "x",
+		Sender: s,
+		Identify: func(r *http.Request) (feedback.Person, bool) {
+			if c, err := r.Cookie("session"); err == nil && c.Value == "ada" {
+				return feedback.Person{ID: "user-1", Name: "Ada"}, true
+			}
+
+			return feedback.Person{}, false
+		},
+	})
+	ada := &http.Cookie{Name: "session", Value: "ada"}
+
+	for _, tc := range []struct {
+		name, body string
+		cookies    []*http.Cookie
+		want       string
+	}{
+		{"email", `{"message":"a","contact":"email"}`, []*http.Cookie{ada}, "Email · account user-1 (Ada)"},
+		{"discord", `{"message":"a","contact":"discord"}`, []*http.Cookie{ada}, "Discord · account user-1 (Ada)"},
+		{"no choice", `{"message":"a"}`, []*http.Cookie{ada}, ""},
+		{"an unknown channel", `{"message":"a","contact":"fax"}`, []*http.Cookie{ada}, ""},
+		{"not signed in", `{"message":"a","contact":"email"}`, nil, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			s.sent = nil
+			if w := post(h, tc.body, tc.cookies...); w.Code != http.StatusNoContent {
+				t.Fatalf("status = %d: %s", w.Code, w.Body)
+			}
+
+			if got := field(s.sent[0], "Follow-up"); got != tc.want {
+				t.Errorf("Follow-up = %q, want %q", got, tc.want)
+			}
+		})
+	}
+
+	// Without Identify, the choice is dropped.
+	plain := feedback.New(feedback.Config{Site: "x", Sender: s})
+	s.sent = nil
+	post(plain, `{"message":"a","contact":"email"}`, ada)
+
+	if got := field(s.sent[0], "Follow-up"); got != "" {
+		t.Errorf("Follow-up without Identify = %q", got)
+	}
+}

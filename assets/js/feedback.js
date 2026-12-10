@@ -15,6 +15,8 @@
 //   message, the page URL and each other data-* attribute of the form, such
 //   as data-date or data-puzzle.
 // - A field with name="website" is the honeypot. The script sends its value.
+// - A shown [data-mk-feedback-contact] fieldset sends its checked radio as
+//   "contact": the follow-up choice of a signed-in reader.
 // - The status shows "Sending…", then the result or the error of the server.
 // - After a success, the script clears the text. After 1.5 seconds it closes
 //   the dialog of the form and sends the event "mklv:feedback-sent" on the
@@ -37,6 +39,11 @@ document.addEventListener("submit", async (e) => {
   const honeypot = form.querySelector("[name=website]");
   if (honeypot) {
     body.website = honeypot.value;
+  }
+  // The follow-up choice of a signed-in reader (layout.Account).
+  const contact = form.querySelector("[data-mk-feedback-contact]:not([hidden]) input:checked");
+  if (contact?.value) {
+    body.contact = contact.value;
   }
   if (send) {
     send.disabled = true;

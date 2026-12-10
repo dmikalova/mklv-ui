@@ -754,6 +754,34 @@ html.mk-locked:not(.mk-zoomed) {
   gap: 1rem;
 }
 
+/* The follow-up choice of a signed-in reader. */
+.mk-feedback-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 0.9rem;
+}
+
+.mk-feedback-contact[hidden],
+.mk-feedback-contact [hidden] {
+  display: none;
+}
+
+.mk-feedback-contact legend {
+  float: left;
+  margin-right: 0.25rem;
+  font-weight: 600;
+}
+
+.mk-feedback-contact label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
 #feedback-status {
   color: var(--on-surface-variant);
   font-size: 0.9rem;

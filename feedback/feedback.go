@@ -81,6 +81,24 @@ type Store interface {
 	MarkSent(ctx context.Context, id int64) error
 }
 
+// FollowUpField is the JSON field of the follow-up choice: FollowUpEmail or
+// FollowUpDiscord. The handler takes it only from a reader that
+// Config.Identify knows.
+const FollowUpField = "contact"
+
+// The follow-up channels.
+const (
+	FollowUpEmail   = "email"
+	FollowUpDiscord = "discord"
+)
+
+// Person is a signed-in reader.
+type Person struct {
+	// ID is the account ID in the account service.
+	ID   string
+	Name string
+}
+
 // Submission is one message after the checks.
 type Submission struct {
 	// Message is the text, without the spaces around it.
@@ -90,6 +108,11 @@ type Submission struct {
 	// Values holds the other string fields of the post, such as "date" or
 	// "board". The values are not checked.
 	Values map[string]string
+	// FollowUp is FollowUpEmail or FollowUpDiscord when a signed-in reader
+	// asks for a follow-up, or "".
+	FollowUp string
+	// Person is the reader who asks for the follow-up, or nil.
+	Person *Person
 	// Fields holds the fields of Config.Describe.
 	Fields []Field
 }
@@ -160,6 +183,12 @@ type Config struct {
 	// Describe returns the fields of the site for a message, such as the
 	// day. Optional.
 	Describe func(r *http.Request, s Submission) []Field
+	// Identify returns the signed-in reader of a post, from a session that
+	// the server checks. Optional. With it, a signed-in reader can ask for a
+	// follow-up (FollowUpField). The message then names the account, so the
+	// maintainer finds the address in the account service. The message never
+	// has the address.
+	Identify func(r *http.Request) (Person, bool)
 	// Respond writes the answer. The default is RespondJSON.
 	Respond func(w http.ResponseWriter, r *http.Request, res Result)
 	// Origins holds the URL prefixes of the pages that a message can name.
@@ -289,6 +318,7 @@ func (h *Handler) handle(r *http.Request) Result {
 
 	s := Submission{Message: msg, Page: h.page(values["page"]), Values: values}
 	delete(values, "page")
+	h.followUp(r, values, &s)
 
 	if h.cfg.Describe != nil {
 		s.Fields = h.cfg.Describe(r, s)
@@ -346,11 +376,36 @@ func (h *Handler) send(ctx context.Context, id int64, s Submission) error {
 		fields = append(fields, Field{Name: "Page", Value: s.Page})
 	}
 
+	if s.Person != nil {
+		fields = append(fields, Field{
+			Name:  "Follow-up",
+			Value: followUpNames[s.FollowUp] + " · account " + s.Person.ID + " (" + s.Person.Name + ")",
+		})
+	}
+
 	return h.cfg.Sender.Send(ctx, Message{
 		Title:  title,
 		Body:   s.Message,
 		Fields: append(fields, s.Fields...),
 	})
+}
+
+// followUpNames are the names of the follow-up channels in a message.
+var followUpNames = map[string]string{FollowUpEmail: "Email", FollowUpDiscord: "Discord"}
+
+// followUp takes the follow-up choice out of values. It keeps the choice
+// only for a reader that Config.Identify knows.
+func (h *Handler) followUp(r *http.Request, values map[string]string, s *Submission) {
+	choice := values[FollowUpField]
+	delete(values, FollowUpField)
+
+	if _, ok := followUpNames[choice]; !ok || h.cfg.Identify == nil {
+		return
+	}
+
+	if p, ok := h.cfg.Identify(r); ok && p.ID != "" {
+		s.FollowUp, s.Person = choice, &p
+	}
 }
 
 // result returns the result of p with the default text.
