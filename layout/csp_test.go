@@ -75,6 +75,14 @@ func TestAccount(t *testing.T) {
 	}
 
 	page := render(t, layout.Shell(s, layout.Page{}))
+	if strings.Contains(page, "views.js") {
+		t.Error("an Account without Views loads views.js")
+	}
+
+	s.Account.Views = "https://login.example/api/view"
+	page = render(t, layout.Shell(s, layout.Page{}))
+	contains(t, page, `js/views.js`, `data-url="https://login.example/api/view"`)
+
 	contains(t, page,
 		`data-me="https://login.example/api/me"`,
 		`data-refresh="https://login.example/refresh"`,

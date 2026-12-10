@@ -23,6 +23,9 @@ const (
 	// Account fills the account slot from a shared sign-in service
 	// (layout.Account).
 	Account = Prefix + "js/account.js"
+	// Views posts each page view to the counter of a shared sign-in
+	// service (layout.Account.Views).
+	Views = Prefix + "js/views.js"
 	// UI runs the page frame of the layout package: the menu, the dialogs,
 	// the theme dialog and the keys.
 	UI = Prefix + "js/ui.js"

@@ -508,6 +508,8 @@ Then `Files.Asset(assets.TZ)` is the URL of the tz cookie script, under
 | `assets.Calendar` | `js/calendar.js`      | The month buttons and the day status            |
 | `assets.Feedback` | `js/feedback.js`      | The feedback form                               |
 | `assets.TZ`       | `js/tz.js`            | The tz cookie                                   |
+| `assets.Account`  | `js/account.js`       | The account slot of a shared sign-in service    |
+| `assets.Views`    | `js/views.js`         | The page view count of `Account.Views`          |
 | `assets.Datastar` | `js/datastar.min.js`  | Datastar v1.0.5, the one copy that sites share  |
 
 The Datastar file is minified upstream code. Its name ends in `.min.js`, so
@@ -692,7 +694,10 @@ right:
 3. `Page.Middle`: a search bar (with `Page.Wide`), the date navigation or
    section links. Without it, the middle is empty.
 4. `Page.Actions`: the icons of the page, such as Random.
-5. `Page.Account`: a slot for a sign-in item. It is optional.
+5. `Page.Account`: a slot for a sign-in item. It is optional. Without it,
+   `Site.Account` fills the slot from a shared sign-in service. With
+   `Account.Views`, each page also posts its path to the page view counter
+   of the service (`js/views.js`). The counter uses no cookie of its own.
 6. The menu button. Its menu has the page actions on a narrow screen, then
    Feedback, About, Theme and the help.
 

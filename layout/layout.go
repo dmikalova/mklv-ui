@@ -708,4 +708,10 @@ type Account struct {
 	// SignIn is the URL of the sign-in page. account.js adds the URL of the
 	// page, encoded, to its end, such as "https://login.example/?return=".
 	SignIn string
+	// Views is the URL that counts the page views, or "" for no count.
+	// views.js (assets.Views) posts {"path": "/..."} to it as text/plain,
+	// with the cookie of the service, for each page. The service counts
+	// without a cookie of its own: the standard of the site must allow it
+	// (project-standards ADR 0012).
+	Views string
 }

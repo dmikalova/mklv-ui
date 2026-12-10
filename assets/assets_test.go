@@ -92,3 +92,29 @@ func TestPeek(t *testing.T) {
 		}
 	}
 }
+
+// TestViews pins the parts of the page view script that the counter of the
+// login service relies on (login ADR 0002).
+func TestViews(t *testing.T) {
+	js := read(t, assets.Views)
+
+	for _, want := range []string{
+		`document.currentScript?.dataset.url`,
+		`navigator.webdriver`,
+		`credentials: "include"`,
+		`"Content-Type": "text/plain"`,
+		`JSON.stringify({ path })`,
+		`location.pathname`,
+		`history.pushState = function`,
+	} {
+		if !strings.Contains(js, want) {
+			t.Errorf("views.js has no %s", want)
+		}
+	}
+
+	for _, banned := range []string{"document.cookie", "localStorage", "sessionStorage", "location.search"} {
+		if strings.Contains(js, banned) {
+			t.Errorf("views.js must not use %s", banned)
+		}
+	}
+}

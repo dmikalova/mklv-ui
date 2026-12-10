@@ -106,6 +106,9 @@ templ Head(s *Site, p Page) {
 	}
 	if s.Account != nil {
 		<script src={ s.asset(assets.Account) } defer></script>
+		if s.Account.Views != "" {
+			<script src={ s.asset(assets.Views) } data-url={ s.Account.Views } defer></script>
+		}
 	}
 	for _, sc := range s.Scripts {
 		<script src={ s.asset(sc) } defer></script>
