@@ -2,6 +2,8 @@ module github.com/dmikalova/mklv-ui
 
 go 1.27.4
 
+toolchain go1.27.5
+
 require (
 	github.com/Nadim147c/material/v3 v3.1.2
 	github.com/a-h/templ v0.3.1118
