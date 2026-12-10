@@ -276,8 +276,8 @@ templ action(a Action, item bool) {
 }
 
 // Menu is the menu of the menu button: the page actions on a narrow screen,
-// the actions of the menu only (Action.MenuOnly), then Feedback, About,
-// Theme and Help.
+// the actions of the menu only (Action.MenuOnly), then Admin (for an admin
+// only), Feedback, About, Theme and Help.
 templ Menu(s *Site, p Page) {
 	<div id="mk-menu" class="mk-menu" popover role="menu" aria-label="Menu">
 		if len(headerActions(p.Actions)) > 0 {
@@ -291,6 +291,13 @@ templ Menu(s *Site, p Page) {
 			if a.MenuOnly {
 				@action(a, true)
 			}
+		}
+		if a := s.Account; a != nil && a.Admin != "" {
+			// account.js shows the item to an admin.
+			<a class="mk-item" role="menuitem" href={ templ.SafeURL(a.Admin) } data-mk-admin hidden>
+				@icons.Shield(icons.Size(18))
+				<span>Admin</span>
+			</a>
 		}
 		if s.Feedback {
 			<button type="button" class="mk-item" role="menuitem" data-mk-open="mk-feedback">

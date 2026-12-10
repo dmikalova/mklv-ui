@@ -714,4 +714,8 @@ type Account struct {
 	// without a cookie of its own: the standard of the site must allow it
 	// (project-standards ADR 0012).
 	Views string
+	// Admin is the URL of the admin pages, or "" for none. The menu has an
+	// Admin item with it, hidden until account.js knows that the reader is an
+	// admin (user.admin in the answer of Me). The admin pages check it again.
+	Admin string
 }

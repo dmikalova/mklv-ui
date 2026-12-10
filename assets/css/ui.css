@@ -357,7 +357,8 @@ h1 {
 }
 
 .mk-signin[hidden],
-.mk-signin [hidden] {
+.mk-signin [hidden],
+.mk-item[hidden] {
   display: none;
 }
 

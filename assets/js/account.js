@@ -42,6 +42,8 @@
     } else if (person) {
       person.hidden = false;
     }
+    const admin = document.querySelector("[data-mk-admin]");
+    if (admin) admin.hidden = user.admin !== true;
     link.hidden = false;
     followUp(data);
   };

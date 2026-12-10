@@ -74,6 +74,12 @@ func TestAccount(t *testing.T) {
 		SignIn:  "https://login.example/?return=",
 	}
 
+	if page := render(t, layout.Shell(s, layout.Page{})); strings.Contains(page, "data-mk-admin") {
+		t.Error("an Account without Admin has an Admin item")
+	}
+
+	s.Account.Admin = "https://admin.example/"
+
 	page := render(t, layout.Shell(s, layout.Page{}))
 	if strings.Contains(page, "views.js") {
 		t.Error("an Account without Views loads views.js")
@@ -88,6 +94,7 @@ func TestAccount(t *testing.T) {
 		`data-refresh="https://login.example/refresh"`,
 		`js/account.js`,
 		`<span class="mk-signin-label">Sign in</span>`,
+		`<a class="mk-item" role="menuitem" href="https://admin.example/" data-mk-admin hidden>`,
 	)
 
 	// The feedback form has the follow-up choice, hidden until account.js
