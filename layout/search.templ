@@ -25,6 +25,9 @@ templ SearchBar(b Bar) {
 				data-mk-search
 				{ b.inputAttrs()... }
 			/>
+			// ui.js shows the clear button while the field has text. The X of the
+			// browser shows only while the field has focus, or not at all.
+			<button type="button" class="mk-qclear" aria-label="Clear the search" title="Clear" data-mk-qclear hidden></button>
 			<div class="mk-qdrop">
 				@QueryError("")
 				if b.Drop != nil {

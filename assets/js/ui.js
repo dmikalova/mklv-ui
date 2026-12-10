@@ -19,6 +19,8 @@
 //   menu or leaves a field. The keys do nothing while the reader types in a
 //   field or a dialog is open. A site can set its own function for a key in
 //   globalThis.mklvUI.keys, such as keys.r.
+// - The clear button of the search field ([data-mk-qclear]) shows while
+//   the field has text. A click empties the field and sends "input".
 // - The script sets --mk-top on the html element to the header height, and
 //   the class mk-scrolled after a scroll down. The CSS makes the header one
 //   line on a narrow screen with that class.
@@ -343,6 +345,48 @@
     q.select?.();
     return true;
   };
+
+  // ---- Search clear button ------------------------------------------------
+
+  // The clear button shows while its field has text. A site can set the
+  // value from a script or a morph, so the setter and the value attribute
+  // sync the button too.
+  const clearOf = (q) => q.parentElement?.querySelector("[data-mk-qclear]");
+  const syncClear = (q) => {
+    const b = clearOf(q);
+    if (b) b.hidden = q.value === "";
+  };
+  const value = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+  const watch = new MutationObserver((ms) => ms.forEach((m) => syncClear(m.target)));
+  for (const q of document.querySelectorAll("[data-mk-search]")) {
+    if (!clearOf(q)) continue;
+    Object.defineProperty(q, "value", {
+      configurable: true,
+      get() {
+        return value.get.call(this);
+      },
+      set(v) {
+        value.set.call(this, v);
+        syncClear(this);
+      },
+    });
+    watch.observe(q, { attributes: true, attributeFilter: ["value"] });
+    syncClear(q);
+  }
+  document.addEventListener("input", (e) => {
+    if (e.target instanceof HTMLInputElement && e.target.matches("[data-mk-search]")) {
+      syncClear(e.target);
+    }
+  });
+  // Send input, so a live search runs with the empty field.
+  document.addEventListener("click", (e) => {
+    const b = e.target instanceof Element && e.target.closest("[data-mk-qclear]");
+    const q = b && b.parentElement?.querySelector("[data-mk-search]");
+    if (!q) return;
+    q.value = "";
+    q.dispatchEvent(new Event("input", { bubbles: true }));
+    q.focus();
+  });
 
   const clickRandom = () => {
     const r = document.querySelector("[data-mk-random]");

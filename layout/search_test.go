@@ -35,6 +35,7 @@ func TestSearchBar(t *testing.T) {
 		`aria-label="Query"`,
 		`data-mk-search`,
 		`data-bind:q`,
+		`<button type="button" class="mk-qclear" aria-label="Clear the search" title="Clear" data-mk-qclear hidden></button>`,
 		`<div class="mk-qdrop"><p id="qerror" class="mk-qerror" role="status"></p><ul id="ac"></ul></div><ul id="q-ac"></ul></div>`,
 		`<button type="submit" class="mk-button mk-primary">Search</button>`,
 	)
