@@ -5,6 +5,8 @@
 
 :root {
   --mk-radius: 10px;
+  /* The height of a header row: the tallest middle, a search bar. */
+  --mk-row: 2.6rem;
   --mk-shadow: 0 6px 18px color-mix(in srgb, var(--scrim) 35%, transparent);
 }
 
@@ -127,6 +129,11 @@
      (viewport-fit=cover), so the header keeps clear of them. */
   padding: max(0.6rem, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 0.6rem
     max(16px, env(safe-area-inset-left));
+  /* Every page has the same header height: the height of a row with the
+     tallest middle (a search bar), so the header does not jump between the
+     sites. */
+  box-sizing: border-box;
+  min-height: calc(var(--mk-row) + max(0.6rem, env(safe-area-inset-top)) + 0.6rem + 1px);
   border-bottom: 1px solid var(--outline-variant);
   background: var(--surface);
   color: var(--on-surface);
@@ -222,6 +229,7 @@ h1 {
   align-items: center;
   justify-content: center;
   min-width: 0;
+  min-height: var(--mk-row);
 }
 
 .mk-middle.mk-wide {
@@ -364,6 +372,20 @@ h1 {
   padding: 0;
   justify-content: center;
   border-radius: 50%;
+}
+
+/* The account item before the script knows the reader: a circle in the
+   theme color in the place of the avatar, so the header keeps its shape. */
+.mk-account-wait {
+  display: none;
+}
+
+.mk-signin[hidden] + .mk-account-wait {
+  display: block;
+  width: 2.25rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--primary-container);
 }
 
 .mk-person {
