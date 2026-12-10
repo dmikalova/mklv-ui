@@ -208,6 +208,14 @@ h1 {
   color: var(--on-surface);
 }
 
+/* On a small phone the header has no room for the text logo and the name.
+   The name stays, and the mark links to the parent site. */
+@media (width < 26rem) {
+  .mk-mark + .mk-brand .mk-logo-text {
+    display: none;
+  }
+}
+
 .mk-middle {
   display: flex;
   flex: 1 1 auto;
