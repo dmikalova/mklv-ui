@@ -19,6 +19,7 @@
 package layout
 
 import (
+	"encoding/json"
 	"maps"
 	"net/http"
 	"strconv"
@@ -241,6 +242,12 @@ type Page struct {
 	// Account is the slot for a sign-in item, left of the menu button. It
 	// is optional.
 	Account templ.Component
+	// Reader is the sign-in state of the reader when the site knows it on
+	// the server, for the shared sign-in service (Site.Account). The header
+	// then shows it in the first paint, without the cache of the browser.
+	// Nil means that the server does not know: the browser shows the last
+	// state that it knows, and account.js checks it.
+	Reader *Reader
 	// Feedback are more attributes of the feedback form, such as
 	// data-date. The form posts each data-* attribute.
 	Feedback templ.Attributes
@@ -726,3 +733,105 @@ type Account struct {
 // sharedAccount reports whether the page uses the shared sign-in service:
 // the site has an Account, and the page has no account item of its own.
 func sharedAccount(s *Site, p Page) bool { return s.Account != nil && p.Account == nil }
+
+// Reader is the sign-in state of a reader that the server knows.
+type Reader struct {
+	// SignedIn is true for a signed-in reader. The zero Reader is a reader
+	// who is not signed in.
+	SignedIn bool
+	// Name is the display name.
+	Name string
+	// Image is the URL of the avatar image, or "" for the person icon.
+	Image string
+	// Style is the inline style of the avatar image: the crop. A page with
+	// it needs a style-src policy that allows style attributes.
+	Style string
+	// Admin shows the Admin item.
+	Admin bool
+	// AccountURL is the URL of the account page.
+	AccountURL string
+}
+
+// readerState is the state of a reader in the form of account-cache.js.
+type readerState struct {
+	V       int    `json:"v"`
+	In      bool   `json:"in"`
+	Name    string `json:"name,omitempty"`
+	Image   string `json:"image,omitempty"`
+	Style   string `json:"style,omitempty"`
+	Admin   bool   `json:"admin,omitempty"`
+	Account string `json:"account,omitempty"`
+}
+
+// json returns the state of the reader for the data-mk-reader attribute.
+func (r *Reader) json() string {
+	st := readerState{V: 1, In: r.SignedIn}
+	if r.SignedIn {
+		st.Name, st.Image, st.Style = r.Name, r.Image, r.Style
+		st.Admin, st.Account = r.Admin, r.AccountURL
+	}
+
+	b, err := json.Marshal(st)
+	if err != nil {
+		return ""
+	}
+
+	return string(b)
+}
+
+// signedIn reports whether the server knows that the reader is signed in.
+func (r *Reader) signedIn() bool { return r != nil && r.SignedIn }
+
+// title is the title of the menu button.
+func (r *Reader) title() string {
+	if !r.signedIn() {
+		return "Menu"
+	}
+
+	if r.Name == "" {
+		return "Your account"
+	}
+
+	return r.Name
+}
+
+// label is the aria-label of the menu button.
+func (r *Reader) label() string {
+	if !r.signedIn() {
+		return "Menu"
+	}
+
+	return "Menu: " + r.title()
+}
+
+// accountItem returns the href and the text of the account item.
+func (r *Reader) accountItem(signIn string) (string, string) {
+	if r.signedIn() && r.AccountURL != "" {
+		return r.AccountURL, "Account"
+	}
+
+	if r.signedIn() {
+		return signIn, "Account"
+	}
+
+	return signIn, "Sign in"
+}
+
+// menuTitle is the title of the menu button: the name of a signed-in reader
+// that the server knows.
+func menuTitle(s *Site, p Page) string {
+	if !sharedAccount(s, p) {
+		return "Menu"
+	}
+
+	return p.Reader.title()
+}
+
+// menuLabel is the aria-label of the menu button.
+func menuLabel(s *Site, p Page) string {
+	if !sharedAccount(s, p) {
+		return "Menu"
+	}
+
+	return p.Reader.label()
+}

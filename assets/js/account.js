@@ -1,30 +1,29 @@
-// The account items of a shared sign-in service (layout.Account). The
-// script asks the service who the reader is, with the cookie of the service.
+// The account items of a shared sign-in service (layout.Account). The script
+// asks the service who the reader is, with the cookie of the service.
 // - A signed-in reader sees the avatar in place of the menu icon, or a person
 //   icon without an avatar. The menu has Account, Admin for an admin, and
 //   Sign out at the end.
 // - Any other reader sees the menu icon. The menu has Sign in, which comes
 //   back to this page.
-// The menu item stays hidden until the answer is known, so a signed-in
-// reader never sees Sign in.
+// account-cache.js already showed the state from the server or from the
+// cache before the first paint. This script changes the page and the cache
+// only when the answer of the service is different, so the header stays
+// still from page to page.
 (() => {
   "use strict";
 
   const item = document.querySelector("[data-mk-account]");
-  if (!item) return;
+  const cache = window.mkAccount;
+  if (!item || !cache) return;
 
-  const { me, refresh, signin } = item.dataset;
-  const label = item.querySelector(".mk-account-label");
-  const button = document.getElementById("mk-menu-button");
-  const burger = button?.querySelector(".mk-burger");
-  const avatar = button?.querySelector(".mk-avatar");
-  const img = avatar?.querySelector("img");
-  const person = button?.querySelector(".mk-person");
+  const { me, refresh } = item.dataset;
   const signOut = document.querySelector("[data-mk-signout]");
 
-  // Sign out posts to the service, then loads the page again, signed out.
+  // Sign out clears the cache, posts to the service, then loads the page
+  // again, signed out.
   signOut?.addEventListener("click", async () => {
     signOut.disabled = true;
+    cache.clear();
     try {
       await fetch(signOut.dataset.mkSignout, { method: "POST", credentials: "include" });
     } finally {
@@ -35,47 +34,34 @@
   const ask = () =>
     fetch(me, { credentials: "include", headers: { Accept: "application/json" } });
 
-  const signedOut = () => {
-    item.href = signin + encodeURIComponent(location.href);
-    label.textContent = "Sign in";
-    item.hidden = false;
+  // stateOf keeps the parts of the answer that the page shows. The cache
+  // keeps no email address: only whether the reader has one.
+  const stateOf = (data) => {
+    const user = data.user || {};
+    const ids = Array.isArray(data.identities) ? data.identities : [];
+    return {
+      v: 1,
+      in: true,
+      name: user.name || "",
+      image: user.avatar?.image || "",
+      style: user.avatar?.style || "",
+      admin: user.admin === true,
+      account: data.urls?.account || "",
+      email: ids.some((i) => i.email),
+      discord: ids.some((i) => i.provider === "discord"),
+    };
   };
 
-  // The menu button shows only the picture. The name is in its title and
-  // its label.
-  const signedIn = (data) => {
-    const user = data.user || {};
-    const name = user.name || "Your account";
-    item.href = data.urls?.account || item.href;
-    label.textContent = "Account";
-    item.hidden = false;
-    const admin = document.querySelector("[data-mk-admin]");
-    if (admin) admin.hidden = user.admin !== true;
-    if (signOut) signOut.hidden = false;
-    if (button) {
-      button.title = name;
-      button.setAttribute("aria-label", "Menu: " + name);
-    }
-    if (img && user.avatar?.image) {
-      img.src = user.avatar.image;
-      img.style.cssText = user.avatar.style || "";
-      avatar.hidden = false;
-      burger.hidden = true;
-      button.classList.add("mk-has-avatar");
-    } else if (person) {
-      person.hidden = false;
-      burger.hidden = true;
-    }
-    followUp(data);
-  };
+  // same reports whether two states look the same in the header and menu.
+  const same = (a, b) =>
+    ["in", "name", "image", "style", "admin", "account"].every((k) => (a || {})[k] === (b || {})[k]);
 
   // followUp shows the follow-up choice of the feedback form: email when an
   // account sign-in has an email, Discord when Discord is a sign-in.
-  const followUp = (data) => {
+  const followUp = (st) => {
     const box = document.querySelector("[data-mk-feedback-contact]");
     if (!box) return;
-    const ids = Array.isArray(data.identities) ? data.identities : [];
-    const has = { email: ids.some((i) => i.email), discord: ids.some((i) => i.provider === "discord") };
+    const has = { email: st?.email === true, discord: st?.discord === true };
     let any = false;
     for (const label of box.querySelectorAll("[data-mk-contact]")) {
       label.hidden = !has[label.dataset.mkContact];
@@ -84,9 +70,30 @@
     box.hidden = !any;
   };
 
+  const signedIn = (st) => {
+    if (!same(st, cache.shown())) cache.apply(st);
+    cache.write(st);
+    followUp(st);
+  };
+
+  const signedOut = () => {
+    cache.clear();
+    cache.apply(null);
+    followUp(null);
+  };
+
+  // unknown keeps the state on the page when the service does not answer,
+  // so a network error does not sign the reader out of the header.
+  const unknown = () => {
+    const st = cache.shown();
+    if (st?.in) followUp(st);
+    else cache.apply(null);
+  };
+
   (async () => {
+    let r;
     try {
-      let r = await ask();
+      r = await ask();
       if (r.status === 401) {
         const body = await r.json().catch(() => ({}));
         if (body.error === "expired") {
@@ -94,10 +101,15 @@
           if (renewed.ok) r = await ask();
         }
       }
-      if (!r.ok) return signedOut();
-      signedIn(await r.json());
     } catch {
-      signedOut();
+      return unknown();
+    }
+    if (r.status === 401 || r.status === 403) return signedOut();
+    if (!r.ok) return unknown();
+    try {
+      signedIn(stateOf(await r.json()));
+    } catch {
+      unknown();
     }
   })();
 })();

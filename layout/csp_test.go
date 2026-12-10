@@ -74,7 +74,13 @@ func TestAccount(t *testing.T) {
 		SignIn:  "https://login.example/?return=",
 	}
 
-	if page := render(t, layout.Shell(s, layout.Page{})); strings.Contains(page, "data-mk-admin") {
+	if page := render(
+		t,
+		layout.Shell(s, layout.Page{}),
+	); strings.Contains(
+		page,
+		"<span>Admin</span>",
+	) {
 		t.Error("an Account without Admin has an Admin item")
 	}
 
@@ -126,5 +132,82 @@ func TestAccount(t *testing.T) {
 		"data-mk-feedback-contact",
 	) {
 		t.Error("a site without Account offers a follow-up")
+	}
+}
+
+// TestReader checks the header of a reader that the server knows: the
+// avatar, the menu items and the state for account-cache.js, in the first
+// paint.
+func TestReader(t *testing.T) {
+	t.Parallel()
+
+	s := testSite(t)
+	s.Account = &layout.Account{
+		Me:      "https://login.example/api/me",
+		SignIn:  "https://login.example/?return=",
+		Admin:   "https://admin.example/",
+		SignOut: "https://login.example/api/logout",
+	}
+
+	unknown := render(t, layout.Shell(s, layout.Page{}))
+	contains(
+		t,
+		unknown,
+		`<script>// The first paint of the account items`,
+		`<span class="mk-avatar" hidden>`,
+	)
+
+	if strings.Contains(unknown, `data-mk-reader="`) {
+		t.Error("a page without a Reader has a server state")
+	}
+
+	in := render(t, layout.Shell(s, layout.Page{Reader: &layout.Reader{
+		SignedIn:   true,
+		Name:       "Ann",
+		Image:      "https://img.example/a.webp",
+		Style:      "width:200%",
+		Admin:      true,
+		AccountURL: "https://login.example/account",
+	}}))
+	contains(
+		t,
+		in,
+		`data-mk-reader="{&#34;v&#34;:1,&#34;in&#34;:true,&#34;name&#34;:&#34;Ann&#34;`,
+		`class="mk-icon-btn mk-menu-button mk-has-avatar"`,
+		`aria-label="Menu: Ann" title="Ann"`,
+		`<span class="mk-burger" hidden>`,
+		`<span class="mk-avatar"><img alt="" width="36" height="36" src="https://img.example/a.webp" style="width:200%;">`,
+		`<span class="mk-person" hidden>`,
+		`href="https://login.example/account" data-mk-account`,
+		`<span class="mk-account-label">Account</span>`,
+		`data-mk-admin>`,
+		`data-mk-signout="https://login.example/api/logout">`,
+	)
+
+	out := render(t, layout.Shell(s, layout.Page{Reader: &layout.Reader{}}))
+	contains(
+		t,
+		out,
+		`data-mk-reader="{&#34;v&#34;:1,&#34;in&#34;:false}"`,
+		`<span class="mk-burger">`,
+		`<span class="mk-account-label">Sign in</span>`,
+		`data-mk-admin hidden>`,
+		`data-mk-signout="https://login.example/api/logout" hidden>`,
+	)
+
+	scripts, _, err := s.InlineHashes()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	m := regexp.MustCompile(`(?s)<script>(// The first paint of the account items.*?)</script>`).
+		FindStringSubmatch(in)
+	if m == nil {
+		t.Fatal("the header has no inline account-cache.js")
+	}
+
+	sum := sha256.Sum256([]byte(m[1]))
+	if !slices.Contains(scripts, "'sha256-"+base64.StdEncoding.EncodeToString(sum[:])+"'") {
+		t.Error("InlineHashes has no hash of account-cache.js")
 	}
 }

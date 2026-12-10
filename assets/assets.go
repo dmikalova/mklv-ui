@@ -23,6 +23,9 @@ const (
 	// Account fills the account slot from a shared sign-in service
 	// (layout.Account).
 	Account = Prefix + "js/account.js"
+	// AccountCache shows the last known account state before the first
+	// paint. The header has it inline (layout.Account).
+	AccountCache = Prefix + "js/account-cache.js"
 	// Views posts each page view to the counter of a shared sign-in
 	// service (layout.Account.Views).
 	Views = Prefix + "js/views.js"
