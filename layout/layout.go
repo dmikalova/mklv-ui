@@ -381,6 +381,13 @@ type Help struct {
 	Beside bool
 }
 
+// has reports whether the help has a text. A site or a page without one has
+// no Help item and no Help dialog: a dialog with only the keys does not help.
+func (h Help) has() bool { return h.Content != nil || h.Src != "" }
+
+// beside reports whether the help opens beside the page.
+func (h Help) beside() bool { return h.Beside && h.has() }
+
 // pageLang returns the language of a page.
 func (s *Site) pageLang(p Page) string {
 	if p.Lang != "" {

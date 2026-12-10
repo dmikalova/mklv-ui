@@ -807,3 +807,26 @@ func TestActionMenuOnly(t *testing.T) {
 	_, items, _ := strings.Cut(menu, "</div>")
 	contains(t, items, `id="dl-item" class="mk-item mk-page-item"`)
 }
+
+// A site without a help text has no Help item and no Help dialog. A page
+// with its own help gets both.
+func TestNoHelp(t *testing.T) {
+	t.Parallel()
+
+	s := testSite(t)
+	s.Help = layout.Help{}
+	html := render(t, layout.Shell(s, layout.Page{}))
+
+	for _, no := range []string{`id="mk-help"`, `data-mk-open="mk-help"`} {
+		if strings.Contains(html, no) {
+			t.Errorf("a site without help has %s", no)
+		}
+	}
+
+	html = render(t, layout.Shell(s, layout.Page{Help: &layout.Help{Src: "/rules"}}))
+	for _, want := range []string{`id="mk-help"`, `data-mk-open="mk-help"`} {
+		if !strings.Contains(html, want) {
+			t.Errorf("a page with help has no %s", want)
+		}
+	}
+}
