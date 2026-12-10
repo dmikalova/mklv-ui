@@ -93,7 +93,8 @@ func TestAccount(t *testing.T) {
 		`data-me="https://login.example/api/me"`,
 		`data-refresh="https://login.example/refresh"`,
 		`js/account.js`,
-		`<span class="mk-signin-label">Sign in</span>`,
+		`<span class="mk-account-label">Sign in</span>`,
+		`<span class="mk-avatar" hidden>`,
 		`<a class="mk-item" role="menuitem" href="https://admin.example/" data-mk-admin hidden>`,
 	)
 

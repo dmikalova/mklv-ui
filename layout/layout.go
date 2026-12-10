@@ -719,3 +719,7 @@ type Account struct {
 	// admin (user.admin in the answer of Me). The admin pages check it again.
 	Admin string
 }
+
+// sharedAccount reports whether the page uses the shared sign-in service:
+// the site has an Account, and the page has no account item of its own.
+func sharedAccount(s *Site, p Page) bool { return s.Account != nil && p.Account == nil }
