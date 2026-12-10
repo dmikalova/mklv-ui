@@ -1,0 +1,61 @@
+// The account slot of the header (layout.Account). It asks the shared
+// sign-in service who the reader is, with the cookie of the service. A
+// signed-in reader sees the avatar, which links to the account page. Any
+// other reader sees a Sign in link that comes back to this page. The link
+// stays hidden until the answer is known, so a signed-in reader never sees
+// Sign in.
+(() => {
+  "use strict";
+
+  const link = document.querySelector("[data-mk-account]");
+  if (!link) return;
+
+  const { me, refresh, signin } = link.dataset;
+  const label = link.querySelector(".mk-signin-label");
+  const avatar = link.querySelector(".mk-avatar");
+  const img = avatar?.querySelector("img");
+
+  const ask = () =>
+    fetch(me, { credentials: "include", headers: { Accept: "application/json" } });
+
+  const signedOut = () => {
+    link.href = signin + encodeURIComponent(location.href);
+    link.title = "Sign in";
+    link.hidden = false;
+  };
+
+  const signedIn = (data) => {
+    const user = data.user || {};
+    const name = user.name || "Your account";
+    link.href = data.urls?.account || link.href;
+    link.title = name;
+    link.setAttribute("aria-label", name + ": your account");
+    link.classList.add("mk-signed-in");
+    if (img && user.avatar?.image) {
+      img.src = user.avatar.image;
+      img.style.cssText = user.avatar.style || "";
+      avatar.hidden = false;
+      label.hidden = true;
+    } else {
+      label.textContent = name;
+    }
+    link.hidden = false;
+  };
+
+  (async () => {
+    try {
+      let r = await ask();
+      if (r.status === 401) {
+        const body = await r.json().catch(() => ({}));
+        if (body.error === "expired") {
+          const renewed = await fetch(refresh, { method: "POST", credentials: "include" });
+          if (renewed.ok) r = await ask();
+        }
+      }
+      if (!r.ok) return signedOut();
+      signedIn(await r.json());
+    } catch {
+      signedOut();
+    }
+  })();
+})();

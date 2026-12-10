@@ -5,7 +5,10 @@ import (
 	"encoding/base64"
 	"regexp"
 	"slices"
+	"strings"
 	"testing"
+
+	"github.com/a-h/templ"
 
 	"github.com/dmikalova/mklv-ui/layout"
 )
@@ -56,5 +59,41 @@ func TestInlineHashes(t *testing.T) {
 
 	if n == 0 {
 		t.Fatal("the page has no inline element")
+	}
+}
+
+// TestAccount checks the account slot of a shared sign-in service: the
+// hidden link with its URLs and the script, and that Page.Account wins.
+func TestAccount(t *testing.T) {
+	t.Parallel()
+
+	s := testSite(t)
+	s.Account = &layout.Account{
+		Me:      "https://login.example/api/me",
+		Refresh: "https://login.example/refresh",
+		SignIn:  "https://login.example/?return=",
+	}
+
+	page := render(t, layout.Shell(s, layout.Page{}))
+	contains(t, page,
+		`data-me="https://login.example/api/me"`,
+		`data-refresh="https://login.example/refresh"`,
+		`js/account.js`,
+		`<span class="mk-signin-label">Sign in</span>`,
+	)
+
+	own := render(t, layout.Shell(s, layout.Page{Account: templ.Raw(`<b>me</b>`)}))
+	if !strings.Contains(own, "<b>me</b>") || strings.Contains(own, "data-mk-account") {
+		t.Error("Page.Account must take the place of the shared slot")
+	}
+
+	if page := render(
+		t,
+		layout.Shell(testSite(t), layout.Page{}),
+	); strings.Contains(
+		page,
+		"account.js",
+	) {
+		t.Error("a site without Account loads account.js")
 	}
 }

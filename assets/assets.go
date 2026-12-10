@@ -20,6 +20,9 @@ const (
 	TZ = Prefix + "js/tz.js"
 	// Feedback posts the feedback form to the feedback package.
 	Feedback = Prefix + "js/feedback.js"
+	// Account fills the account slot from a shared sign-in service
+	// (layout.Account).
+	Account = Prefix + "js/account.js"
 	// UI runs the page frame of the layout package: the menu, the dialogs,
 	// the theme dialog and the keys.
 	UI = Prefix + "js/ui.js"

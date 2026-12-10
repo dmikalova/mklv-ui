@@ -102,6 +102,10 @@ type Site struct {
 	// is optional.
 	TZDomain string
 
+	// Account shows the sign-in item of a shared sign-in service in the
+	// account slot of each page that has no Page.Account. It is optional.
+	Account *Account
+
 	// Feedback shows the Feedback item and dialog. Turn it on only if the
 	// site serves the feedback handler.
 	Feedback bool
@@ -676,4 +680,21 @@ func pressed(b bool) string {
 		return "true"
 	}
 	return "false"
+}
+
+// Account is a shared sign-in service, such as one login site for a family
+// of sites. account.js (assets.Account) asks the service who the reader is,
+// with the cookie of the service. Then the header shows the avatar with a
+// link to the account page, or a Sign in link back to this page.
+type Account struct {
+	// Me is the URL of the JSON of the reader. A 200 answer has user.name,
+	// user.avatar.image, user.avatar.style and urls.account. A 401 answer
+	// with {"error": "expired"} means: POST to Refresh, then ask again.
+	Me string
+	// Refresh is the URL that renews the sign-in. It answers 204 when it
+	// renewed it.
+	Refresh string
+	// SignIn is the URL of the sign-in page. account.js adds the URL of the
+	// page, encoded, to its end, such as "https://login.example/?return=".
+	SignIn string
 }

@@ -104,6 +104,9 @@ templ Head(s *Site, p Page) {
 	if s.Feedback {
 		<script src={ s.asset(assets.Feedback) } defer></script>
 	}
+	if s.Account != nil {
+		<script src={ s.asset(assets.Account) } defer></script>
+	}
 	for _, sc := range s.Scripts {
 		<script src={ s.asset(sc) } defer></script>
 	}
@@ -198,6 +201,14 @@ templ Header(s *Site, p Page) {
 		if p.Account != nil {
 			<div class="mk-account">
 				@p.Account
+			</div>
+		} else if a := s.Account; a != nil {
+			// account.js shows the link when it knows the reader.
+			<div class="mk-account">
+				<a class="mk-signin" href={ templ.SafeURL(a.SignIn) } data-mk-account data-me={ a.Me } data-refresh={ a.Refresh } data-signin={ a.SignIn } hidden>
+					<span class="mk-avatar" hidden><img alt="" width="36" height="36"/></span>
+					<span class="mk-signin-label">Sign in</span>
+				</a>
 			</div>
 		}
 		<button type="button" id="mk-menu-button" class="mk-icon-btn mk-menu-button" popovertarget="mk-menu" aria-label="Menu" title="Menu" aria-haspopup="menu" aria-controls="mk-menu" aria-expanded="false">

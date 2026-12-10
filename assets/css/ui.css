@@ -324,6 +324,49 @@ h1 {
   gap: 0.4rem;
 }
 
+/* The sign-in item of a shared sign-in service (layout.Account). */
+.mk-signin {
+  display: inline-flex;
+  align-items: center;
+  height: 2.25rem;
+  padding: 0 0.85rem;
+  border: 1px solid var(--outline-variant);
+  border-radius: 999px;
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.mk-signin[hidden],
+.mk-signin [hidden] {
+  display: none;
+}
+
+.mk-signin.mk-signed-in:has(.mk-avatar:not([hidden])) {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.mk-avatar {
+  display: block;
+  width: 2.25rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid var(--primary-container);
+  background: var(--surface-container-highest);
+}
+
+.mk-avatar img {
+  display: block;
+  max-width: none;
+  height: auto;
+}
+
 /* The menu: a popover under the menu button. */
 .mk-menu {
   position: fixed;
