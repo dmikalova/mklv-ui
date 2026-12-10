@@ -26,6 +26,7 @@ import (
 
 	"github.com/a-h/templ"
 
+	"github.com/dmikalova/mklv-ui/icons"
 	"github.com/dmikalova/mklv-ui/lang"
 	"github.com/dmikalova/mklv-ui/static"
 	"github.com/dmikalova/mklv-ui/theme"
@@ -142,6 +143,9 @@ type Alternate struct {
 type Link struct {
 	URL   string
 	Label string
+	// Icon is the icon of the link where it shows as a button, such as in
+	// the About dialog. It is optional.
+	Icon icons.Icon
 }
 
 // Image is an image with its size.

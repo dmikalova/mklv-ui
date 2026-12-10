@@ -207,6 +207,9 @@ templ Header(s *Site, p Page) {
 			<div class="mk-account">
 				<a class="mk-signin" href={ templ.SafeURL(a.SignIn) } data-mk-account data-me={ a.Me } data-refresh={ a.Refresh } data-signin={ a.SignIn } hidden>
 					<span class="mk-avatar" hidden><img alt="" width="36" height="36"/></span>
+					<span class="mk-person" hidden>
+						@icons.Person(icons.Size(20))
+					</span>
 					<span class="mk-signin-label">Sign in</span>
 				</a>
 			</div>
@@ -366,10 +369,16 @@ templ ThemeDialog(s *Site) {
 						</span>
 					}
 					<span class="mk-tile-name">{ t.Label }</span>
-					<span class="mk-tile-swatches" aria-hidden="true">
-						<i class="mk-sw-primary"></i>
-						<i class="mk-sw-secondary"></i>
-						<i class="mk-sw-tertiary"></i>
+					// A small page in the theme: a card with a title line, two text
+					// lines and a button, on the surface of the theme.
+					<span class="mk-tile-sample" aria-hidden="true">
+						<span class="mk-sample-title"></span>
+						<span class="mk-sample-line"></span>
+						<span class="mk-sample-line mk-sample-short"></span>
+						<span class="mk-sample-row">
+							<span class="mk-sample-chip"></span>
+							<span class="mk-sample-button"></span>
+						</span>
 					</span>
 				</button>
 			}
@@ -428,14 +437,22 @@ templ AboutDialog(s *Site) {
 				<p class="mk-disclaimer">{ s.About.Disclaimer }</p>
 			}
 			if s.About.Source.URL != "" || len(s.About.Links) > 0 {
-				<p class="mk-about-links">
+				<nav class="mk-about-links" aria-label="Links">
 					if s.About.Source.URL != "" {
-						<a href={ templ.SafeURL(s.About.Source.URL) } rel="noopener">{ sourceLabel(s.About.Source) }</a>
+						<a class="mk-about-link" href={ templ.SafeURL(s.About.Source.URL) } rel="noopener">
+							@icons.Code(icons.Size(18))
+							<span>{ sourceLabel(s.About.Source) }</span>
+						</a>
 					}
 					for _, l := range s.About.Links {
-						<a href={ templ.SafeURL(l.URL) }>{ l.Label }</a>
+						<a class="mk-about-link" href={ templ.SafeURL(l.URL) }>
+							if l.Icon != nil {
+								@l.Icon(icons.Size(18))
+							}
+							<span>{ l.Label }</span>
+						</a>
 					}
-				</p>
+				</nav>
 			}
 		</div>
 	</dialog>

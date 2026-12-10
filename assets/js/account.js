@@ -1,9 +1,9 @@
 // The account slot of the header (layout.Account). It asks the shared
 // sign-in service who the reader is, with the cookie of the service. A
-// signed-in reader sees the avatar, which links to the account page. Any
-// other reader sees a Sign in link that comes back to this page. The link
-// stays hidden until the answer is known, so a signed-in reader never sees
-// Sign in.
+// signed-in reader sees the avatar, or a person icon without one, which
+// links to the account page. Any other reader sees a Sign in link that comes
+// back to this page. The link stays hidden until the answer is known, so a
+// signed-in reader never sees Sign in.
 (() => {
   "use strict";
 
@@ -14,6 +14,7 @@
   const label = link.querySelector(".mk-signin-label");
   const avatar = link.querySelector(".mk-avatar");
   const img = avatar?.querySelector("img");
+  const person = link.querySelector(".mk-person");
 
   const ask = () =>
     fetch(me, { credentials: "include", headers: { Accept: "application/json" } });
@@ -24,6 +25,8 @@
     link.hidden = false;
   };
 
+  // The header shows only the picture. The name is in the title and the
+  // label of the link.
   const signedIn = (data) => {
     const user = data.user || {};
     const name = user.name || "Your account";
@@ -31,13 +34,13 @@
     link.title = name;
     link.setAttribute("aria-label", name + ": your account");
     link.classList.add("mk-signed-in");
+    label.hidden = true;
     if (img && user.avatar?.image) {
       img.src = user.avatar.image;
       img.style.cssText = user.avatar.style || "";
       avatar.hidden = false;
-      label.hidden = true;
-    } else {
-      label.textContent = name;
+    } else if (person) {
+      person.hidden = false;
     }
     link.hidden = false;
   };

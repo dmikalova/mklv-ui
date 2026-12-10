@@ -24,9 +24,10 @@ func render(t *testing.T, icon icons.Icon, opts ...icons.Option) string {
 // in currentColor, no fill, hidden from screen readers, and valid XML.
 func TestAll(t *testing.T) {
 	want := []string{
-		"calendar", "chart", "chevron-left", "chevron-right", "close", "copy",
-		"download", "feedback", "help", "info", "language", "menu", "palette", "print",
-		"random", "search", "share", "shuffle", "today",
+		"calendar", "chart", "chevron-left", "chevron-right", "close", "code", "copy",
+		"document", "download", "feedback", "help", "home", "info", "language", "menu",
+		"palette", "person", "print", "random", "search", "share", "shield", "shuffle",
+		"today",
 	}
 	if len(icons.All) != len(want) {
 		t.Errorf("%d icons, want %d", len(icons.All), len(want))

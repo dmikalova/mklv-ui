@@ -340,10 +340,14 @@ func TestDialogs(t *testing.T) {
 
 	html := render(t, layout.Dialogs(testSite(t), testPage()))
 
-	contains(t, html,
+	contains(
+		t,
+		html,
 		// Theme
 		`<dialog id="mk-theme" class="mk-dialog mk-theme-dialog"`,
-		`value="dark" data-mk-mode`, `value="light" data-mk-mode`, `value="system" data-mk-mode`,
+		`value="dark" data-mk-mode`,
+		`value="light" data-mk-mode`,
+		`value="system" data-mk-mode`,
 		`data-mk-tile="untamed" data-theme="untamed" data-mode="dark"`,
 		`<span class="mk-tile-name">Untamed</span>`,
 		// About
@@ -353,16 +357,23 @@ func TestDialogs(t *testing.T) {
 		`<code>kfsearch.size</code>:`,
 		"This site does not track you.",
 		`<p class="mk-disclaimer">Unofficial fan site.</p>`,
-		`https://github.com/dmikalova/keyforge-gallery" rel="noopener">Source code</a>`,
+		`<a class="mk-about-link" href="https://github.com/dmikalova/keyforge-gallery" rel="noopener">`,
+		`<span>Source code</span>`,
 		// Help
 		`<h2 id="mk-help-title">Search examples</h2>`,
 		`data-mk-src="/syntax/content"`,
 		`<a href="/syntax">Open Search examples as a page</a>`,
-		"<kbd>/</kbd>", "<kbd>?</kbd>", "<kbd>r</kbd>", "<kbd>t</kbd>", "<kbd>Esc</kbd>",
+		"<kbd>/</kbd>",
+		"<kbd>?</kbd>",
+		"<kbd>r</kbd>",
+		"<kbd>t</kbd>",
+		"<kbd>Esc</kbd>",
 		"<kbd>+ / -</kbd>",
 		// Feedback
 		`<form id="feedback-form" class="mk-dialog-body" data-date="2026-12-03">`,
-		`id="feedback-text"`, `name="website"`, `id="feedback-status"`,
+		`id="feedback-text"`,
+		`name="website"`,
+		`id="feedback-status"`,
 	)
 }
 
