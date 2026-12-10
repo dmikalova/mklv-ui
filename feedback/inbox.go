@@ -85,41 +85,12 @@ func (i *Inbox) Send(ctx context.Context, m Message) error {
 		return errors.New("no inbox configured")
 	}
 
-	ctx, cancel := context.WithTimeout(ctx, attemptTimeout)
-	defer cancel()
-
-	token, err := i.token(ctx)
-	if err != nil {
-		return err
-	}
-
 	body, err := json.Marshal(inboxBody(m))
 	if err != nil {
 		return fmt.Errorf("encode the inbox post: %w", err)
 	}
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, i.URL, bytes.NewReader(body))
-	if err != nil {
-		return fmt.Errorf("the inbox URL: %w", err)
-	}
-
-	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("Authorization", "Bearer "+token)
-
-	resp, err := i.client().Do(req)
-	if err != nil {
-		return fmt.Errorf("post to the inbox: %w", err)
-	}
-
-	defer func() { _ = resp.Body.Close() }()
-
-	_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, maxToken))
-
-	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return fmt.Errorf("the inbox returned %s", resp.Status)
-	}
-
-	return nil
+	return i.post(ctx, body)
 }
 
 // inboxBody makes the post of m. The page and the follow-up go in their
