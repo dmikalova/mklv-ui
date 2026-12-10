@@ -616,7 +616,8 @@ Cloud Run metadata server. The login service takes only the service accounts
 of its list, so the site needs no shared secret. A new site must go on that
 list (`INBOX_SENDERS` in the login stack of the infrastructure repository).
 The post has the page and the follow-up in their own values. If the post
-fails, `feedback.Fallback` sends the message to Discord.
+fails, the reader sees an error, and `feedback.Alert` sends a short notice of
+the failure to Discord. The notice does not have the text of the message.
 
 `feedback.Discord` posts to a webhook. It tries again after a timeout, a 429
 or a 5xx, up to three tries in all. Discord does not act on a mention in a

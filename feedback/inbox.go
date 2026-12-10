@@ -204,47 +204,56 @@ func metadataToken(ctx context.Context, c *http.Client, audience string) (string
 	return token, nil
 }
 
-// Fallback sends each message with First. If First is off or fails, it
-// sends the message with Second.
-type Fallback struct {
-	First  Sender
-	Second Sender
-	// Logger logs a failure of First. Nil means slog.Default().
+// Alert sends each message with Sender. If Sender fails, Alert posts a
+// short notice of the failure with Alarm, without the text of the message,
+// and returns the error, so the reader sees that the message did not go.
+type Alert struct {
+	Sender Sender
+	Alarm  Sender
+	// Logger logs a failure of Sender. Nil means slog.Default().
 	Logger *slog.Logger
 }
 
-// Enabled reports whether one of the senders is enabled.
-func (f *Fallback) Enabled() bool {
-	return f != nil && (enabled(f.First) || enabled(f.Second))
+// Enabled reports whether Sender is enabled.
+func (a *Alert) Enabled() bool { return a != nil && enabled(a.Sender) }
+
+// Send posts m with Sender. On a failure it posts the notice with Alarm.
+func (a *Alert) Send(ctx context.Context, m Message) error {
+	if !a.Enabled() {
+		return errors.New("no sender is enabled")
+	}
+
+	err := a.Sender.Send(ctx, m)
+	if err == nil {
+		return nil
+	}
+
+	log := a.Logger
+	if log == nil {
+		log = slog.Default()
+	}
+
+	log.Error("feedback: the message was not sent", "error", err)
+
+	if enabled(a.Alarm) {
+		if aerr := a.Alarm.Send(ctx, failureNotice(m, err)); aerr != nil {
+			log.Error("feedback: the failure notice was not sent", "error", aerr)
+		}
+	}
+
+	return err
 }
 
-// Send posts m with First, else with Second.
-func (f *Fallback) Send(ctx context.Context, m Message) error {
-	var first error
-
-	if enabled(f.First) {
-		first = f.First.Send(ctx, m)
-		if first == nil {
-			return nil
-		}
-
-		log := f.Logger
-		if log == nil {
-			log = slog.Default()
-		}
-
-		log.Warn("feedback: the first sender failed, try the fallback", "error", first)
+// failureNotice is the notice of a message that the inbox did not save. It
+// has the site and the error, but not the text or the fields of the
+// message.
+func failureNotice(m Message, err error) Message {
+	return Message{
+		Site:  m.Site,
+		Title: "Feedback not saved",
+		Body: "A feedback message on " + m.Site + " was not saved to the admin inbox. " +
+			"The reader saw an error. Error: " + err.Error(),
 	}
-
-	if !enabled(f.Second) {
-		if first == nil {
-			first = errors.New("no sender is enabled")
-		}
-
-		return first
-	}
-
-	return f.Second.Send(ctx, m)
 }
 
 func enabled(s Sender) bool { return s != nil && s.Enabled() }
@@ -255,8 +264,8 @@ func cloudRun() bool { return os.Getenv("K_SERVICE") != "" }
 
 // NewSender returns the Sender of a keyforge.cards site:
 //
-//   - On Cloud Run: the admin inbox (DefaultInboxURL), with the Discord
-//     webhook as the fallback.
+//   - On Cloud Run: the admin inbox (DefaultInboxURL). If the inbox fails,
+//     the Discord webhook gets a short notice of the failure (Alert).
 //   - Elsewhere, such as local work and tests: the Discord webhook only. An
 //     empty webhook turns it off.
 //
@@ -276,5 +285,5 @@ func NewSender(webhook string) Sender {
 		hook = DefaultInboxURL
 	}
 
-	return &Fallback{First: NewInbox(hook), Second: discord}
+	return &Alert{Sender: NewInbox(hook), Alarm: discord}
 }

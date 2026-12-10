@@ -54,8 +54,8 @@ type Message struct {
 	Person   *Person
 }
 
-// Sender posts a message. NewSender gives the Sender of a site: Inbox with
-// Discord as the fallback. A test or a site can use another one.
+// Sender posts a message. NewSender gives the Sender of a site: Inbox, with
+// a notice to Discord if it fails (Alert). A test or a site can use another one.
 type Sender interface {
 	// Enabled reports whether the sender has a place to post to.
 	Enabled() bool

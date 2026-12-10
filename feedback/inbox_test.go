@@ -158,36 +158,58 @@ func (s *stub) Send(context.Context, Message) error {
 	return s.err
 }
 
-// TestFallback checks that the second sender gets a message only when the
-// first one is off or fails.
-func TestFallback(t *testing.T) {
+// TestAlert checks that a failed send returns the error and posts a notice
+// to the alarm, without the text of the message.
+func TestAlert(t *testing.T) {
 	ctx := context.Background()
 
-	first, second := &stub{on: true}, &stub{on: true}
-	f := &Fallback{First: first, Second: second}
+	inbox, alarm := &stub{on: true}, &capture{on: true}
+	a := &Alert{Sender: inbox, Alarm: alarm}
 
-	if err := f.Send(ctx, Message{}); err != nil || first.sent != 1 || second.sent != 0 {
-		t.Fatalf("good first: %v %d %d", err, first.sent, second.sent)
+	m := Message{Site: "gallery.keyforge.cards", Title: "Feedback", Body: "secret text",
+		Fields: []Field{{Name: "Day", Value: "3"}}}
+
+	if err := a.Send(ctx, m); err != nil || inbox.sent != 1 || len(alarm.got) != 0 {
+		t.Fatalf("good send: %v %d %d", err, inbox.sent, len(alarm.got))
 	}
 
-	first.err = errors.New("down")
-	if err := f.Send(ctx, Message{}); err != nil || second.sent != 1 {
-		t.Fatalf("failed first: %v %d", err, second.sent)
+	inbox.err = errors.New("down")
+	if err := a.Send(ctx, m); err == nil {
+		t.Fatal("a failed send gave no error")
 	}
 
-	second.on = false
-	if err := f.Send(ctx, Message{}); err == nil {
-		t.Fatal("a failed first and no second gave no error")
+	if len(alarm.got) != 1 {
+		t.Fatalf("alarm got %d notices, want 1", len(alarm.got))
 	}
 
-	first.on = false
-	if f.Enabled() {
-		t.Fatal("enabled with both senders off")
+	n := alarm.got[0]
+	if n.Site != m.Site || strings.Contains(n.Body, "secret text") || len(n.Fields) != 0 ||
+		!strings.Contains(n.Body, "down") {
+		t.Errorf("notice = %+v", n)
 	}
 
-	if err := f.Send(ctx, Message{}); err == nil {
+	inbox.on = false
+	if a.Enabled() {
+		t.Fatal("enabled with the sender off")
+	}
+
+	if err := a.Send(ctx, m); err == nil {
 		t.Fatal("no sender gave no error")
 	}
+}
+
+// capture is a Sender that keeps each message.
+type capture struct {
+	on  bool
+	got []Message
+}
+
+func (c *capture) Enabled() bool { return c.on }
+
+func (c *capture) Send(_ context.Context, m Message) error {
+	c.got = append(c.got, m)
+
+	return nil
 }
 
 // TestNewSender checks the sender of each place.
@@ -205,15 +227,15 @@ func TestNewSender(t *testing.T) {
 
 	t.Setenv("K_SERVICE", "keyforge-gallery")
 
-	f, ok := NewSender("https://discord.example/w").(*Fallback)
-	if !ok || f.First.(*Inbox).URL != DefaultInboxURL || !f.Second.Enabled() {
+	f, ok := NewSender("https://discord.example/w").(*Alert)
+	if !ok || f.Sender.(*Inbox).URL != DefaultInboxURL || !f.Alarm.Enabled() {
 		t.Fatalf("Cloud Run: %+v", f)
 	}
 
 	t.Setenv(InboxURLEnv, "http://localhost:8095/hooks/feedback")
 
-	if f, ok := NewSender("").(*Fallback); !ok ||
-		f.First.(*Inbox).URL != "http://localhost:8095/hooks/feedback" {
+	if f, ok := NewSender("").(*Alert); !ok ||
+		f.Sender.(*Inbox).URL != "http://localhost:8095/hooks/feedback" {
 		t.Fatalf("URL from the environment: %+v", f)
 	}
 
