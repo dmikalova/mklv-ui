@@ -164,6 +164,9 @@ type Value struct {
 	Place int
 	// Mode is the order mark of a chip, such as ModeAlpha, or "".
 	Mode string
+	// Last keeps the value at the end of the section in every order, such as
+	// "(no artist)".
+	Last bool
 }
 
 // Icon is the icon of a value or a heading. A mask icon draws in the text

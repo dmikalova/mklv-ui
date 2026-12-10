@@ -56,7 +56,14 @@ func sidebar() facets.Sidebar {
 						Active:  true,
 						Percent: 100,
 					},
-					{Label: "Mars", N: 0, URL: "/?q=house:mars", Term: "house:mars", Order: 1},
+					{
+						Label: "Mars",
+						N:     0,
+						URL:   "/?q=house:mars",
+						Term:  "house:mars",
+						Order: 1,
+						Last:  true,
+					},
 				},
 				More: []facets.Value{
 					{
@@ -95,6 +102,7 @@ func TestValue(t *testing.T) {
 		`<button type="button" class="mk-facet-sort" data-mode="natural"`,
 		`<section class="mk-facet mk-facet-wide" data-facet="Name"><h2> Name</h2><input id="name">`,
 		`<details class="mk-facet mk-facet-fold" data-facet="Numbers"><summary><h2> Numbers</h2></summary><table></table>`,
+		`<li data-o="1" data-n="0" data-last>`,
 		`style="width:100%;"`,
 	} {
 		if !strings.Contains(html, want) {

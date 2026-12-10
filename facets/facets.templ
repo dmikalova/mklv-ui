@@ -98,7 +98,7 @@ templ sectionBody(s Sidebar, sec Section) {
 // value is one value: a link with the button role. Space presses it
 // (facets.js), and a click runs the action.
 templ value(s Sidebar, sec Section, v Value) {
-	<li data-o={ strconv.Itoa(v.Order) } data-n={ strconv.Itoa(v.N) }>
+	<li data-o={ strconv.Itoa(v.Order) } data-n={ strconv.Itoa(v.N) } data-last?={ v.Last }>
 		<a
 			href={ templ.SafeURL(v.URL) }
 			if v.rel() != "" {

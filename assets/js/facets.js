@@ -127,9 +127,13 @@
         li,
         o: Number(li.dataset.o),
         n: Number(li.dataset.n),
+        last: li.hasAttribute("data-last") ? 1 : 0,
         label: li.querySelector(".mk-facet-label")?.textContent.trim() || "",
       }));
-    const sorted = [...items].sort(byMode[mode]).map((x) => x.li);
+    // A value with data-last, such as "(no artist)", stays at the end.
+    const sorted = [...items]
+      .sort((a, b) => a.last - b.last || byMode[mode](a, b))
+      .map((x) => x.li);
     if (sorted.every((li, i) => li === items[i].li)) return;
     let at = 0;
     for (const ul of lists) {
