@@ -429,9 +429,12 @@ h1 {
   gap: 0.15rem;
 }
 
+/* A site rule for every button, such as justify-content: center, must not
+   move the items that are buttons away from the items that are links. */
 .mk-item {
   display: flex;
   align-items: center;
+  justify-content: flex-start;
   gap: 0.6rem;
   width: 100%;
   margin: 0;
