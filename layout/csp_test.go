@@ -79,6 +79,7 @@ func TestAccount(t *testing.T) {
 	}
 
 	s.Account.Admin = "https://admin.example/"
+	s.Account.SignOut = "https://login.example/api/logout"
 
 	page := render(t, layout.Shell(s, layout.Page{}))
 	if strings.Contains(page, "views.js") {
@@ -89,13 +90,16 @@ func TestAccount(t *testing.T) {
 	page = render(t, layout.Shell(s, layout.Page{}))
 	contains(t, page, `js/views.js`, `data-url="https://login.example/api/view"`)
 
-	contains(t, page,
+	contains(
+		t,
+		page,
 		`data-me="https://login.example/api/me"`,
 		`data-refresh="https://login.example/refresh"`,
 		`js/account.js`,
 		`<span class="mk-account-label">Sign in</span>`,
 		`<span class="mk-avatar" hidden>`,
 		`<a class="mk-item" role="menuitem" href="https://admin.example/" data-mk-admin hidden>`,
+		`<button type="button" class="mk-item" role="menuitem" data-mk-signout="https://login.example/api/logout" hidden>`,
 	)
 
 	// The feedback form has the follow-up choice, hidden until account.js

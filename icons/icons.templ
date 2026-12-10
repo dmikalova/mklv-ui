@@ -225,3 +225,11 @@ templ Person(opts ...Option) {
 		<path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"></path>
 	}
 }
+
+// SignOut is an arrow out of a door, for a sign-out item.
+templ SignOut(opts ...Option) {
+	@frame(apply(2, opts)) {
+		<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+		<path d="M16 17l5-5-5-5M21 12H9"></path>
+	}
+}

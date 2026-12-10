@@ -276,7 +276,7 @@ templ action(a Action, item bool) {
 // Menu is the menu of the menu button: Sign in or Account and Admin (for an
 // admin only) with a shared sign-in service, the page actions on a narrow
 // screen, the actions of the menu only (Action.MenuOnly), then Feedback,
-// About, Theme and Help.
+// About, Theme and Help, and Sign out for a signed-in reader.
 templ Menu(s *Site, p Page) {
 	<div id="mk-menu" class="mk-menu" popover role="menu" aria-label="Menu">
 		if sharedAccount(s, p) {
@@ -332,6 +332,13 @@ templ Menu(s *Site, p Page) {
 			<button type="button" class={ "mk-item", templ.KV("mk-beside-item", s.help(p).Beside) } role="menuitem" data-mk-open="mk-help" aria-keyshortcuts="?">
 				@icons.Help(icons.Size(18))
 				<span>{ s.help(p).Title }</span>
+			</button>
+		}
+		if a := s.Account; sharedAccount(s, p) && a.SignOut != "" {
+			// account.js shows the item to a signed-in reader.
+			<button type="button" class="mk-item" role="menuitem" data-mk-signout={ a.SignOut } hidden>
+				@icons.SignOut(icons.Size(18))
+				<span>Sign out</span>
 			</button>
 		}
 	</div>

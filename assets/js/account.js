@@ -1,7 +1,8 @@
 // The account items of a shared sign-in service (layout.Account). The
 // script asks the service who the reader is, with the cookie of the service.
 // - A signed-in reader sees the avatar in place of the menu icon, or a person
-//   icon without an avatar. The menu has Account, and Admin for an admin.
+//   icon without an avatar. The menu has Account, Admin for an admin, and
+//   Sign out at the end.
 // - Any other reader sees the menu icon. The menu has Sign in, which comes
 //   back to this page.
 // The menu item stays hidden until the answer is known, so a signed-in
@@ -19,6 +20,17 @@
   const avatar = button?.querySelector(".mk-avatar");
   const img = avatar?.querySelector("img");
   const person = button?.querySelector(".mk-person");
+  const signOut = document.querySelector("[data-mk-signout]");
+
+  // Sign out posts to the service, then loads the page again, signed out.
+  signOut?.addEventListener("click", async () => {
+    signOut.disabled = true;
+    try {
+      await fetch(signOut.dataset.mkSignout, { method: "POST", credentials: "include" });
+    } finally {
+      location.reload();
+    }
+  });
 
   const ask = () =>
     fetch(me, { credentials: "include", headers: { Accept: "application/json" } });
@@ -39,6 +51,7 @@
     item.hidden = false;
     const admin = document.querySelector("[data-mk-admin]");
     if (admin) admin.hidden = user.admin !== true;
+    if (signOut) signOut.hidden = false;
     if (button) {
       button.title = name;
       button.setAttribute("aria-label", "Menu: " + name);

@@ -718,6 +718,9 @@ type Account struct {
 	// Admin item with it, hidden until account.js knows that the reader is an
 	// admin (user.admin in the answer of Me). The admin pages check it again.
 	Admin string
+	// SignOut is the URL that signs the reader out with a POST, or "" for no
+	// Sign out item. It answers 2xx when it signed the reader out.
+	SignOut string
 }
 
 // sharedAccount reports whether the page uses the shared sign-in service:
