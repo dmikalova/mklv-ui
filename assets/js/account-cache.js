@@ -101,6 +101,11 @@
     else clear();
     apply(shown);
   } else {
+    // The service keeps the hint cookie (data-hint) on the whole domain
+    // while a sign-in lives. Without it, the reader signed out on another
+    // site, and the cache of this site is stale.
+    const hint = item.dataset.hint;
+    if (hint && !document.cookie.split(/;\s*/).some((c) => c.startsWith(hint + "="))) clear();
     shown = read();
     if (shown) apply(shown);
   }

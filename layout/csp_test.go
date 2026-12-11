@@ -211,3 +211,22 @@ func TestReader(t *testing.T) {
 		t.Error("InlineHashes has no hash of account-cache.js")
 	}
 }
+
+// TestAccountHint checks that the account item names the hint cookie for
+// account-cache.js, and only when the site sets one.
+func TestAccountHint(t *testing.T) {
+	t.Parallel()
+
+	s := testSite(t)
+	s.Account = &layout.Account{
+		Me:     "https://login.example/api/me",
+		SignIn: "https://login.example/?return=",
+	}
+
+	if strings.Contains(render(t, layout.Shell(s, layout.Page{})), `data-hint="`) {
+		t.Error("an Account without Hint has data-hint")
+	}
+
+	s.Account.Hint = "kf_signed_in"
+	contains(t, render(t, layout.Shell(s, layout.Page{})), `data-hint="kf_signed_in"`)
+}

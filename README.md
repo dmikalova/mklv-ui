@@ -718,6 +718,10 @@ right:
    `Site.Account` fills the slot from a shared sign-in service. With
    `Account.Views`, each page also posts its path to the page view counter
    of the service (`js/views.js`). The counter uses no cookie of its own.
+   The header shows the last known account state from localStorage before
+   the first paint. With `Account.Hint`, it shows the state only while the
+   hint cookie of the service is there. So a sign-out on one site of the
+   domain also clears the avatar on the other sites.
 6. The menu button. Its menu has the page actions on a narrow screen, then
    Feedback, About, Theme and the help.
 

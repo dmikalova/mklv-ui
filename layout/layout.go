@@ -742,6 +742,11 @@ type Account struct {
 	// SignOut is the URL that signs the reader out with a POST, or "" for no
 	// Sign out item. It answers 2xx when it signed the reader out.
 	SignOut string
+	// Hint is the name of a cookie that the service sets on the whole domain
+	// while a sign-in lives, and clears at the sign-out, or "" for none. The
+	// cookie must hold no ID. Without the cookie, account-cache.js clears the
+	// cache of the account state: the reader signed out on another site.
+	Hint string
 }
 
 // sharedAccount reports whether the page uses the shared sign-in service:
