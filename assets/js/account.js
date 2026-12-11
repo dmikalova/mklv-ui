@@ -9,6 +9,8 @@
 // cache before the first paint. This script changes the page and the cache
 // only when the answer of the service is different, so the header stays
 // still from page to page.
+// With a hint cookie (data-hint), a reader without the cookie is signed out:
+// the script does not ask the service, so the page sends it no request.
 (() => {
   "use strict";
 
@@ -16,8 +18,24 @@
   const cache = window.mkAccount;
   if (!item || !cache) return;
 
-  const { me, refresh } = item.dataset;
+  const { me, refresh, hint } = item.dataset;
   const signOut = document.querySelector("[data-mk-signout]");
+
+  const hinted = () =>
+    !hint || document.cookie.split(/;\s*/).some((c) => c.startsWith(hint + "="));
+
+  // dropHint expires a stale hint, so the next page does not ask again. The
+  // service sets the hint on a parent domain that the script does not know,
+  // so it expires the hint on each parent domain of the host.
+  const dropHint = () => {
+    if (!hint) return;
+    const secure = location.protocol === "https:" ? "; Secure" : "";
+    const parts = location.hostname.split(".");
+    document.cookie = `${hint}=; Max-Age=0; Path=/${secure}`;
+    for (let i = 0; i < parts.length - 1; i++) {
+      document.cookie = `${hint}=; Max-Age=0; Path=/; Domain=${parts.slice(i).join(".")}${secure}`;
+    }
+  };
 
   // Sign out clears the cache, posts to the service, then loads the page
   // again, signed out.
@@ -91,6 +109,9 @@
   };
 
   (async () => {
+    // A state from the server of the site comes from the session cookie, so
+    // the service can still set a missing hint.
+    if (!hinted() && !cache.shown()?.in) return signedOut();
     let r;
     try {
       r = await ask();
@@ -104,6 +125,7 @@
     } catch {
       return unknown();
     }
+    if (r.status === 401) dropHint();
     if (r.status === 401 || r.status === 403) return signedOut();
     if (!r.ok) return unknown();
     try {

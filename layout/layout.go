@@ -746,6 +746,9 @@ type Account struct {
 	// while a sign-in lives, and clears at the sign-out, or "" for none. The
 	// cookie must hold no ID. Without the cookie, account-cache.js clears the
 	// cache of the account state: the reader signed out on another site.
+	// And account.js does not ask Me, unless the page has a signed-in Reader.
+	// A 401 answer of Me expires the cookie on each parent domain of the
+	// host. The service must set the cookie again when it sees a session.
 	Hint string
 }
 
