@@ -991,25 +991,16 @@ html.mk-locked:not(.mk-zoomed) {
   background: var(--primary);
 }
 
-/* The 404 page */
+/* The 404 notice: the main view of the site follows it. */
 
-.mk-not-found {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
-  padding: 4rem 16px;
+.mk-not-found-note {
+  margin: 0;
+  padding: 0.5rem 16px;
+  border-bottom: 1px solid var(--outline-variant);
+  background: var(--surface-container);
+  color: var(--on-surface);
+  font-size: 0.9rem;
   text-align: center;
-}
-
-.mk-not-found h1 {
-  margin: 0;
-  color: var(--primary);
-}
-
-.mk-not-found p {
-  margin: 0;
 }
 
 /* The date navigation */

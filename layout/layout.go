@@ -19,9 +19,9 @@
 package layout
 
 import (
+	"context"
 	"encoding/json"
 	"maps"
-	"net/http"
 	"strconv"
 	"strings"
 
@@ -126,11 +126,6 @@ type Site struct {
 	// Shortcuts are the keys of the site, in addition to the standard keys.
 	// The Help dialog lists them.
 	Shortcuts []Shortcut
-	// NotFoundPage gives the frame of the 404 page for a request, such as
-	// the search bar of the site in Middle. Then the 404 page keeps the bar
-	// of the other pages. NotFoundHandler sets the title and NoIndex. It is
-	// optional: a site without a search has no bar on its 404 page.
-	NotFoundPage func(r *http.Request) Page
 }
 
 // Alternate is the URL of a page in one language.
@@ -267,6 +262,24 @@ type Page struct {
 	// page again at once, one time each day. Leave it empty on a page of a
 	// fixed day.
 	TZDay string
+
+	// notFound marks the main view that NotFoundView serves as a 404.
+	notFound bool
+}
+
+// forRequest returns the page for the request of ctx. On a 404 of
+// NotFoundView, the page gets the title "Page not found", the notice and
+// no canonical link: the path is not a page of the site.
+func forRequest(ctx context.Context, p Page) Page {
+	if !IsNotFound(ctx) {
+		return p
+	}
+
+	p.notFound = true
+	p.Title, p.FullTitle, p.Path = "Page not found", "", ""
+	p.OG.Title, p.Alternates = "", nil
+
+	return p
 }
 
 // OG is the link preview of a page. Each empty text takes the page title or
@@ -717,7 +730,8 @@ type Account struct {
 	SignIn string
 	// Views is the URL that counts the page views, or "" for no count.
 	// views.js (assets.Views) posts {"path": "/..."} to it as text/plain,
-	// with the cookie of the service, for each page. The service counts
+	// with the cookie of the service, for each page. The first post of a 404
+	// (NotFoundView) has "notFound": true too. The service counts
 	// without a cookie of its own: the standard of the site must allow it
 	// (project-standards ADR 0012).
 	Views string

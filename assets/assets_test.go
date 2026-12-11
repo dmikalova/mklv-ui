@@ -106,6 +106,8 @@ func TestViews(t *testing.T) {
 		`JSON.stringify({ path })`,
 		`location.pathname`,
 		`history.pushState = function`,
+		`dataset.notFound`,
+		`JSON.stringify({ path, notFound })`,
 	} {
 		if !strings.Contains(js, want) {
 			t.Errorf("views.js has no %s", want)

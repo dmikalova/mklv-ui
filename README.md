@@ -792,16 +792,30 @@ document.
 
 ### The 404 page
 
-`layout.NotFoundHandler(site)` writes the 404 page in the shell, with the
-status 404. Route the paths that no other route takes to it:
+A 404 page is the main view of the site with a small "Page not found"
+notice at the top. The URL stays the path that the reader asked for: there
+is no redirect. `layout.NotFoundView(view)` serves the view with the status
+1. Route the paths that no other route takes to it, with the home page as
+the view:
 
 ```go
-mux.Handle("GET /", layout.NotFoundHandler(site))
+mux.Handle("GET /", layout.NotFoundView(http.HandlerFunc(home)))
 ```
 
-Set `Site.NotFoundPage` to give the 404 page the frame of the other pages,
-such as the search bar of the site in `Middle`. A site without a search
-leaves it out, and its 404 page has no bar.
+- A view that writes 200 sends 404 in its place, with `Cache-Control:
+  no-store`. Another status, such as a 500, stays.
+- `Shell` adds the notice, the title "Page not found", a
+  `<meta name="robots" content="noindex">` tag, and no canonical link.
+- `views.js` posts `"notFound": true` with the first page view, so the
+  counter does not count the 404 as a page.
+- The handler writes the log line `page not found` with the path.
+- `layout.IsNotFound(ctx)` tells a view that it serves a 404.
+
+A site with a search gives the view the words of the path as the query, so
+the page shows the likely matches. `layout.PathWords("/d/some-typo-name")`
+gives `d some typo name`. Give it the part of the path after a route prefix.
+It keeps letters and digits only, and at most 8 words and 80 characters. A
+path that ends in a file extension, such as `/wp-login.php`, gives no words.
 
 ### The date navigation
 

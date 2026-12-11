@@ -11,18 +11,23 @@
   const url = document.currentScript?.dataset.url;
   if (!url || navigator.webdriver) return;
 
+  // A 404 (layout.NotFoundView) shows the main view at a path that is not a
+  // page. Only its first view is a 404: a new path in the history is a page.
+  let notFound = document.currentScript.dataset.notFound !== undefined;
   let last = "";
 
   const send = () => {
     const path = location.pathname;
     if (path === last) return;
     last = path;
+    const body = notFound ? JSON.stringify({ path, notFound }) : JSON.stringify({ path });
+    notFound = false;
     fetch(url, {
       method: "POST",
       credentials: "include",
       keepalive: true,
       headers: { "Content-Type": "text/plain" },
-      body: JSON.stringify({ path }),
+      body,
     }).catch(() => {});
   };
 

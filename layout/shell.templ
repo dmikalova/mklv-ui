@@ -9,6 +9,7 @@ import (
 // Shell is the whole page: the head, the header, the page content, and the
 // dialogs. Load nothing else in the head: Site and Page give the rest.
 templ Shell(s *Site, p Page) {
+	{{ p = forRequest(ctx, p) }}
 	<!DOCTYPE html>
 	<html lang={ s.pageLang(p) } { p.HTML... }>
 		<head>
@@ -25,6 +26,9 @@ templ Shell(s *Site, p Page) {
 			// mk-content is the start of the page content: the target of the
 			// skip link on a page without Results.
 			<div id="mk-content" class="mk-content"></div>
+			if p.notFound {
+				<p class="mk-not-found-note">Page not found</p>
+			}
 			{ children... }
 			@Dialogs(s, p)
 		</body>
@@ -33,13 +37,18 @@ templ Shell(s *Site, p Page) {
 
 // Head is the content of the head element. Shell renders it.
 templ Head(s *Site, p Page) {
+	{{ p = forRequest(ctx, p) }}
 	<meta charset="utf-8"/>
 	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 	<title>{ s.title(p) }</title>
 	if d := s.description(p); d != "" {
 		<meta name="description" content={ d }/>
 	}
-	if p.NoIndex {
+	if p.notFound {
+		// The links of the main view go to real pages, so a crawler can
+		// follow them.
+		<meta name="robots" content="noindex"/>
+	} else if p.NoIndex {
 		<meta name="robots" content="noindex, nofollow"/>
 	}
 	if c := s.canonical(p); c != "" {
@@ -107,7 +116,7 @@ templ Head(s *Site, p Page) {
 	if s.Account != nil {
 		<script src={ s.asset(assets.Account) } defer></script>
 		if s.Account.Views != "" {
-			<script src={ s.asset(assets.Views) } data-url={ s.Account.Views } defer></script>
+			<script src={ s.asset(assets.Views) } data-url={ s.Account.Views } data-not-found?={ p.notFound } defer></script>
 		}
 	}
 	for _, sc := range s.Scripts {
@@ -607,22 +616,6 @@ templ FeedbackDialog(s *Site, p Page) {
 			</div>
 		</form>
 	</dialog>
-}
-
-// NotFound is the body of the 404 page.
-templ NotFound(s *Site) {
-	<main class="mk-not-found">
-		<h1>Page not found</h1>
-		<p>This page does not exist. It can have moved.</p>
-		<p><a class="mk-button mk-primary" href={ templ.SafeURL(s.home()) }>Go to { s.Name }</a></p>
-	</main>
-}
-
-// notFoundPage is the whole 404 page.
-templ notFoundPage(s *Site, p Page) {
-	@Shell(s, p) {
-		@NotFound(s)
-	}
 }
 
 // ActionIcon is the header icon of an action. A site can send it in a

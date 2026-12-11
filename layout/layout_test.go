@@ -399,31 +399,6 @@ func TestDialogsWithoutFeedback(t *testing.T) {
 	}
 }
 
-func TestNotFound(t *testing.T) {
-	t.Parallel()
-
-	rec := httptest.NewRecorder()
-	layout.NotFoundHandler(testSite(t)).
-		ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/nope", nil))
-
-	if rec.Code != http.StatusNotFound {
-		t.Errorf("status %d, want 404", rec.Code)
-	}
-
-	if ct := rec.Header().Get("Content-Type"); ct != "text/html; charset=utf-8" {
-		t.Errorf("content type %q", ct)
-	}
-
-	contains(t, rec.Body.String(),
-		"<title>Page not found · KeyForge card gallery</title>",
-		`<meta name="robots" content="noindex, nofollow">`,
-		`<link rel="icon"`,
-		`<header id="mk-header"`,
-		"<h1>Page not found</h1>",
-		`<a class="mk-button mk-primary" href="/">Go to Cards</a>`,
-	)
-}
-
 func TestAssetsExist(t *testing.T) {
 	t.Parallel()
 

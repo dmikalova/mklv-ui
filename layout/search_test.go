@@ -1,8 +1,6 @@
 package layout_test
 
 import (
-	"net/http"
-	"net/http/httptest"
 	"strings"
 	"testing"
 
@@ -88,39 +86,4 @@ func TestSkipLink(t *testing.T) {
 
 	html = render(t, layout.Shell(s, layout.Page{Results: "grid"}))
 	contains(t, html, `<a class="mk-skip" href="#grid">Skip to results</a>`)
-}
-
-func TestNotFoundKeepsTheBar(t *testing.T) {
-	t.Parallel()
-
-	s := testSite(t)
-	s.NotFoundPage = func(r *http.Request) layout.Page {
-		return layout.Page{
-			Title:   "Not this title",
-			Path:    r.URL.Path,
-			Middle:  layout.SearchBar(layout.Bar{Example: "t:action"}),
-			Wide:    true,
-			NoIndex: false,
-		}
-	}
-
-	rec := httptest.NewRecorder()
-	layout.NotFoundHandler(s).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/nope", nil))
-
-	if rec.Code != http.StatusNotFound {
-		t.Errorf("status %d, want 404", rec.Code)
-	}
-
-	html := rec.Body.String()
-	contains(t, html,
-		"<title>Page not found · KeyForge card gallery</title>",
-		`<meta name="robots" content="noindex, nofollow">`,
-		`<div class="mk-middle mk-wide"><form id="bar"`,
-		`placeholder="Try t:action"`,
-		"<h1>Page not found</h1>",
-	)
-
-	if strings.Contains(html, "canonical") {
-		t.Error("the 404 page has a canonical link")
-	}
 }
