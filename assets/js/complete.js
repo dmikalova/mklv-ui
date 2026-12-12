@@ -288,7 +288,10 @@
     return d;
   };
 
-  const field = (el) => (el instanceof HTMLInputElement && el.dataset.mkComplete ? el : null);
+  const field = (el) =>
+    (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) && el.dataset.mkComplete
+      ? el
+      : null;
   const listOf = (input) => document.getElementById(input.getAttribute("aria-controls"));
 
   // The state of the open list. One list is open at a time.

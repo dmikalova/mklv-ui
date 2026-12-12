@@ -27,8 +27,8 @@ func TestSearchBar(t *testing.T) {
 		`<form id="bar" class="mk-query" action="/" method="get" role="search" data-on:submit__prevent="@get(&#39;/results&#39;)">`,
 		`id="q"`,
 		`name="q"`,
-		`type="search"`,
-		`value="h:dis &#34;x&#34;"`,
+		`role="searchbox"`,
+		`>h:dis &#34;x&#34;</textarea>`,
 		`placeholder="Try house:dis"`,
 		`aria-label="Query"`,
 		`data-mk-search`,
@@ -42,7 +42,7 @@ func TestSearchBar(t *testing.T) {
 		t.Error("Input changes a standard attribute")
 	}
 
-	if !strings.Contains(html, `<input id="q" name="q" type="search"`) {
+	if !strings.Contains(html, `<textarea id="q" name="q" rows="1"`) {
 		t.Error("the field does not start with its id, name and type")
 	}
 }

@@ -348,6 +348,15 @@
 
   // ---- Search clear button ------------------------------------------------
 
+  // fit sets the height of a search textarea to its text, so a long query
+  // wraps onto more lines. A browser with field-sizing does it in CSS.
+  const sized = globalThis.CSS?.supports?.("field-sizing", "content");
+  const fit = (q) => {
+    if (sized || !(q instanceof HTMLTextAreaElement)) return;
+    q.style.height = "auto";
+    q.style.height = `${q.scrollHeight + q.offsetHeight - q.clientHeight}px`;
+  };
+
   // The clear button shows while its field has text. A site can set the
   // value from a script or a morph, so the setter and the value attribute
   // sync the button too.
@@ -356,10 +365,11 @@
     const b = clearOf(q);
     if (b) b.hidden = q.value === "";
   };
-  const value = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
   const watch = new MutationObserver((ms) => ms.forEach((m) => syncClear(m.target)));
   for (const q of document.querySelectorAll("[data-mk-search]")) {
+    fit(q);
     if (!clearOf(q)) continue;
+    const value = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(q), "value");
     Object.defineProperty(q, "value", {
       configurable: true,
       get() {
@@ -368,15 +378,40 @@
       set(v) {
         value.set.call(this, v);
         syncClear(this);
+        fit(this);
       },
     });
     watch.observe(q, { attributes: true, attributeFilter: ["value"] });
     syncClear(q);
   }
   document.addEventListener("input", (e) => {
-    if (e.target instanceof HTMLInputElement && e.target.matches("[data-mk-search]")) {
-      syncClear(e.target);
+    const q = e.target;
+    if (!(q instanceof Element) || !q.matches("[data-mk-search]")) return;
+    // The query is one line: a pasted line break is a space.
+    if (/[\r\n]/.test(q.value)) {
+      const at = q.selectionStart;
+      q.value = q.value.replace(/\r?\n|\r/g, " ");
+      q.setSelectionRange?.(at, at);
     }
+    syncClear(q);
+    fit(q);
+  });
+  // A line break never goes in the query, whatever sends it.
+  document.addEventListener("beforeinput", (e) => {
+    const q = e.target;
+    if (!(q instanceof HTMLTextAreaElement) || !q.matches("[data-mk-search]")) return;
+    if (e.inputType === "insertLineBreak" || e.inputType === "insertParagraph") {
+      e.preventDefault();
+    }
+  });
+  // Enter sends the query, as in a one-line field. The completion list
+  // takes Enter first when it has a chosen item.
+  document.addEventListener("keydown", (e) => {
+    const q = e.target;
+    if (e.key !== "Enter" || e.defaultPrevented || e.isComposing || e.shiftKey) return;
+    if (!(q instanceof HTMLTextAreaElement) || !q.matches("[data-mk-search]")) return;
+    e.preventDefault();
+    q.form?.requestSubmit();
   });
   // Send input, so a live search runs with the empty field.
   document.addEventListener("click", (e) => {

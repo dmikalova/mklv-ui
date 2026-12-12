@@ -66,7 +66,7 @@ func TestNotFoundView(t *testing.T) {
 		"<title>Page not found · KeyForge card gallery</title>",
 		`<meta name="robots" content="noindex">`,
 		`<div class="mk-middle mk-wide"><form id="bar"`,
-		`value="some typo name"`,
+		`>some typo name</textarea>`,
 		`<p class="mk-not-found-note">Page not found</p>`,
 		`data-not-found`,
 	)

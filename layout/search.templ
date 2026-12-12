@@ -11,20 +11,22 @@ package layout
 templ SearchBar(b Bar) {
 	<form id="bar" class="mk-query" action={ templ.SafeURL(b.action()) } method="get" role="search" { b.Form... }>
 		<div class="mk-qwrap">
-			<input
+			// A textarea, so a long query wraps onto more lines on a phone.
+			// ui.js sends the form on Enter and keeps the query on one line.
+			<textarea
 				id="q"
 				name="q"
-				type="search"
-				value={ b.Query }
+				rows="1"
 				placeholder={ b.Placeholder() }
 				autocomplete="off"
 				autocapitalize="off"
 				spellcheck="false"
 				enterkeyhint="search"
+				role="searchbox"
 				aria-label={ b.label() }
 				data-mk-search
 				{ b.inputAttrs()... }
-			/>
+			>{ b.Query }</textarea>
 			// ui.js shows the clear button while the field has text. The X of the
 			// browser shows only while the field has focus, or not at all.
 			<button type="button" class="mk-qclear" aria-label="Clear the search" title="Clear" data-mk-qclear hidden></button>
