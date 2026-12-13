@@ -87,7 +87,7 @@ func TestPeek(t *testing.T) {
 	}
 
 	css := read(t, assets.PeekCSS)
-	for _, want := range []string{".mk-card {", ".mk-peek {", ".mk-peek-dialog {"} {
+	for _, want := range []string{".mk-card {", ".mk-peek {", ".mk-peek-dialog[open] {"} {
 		if !strings.Contains(css, want) {
 			t.Errorf("peek.css has no %s", want)
 		}

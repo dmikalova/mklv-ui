@@ -255,25 +255,43 @@
 
 /* ---- The dialog ------------------------------------------------------ */
 
-.mk-peek-dialog {
-  width: min(48rem, calc(100vw - 24px));
-  max-height: calc(100dvh - 24px);
-  margin: auto;
-  padding: 0;
-  overflow: visible;
+/* The dialog is not modal: it covers the page below the header, so the
+   search of the header stays usable. The scrim is the dialog, and the box
+   of the card view is in it. A click on the scrim closes the dialog. The
+   header and its drop-downs (z-index 20 and up) stay above it. */
+.mk-peek-dialog[open] {
+  position: fixed;
+  inset: var(--mk-top, 0px) 0 0 0;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  max-width: none;
+  height: auto;
+  max-height: none;
+  margin: 0;
+  padding: 12px;
+  border: 0;
+  background: color-mix(in srgb, var(--scrim) 70%, transparent);
+  color: var(--on-surface);
+}
+
+.mk-peek-box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(48rem, 100%);
+  max-height: 100%;
   border: 1px solid var(--outline-variant);
   border-radius: 14px;
   background: var(--surface-container-low);
-  color: var(--on-surface);
   box-shadow: var(--mk-shadow, 0 10px 30px rgb(0 0 0 / 45%));
 }
 
-.mk-peek-dialog::backdrop {
-  background: color-mix(in srgb, var(--scrim) 70%, transparent);
-}
-
 .mk-peek-body {
-  max-height: calc(100dvh - 24px);
+  flex: 1 1 auto;
+  min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 1rem;
@@ -281,21 +299,44 @@
 }
 
 .mk-peek-dialog .mk-card-image img {
-  max-height: calc(100dvh - 56px);
+  max-height: calc(100dvh - var(--mk-top, 0px) - 56px);
 }
 
 /* A view with the image only fits the image. */
-.mk-peek-dialog:has(.mk-card-bare) {
-  width: min(24rem, calc(100vw - 24px));
+.mk-peek-box:has(.mk-card-bare) {
+  width: min(24rem, 100%);
 }
 
 .mk-peek-dialog .mk-card-bare .mk-card-image {
   flex: 1 1 auto;
 }
 
+/* The step bar is under the card view on a narrow screen: the previous
+   button, the place in the group ("3 / 36"), and the next button. On a
+   wide screen the buttons sit on the two sides of the box, and the place
+   does not show. A swipe steps too. */
+.mk-peek-bar {
+  display: grid;
+  grid-template-columns: 2.5rem 1fr 2.5rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.5rem;
+  border-top: 1px solid var(--outline-variant);
+}
+
+.mk-peek-bar[hidden] {
+  display: none;
+}
+
+.mk-peek-count {
+  grid-column: 2;
+  justify-self: center;
+  color: var(--on-surface-variant);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
 .mk-peek-step {
-  position: absolute;
-  top: 50%;
   display: grid;
   place-items: center;
   width: 2.5rem;
@@ -305,24 +346,36 @@
   border-radius: 50%;
   background: var(--surface-container-high);
   color: var(--on-surface);
-  transform: translateY(-50%);
   cursor: pointer;
+}
+
+.mk-peek-bar .mk-peek-prev {
+  grid-column: 1;
+}
+
+.mk-peek-bar .mk-peek-next {
+  grid-column: 3;
 }
 
 .mk-peek-step[hidden] {
   display: none;
 }
 
-.mk-peek-prev {
-  left: 0.5rem;
-}
-
-.mk-peek-next {
-  right: 0.5rem;
-}
-
-/* A wide screen has room for the step buttons beside the dialog. */
 @media (min-width: 54rem) {
+  .mk-peek-bar {
+    display: contents;
+  }
+
+  .mk-peek-count {
+    display: none;
+  }
+
+  .mk-peek-step {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
   .mk-peek-prev {
     left: -1.25rem;
   }
@@ -355,8 +408,7 @@
     max-height: 60dvh;
   }
 
-  /* On a phone the close button is at the top right corner of the view,
-     and the step buttons are a row under it. A swipe steps too. */
+  /* On a phone the close button is at the top right corner of the view. */
   .mk-peek-dialog .mk-card {
     position: relative;
   }
@@ -367,33 +419,6 @@
 
   .mk-peek-dialog .mk-card-title {
     padding-right: 0;
-  }
-
-  .mk-peek-dialog[open] {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: minmax(0, 1fr) auto;
-  }
-
-  .mk-peek-body {
-    grid-column: 1 / -1;
-    max-height: calc(100dvh - 24px - 3.5rem);
-  }
-
-  .mk-peek-step {
-    position: static;
-    margin: 0.5rem;
-    transform: none;
-  }
-
-  .mk-peek-prev {
-    grid-column: 1;
-    justify-self: start;
-  }
-
-  .mk-peek-next {
-    grid-column: 2;
-    justify-self: end;
   }
 }
 

@@ -22,8 +22,11 @@
 //   view of the group: the triggers in the closest [data-mk-peek-group], or
 //   on the page. The steps go in the order of the screen, by row. A group
 //   with data-mk-peek-group="document" steps in the document order: a
-//   card list in columns goes down each column. Esc, the close button and a click on the backdrop close
-//   the dialog. The focus goes back to where it was, but not after a mouse
+//   card list in columns goes down each column. On a narrow screen a bar
+//   under the view has the step buttons and the place in the group. Esc,
+//   the close button and a click on the scrim close the dialog.
+// - The dialog is not modal. It covers the page below the header
+//   (--mk-top), so the search stays usable. A form submit closes it. The focus goes back to where it was, but not after a mouse
 //   or touch click opened the dialog: no focus ring shows then.
 // - "mklv:open" of ui.js (a dialog of the frame) hides the peek and closes
 //   the dialog.
@@ -273,22 +276,28 @@
     if (dlg) return dlg;
     dlg = document.createElement("dialog");
     dlg.className = "mk-peek-dialog";
+    // The dialog is the scrim, and not modal: the header stays usable.
+    // aria-modal keeps the scroll lock of ui.js on the page under it.
+    dlg.setAttribute("aria-modal", "true");
+    const box = document.createElement("div");
+    box.className = "mk-peek-box";
     const body = document.createElement("div");
     body.className = "mk-peek-body";
     const prev = navButton("mk-peek-prev", "Previous", "M15 6l-6 6 6 6");
     const next = navButton("mk-peek-next", "Next", "M9 6l6 6-6 6");
     prev.addEventListener("click", () => step(-1));
     next.addEventListener("click", () => step(1));
-    dlg.append(body, prev, next);
+    const count = document.createElement("span");
+    count.className = "mk-peek-count";
+    const bar = document.createElement("div");
+    bar.className = "mk-peek-bar";
+    bar.append(prev, count, next);
+    box.append(body, bar);
+    dlg.append(box);
 
-    // A click on the backdrop closes the dialog: its target is the dialog
-    // itself, outside of its box.
+    // A click on the scrim, outside of the box, closes the dialog.
     dlg.addEventListener("click", (e) => {
-      if (e.target !== dlg) return;
-      const r = dlg.getBoundingClientRect();
-      const inside =
-        e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
-      if (!inside) dlg.close();
+      if (e.target === dlg) dlg.close();
     });
     dlg.addEventListener("keydown", (e) => {
       if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -371,6 +380,8 @@
     const i = list.findIndex((t) => source(t) === openSrc);
     dlg.querySelector(".mk-peek-prev").hidden = i <= 0;
     dlg.querySelector(".mk-peek-next").hidden = i < 0 || i >= list.length - 1;
+    dlg.querySelector(".mk-peek-bar").hidden = i < 0 || list.length < 2;
+    dlg.querySelector(".mk-peek-count").textContent = i < 0 ? "" : `${i + 1} / ${list.length}`;
   };
 
   // step opens the view d places away in the group. It returns false when
@@ -409,7 +420,7 @@
     opener = el || null;
     openSrc = src;
     updateSteps();
-    if (!d.open) d.showModal();
+    if (!d.open) d.show();
     card.querySelector(".mk-card-close")?.focus({ preventScroll: true });
   };
 
@@ -495,12 +506,25 @@
     true,
   );
 
-  // Esc hides the peek. The dialog closes on Esc by itself.
+  // Esc hides the peek, and closes the dialog. A dialog that is not modal
+  // does not close on Esc by itself. Esc in a field of the page, such as
+  // the search, is the field's.
   document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && dialogOpen() && !e.defaultPrevented) {
+      const t = e.target;
+      const field = t instanceof Element && t.closest("input, textarea, select");
+      if (!field || t.closest(".mk-peek-dialog")) {
+        dlg.close();
+        return;
+      }
+    }
     if (e.key === "Escape" && pending && !dialogOpen()) hide();
   });
 
   // A dialog of the frame opens over the page.
+  document.addEventListener("submit", () => {
+    if (dialogOpen()) dlg.close();
+  });
   document.addEventListener("mklv:open", () => {
     hide();
     if (dialogOpen()) dlg.close();

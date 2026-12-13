@@ -41,8 +41,10 @@ templ CloseButton() {
 // data-mk-open="<id>" of ui.js, or a trigger, opens it.
 templ Dialog(id string, v View) {
 	<dialog id={ id } class="mk-peek-dialog" aria-label={ v.Title }>
-		<div class="mk-peek-body">
-			@Card(v.withClose())
+		<div class="mk-peek-box">
+			<div class="mk-peek-body">
+				@Card(v.withClose())
+			</div>
 		</div>
 	</dialog>
 }
