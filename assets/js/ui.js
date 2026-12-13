@@ -146,7 +146,12 @@
   const modalUp = () => {
     if (document.querySelector("dialog:modal") || besideOpen()) return true;
     for (const el of document.querySelectorAll('[aria-modal="true"]')) {
-      if (el instanceof HTMLDialogElement) continue;
+      // An open dialog with aria-modal is modal for the reader, also when
+      // it is shown without showModal, as the card view is.
+      if (el instanceof HTMLDialogElement) {
+        if (el.open) return true;
+        continue;
+      }
       if (el.hasAttribute("popover")) {
         if (el.matches(":popover-open")) return true;
       } else if (visible(el)) {
@@ -158,7 +163,15 @@
 
   function syncLock() {
     root.classList.toggle("mk-zoomed", (globalThis.visualViewport?.scale ?? 1) > 1.01);
-    root.classList.toggle("mk-locked", modalUp());
+    const lock = modalUp();
+    if (lock && !root.classList.contains("mk-locked")) {
+      // Keep the space of a scroll bar that the lock hides, so the page
+      // does not move sideways. Measure before the lock hides it.
+      root.classList.toggle("mk-gutter", innerWidth > root.clientWidth);
+    } else if (!lock) {
+      root.classList.remove("mk-gutter");
+    }
+    root.classList.toggle("mk-locked", lock);
     root.classList.toggle("mk-beside", besideOpen() !== null);
   }
 
