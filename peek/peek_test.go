@@ -100,24 +100,36 @@ func TestCardOptions(t *testing.T) {
 	}
 }
 
-// TestTitleURL checks that a TitleURL makes the title a link, in a new tab
-// with TitleNewTab.
+// TestTitleURL checks that a TitleURL makes the title a link with the
+// external link icon, in a new tab with TitleNewTab.
 func TestTitleURL(t *testing.T) {
 	v := view()
 	v.TitleURL = "https://gallery.example/card/troll"
 
-	if html := render(t, peek.Card(v)); !strings.Contains(html,
-		`<h2 class="mk-card-title"><a href="https://gallery.example/card/troll">Troll</a></h2>`) {
-		t.Errorf("no title link in %s", html)
+	html := render(t, peek.Card(v))
+	if !strings.Contains(
+		html,
+		`<h2 class="mk-card-title"><a href="https://gallery.example/card/troll">Troll<svg class="mk-card-ext"`,
+	) {
+		t.Errorf("no title link with the icon in %s", html)
+	}
+
+	if strings.Contains(html, "opens in a new tab") {
+		t.Errorf("new tab text on a same tab link in %s", html)
 	}
 
 	v.TitleNewTab = true
 
-	if html := render(t, peek.Card(v)); !strings.Contains(
+	html = render(t, peek.Card(v))
+	if !strings.Contains(
 		html,
-		`<a href="https://gallery.example/card/troll" target="_blank" rel="noopener">Troll</a></h2>`,
+		`<a href="https://gallery.example/card/troll" target="_blank" rel="noopener">Troll<svg class="mk-card-ext"`,
 	) {
 		t.Errorf("no new tab title link in %s", html)
+	}
+
+	if !strings.Contains(html, `<span class="mk-sr">(opens in a new tab)</span></a></h2>`) {
+		t.Errorf("no new tab text in %s", html)
 	}
 }
 

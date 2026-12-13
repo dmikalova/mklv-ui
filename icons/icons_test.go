@@ -25,7 +25,7 @@ func render(t *testing.T, icon icons.Icon, opts ...icons.Option) string {
 func TestAll(t *testing.T) {
 	want := []string{
 		"calendar", "chart", "chevron-left", "chevron-right", "close", "code", "copy",
-		"document", "download", "feedback", "help", "home", "info", "language", "menu",
+		"document", "download", "external", "feedback", "help", "home", "info", "language", "menu",
 		"palette", "person", "print", "random", "search", "share", "shield", "shuffle",
 		"today",
 	}

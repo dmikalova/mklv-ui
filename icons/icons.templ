@@ -233,3 +233,12 @@ templ SignOut(opts ...Option) {
 		<path d="M16 17l5-5-5-5M21 12H9"></path>
 	}
 }
+
+// External is a square with an arrow out of its corner, for a link to
+// another page or site.
+templ External(opts ...Option) {
+	@frame(apply(2, opts)) {
+		<path d="M14 4h6v6M20 4l-9 9"></path>
+		<path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path>
+	}
+}

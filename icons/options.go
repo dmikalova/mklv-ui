@@ -77,6 +77,7 @@ var All = map[string]Icon{
 	"copy":          Copy,
 	"document":      Document,
 	"download":      Download,
+	"external":      External,
 	"feedback":      Feedback,
 	"help":          Help,
 	"home":          Home,

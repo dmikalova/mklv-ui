@@ -108,14 +108,22 @@ templ Flavor(text string) {
 	}
 }
 
-// title is the text of the title, a link if the view has a TitleURL.
+// title is the text of the title, a link if the view has a TitleURL. A
+// linked title ends with the external link icon, so it reads as a link.
 templ title(v View) {
 	if v.TitleURL == "" {
 		{ v.Title }
 	} else if v.TitleNewTab {
-		<a href={ templ.SafeURL(v.TitleURL) } target="_blank" rel="noopener">{ v.Title }</a>
+		<a href={ templ.SafeURL(v.TitleURL) } target="_blank" rel="noopener">
+			{ v.Title }
+			@icons.External(icons.Class("mk-card-ext"))
+			<span class="mk-sr">(opens in a new tab)</span>
+		</a>
 	} else {
-		<a href={ templ.SafeURL(v.TitleURL) }>{ v.Title }</a>
+		<a href={ templ.SafeURL(v.TitleURL) }>
+			{ v.Title }
+			@icons.External(icons.Class("mk-card-ext"))
+		</a>
 	}
 }
 
