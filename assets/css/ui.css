@@ -611,7 +611,13 @@ html.mk-beside body::after {
 
 /* The scroll lock: ui.js sets mk-locked while a modal is open. On a
    pinch-zoomed page (mk-zoomed) overflow: hidden can stop the pan of the
-   page, so there ui.js only stops the drags that scroll no element. */
+   page, so there ui.js only stops the drags that scroll no element. The
+   stable gutter keeps the width of the scroll bar while the lock hides it,
+   so the page does not move sideways. */
+html {
+  scrollbar-gutter: stable;
+}
+
 html.mk-locked:not(.mk-zoomed) {
   overflow: hidden;
 }
