@@ -504,14 +504,22 @@
 
   // The two live regions exist before a toast goes in, because some screen
   // readers do not announce a region that comes with its first text.
+  // Both regions are in one stack, so the toasts of both kinds do not
+  // overlap.
   const region = (kind) => {
-    let box = document.querySelector(`.mk-toasts[data-kind="${kind}"]`);
+    let stack = document.querySelector(".mk-toasts");
+    if (!stack) {
+      stack = document.createElement("div");
+      stack.className = "mk-toasts";
+      document.body.append(stack);
+    }
+    let box = stack.querySelector(`.mk-toast-region[data-kind="${kind}"]`);
     if (box) return box;
     box = document.createElement("div");
-    box.className = "mk-toasts";
+    box.className = "mk-toast-region";
     box.dataset.kind = kind;
     box.setAttribute("role", kind === "error" ? "alert" : "status");
-    document.body.append(box);
+    stack.append(box);
     return box;
   };
 
