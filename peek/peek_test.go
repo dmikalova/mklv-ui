@@ -131,6 +131,17 @@ func TestTitleURL(t *testing.T) {
 	if !strings.Contains(html, `<span class="mk-sr">(opens in a new tab)</span></a></h2>`) {
 		t.Errorf("no new tab text in %s", html)
 	}
+
+	v.TitleIcon = templ.Raw(`<i class="mk-card-ext"></i>`)
+	v.TitleHint = "Decks with Troll"
+
+	html = render(t, peek.Card(v))
+	if !strings.Contains(
+		html,
+		`rel="noopener" title="Decks with Troll">Troll<i class="mk-card-ext"></i>`,
+	) {
+		t.Errorf("no site icon and hint in %s", html)
+	}
 }
 
 func TestNoImage(t *testing.T) {

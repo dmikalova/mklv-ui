@@ -63,6 +63,11 @@ type View struct {
 	// another site. TitleNewTab opens it in a new tab.
 	TitleURL    string
 	TitleNewTab bool
+	// TitleIcon is the icon at the end of a linked title, sized by the
+	// class mk-card-ext. Nil shows the external link icon.
+	TitleIcon templ.Component
+	// TitleHint is the tooltip of a linked title, such as where it goes.
+	TitleHint string
 	// Image is the picture.
 	Image Image
 	// Close adds a close button. The dialog adds one when the view has

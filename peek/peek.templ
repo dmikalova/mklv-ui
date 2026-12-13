@@ -114,16 +114,36 @@ templ title(v View) {
 	if v.TitleURL == "" {
 		{ v.Title }
 	} else if v.TitleNewTab {
-		<a href={ templ.SafeURL(v.TitleURL) } target="_blank" rel="noopener">
+		<a
+			href={ templ.SafeURL(v.TitleURL) }
+			target="_blank"
+			rel="noopener"
+			if v.TitleHint != "" {
+				title={ v.TitleHint }
+			}
+		>
 			{ v.Title }
-			@icons.External(icons.Class("mk-card-ext"))
+			@titleIcon(v)
 			<span class="mk-sr">(opens in a new tab)</span>
 		</a>
 	} else {
-		<a href={ templ.SafeURL(v.TitleURL) }>
+		<a
+			href={ templ.SafeURL(v.TitleURL) }
+			if v.TitleHint != "" {
+				title={ v.TitleHint }
+			}
+		>
 			{ v.Title }
-			@icons.External(icons.Class("mk-card-ext"))
+			@titleIcon(v)
 		</a>
+	}
+}
+
+templ titleIcon(v View) {
+	if v.TitleIcon != nil {
+		@v.TitleIcon
+	} else {
+		@icons.External(icons.Class("mk-card-ext"))
 	}
 }
 
