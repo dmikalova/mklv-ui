@@ -796,6 +796,26 @@ A site can set its own function for a key in `globalThis.mklvUI.keys`, such
 as `keys.r`. Before a dialog opens, `ui.js` sends `mklv:open` on the
 document.
 
+### The toasts
+
+`globalThis.mklvUI.toast(message, { kind, ms })` shows a short message at the
+bottom of the page. Use it for the result of an action, such as an error
+from a request. Do not use it for text that the reader must keep.
+
+- The message is a string or a node, such as a text with a link.
+- The kind is `"info"` (the default) or `"error"`.
+- An info toast closes after `ms`, 5000 by default.
+- An error toast stays until the reader closes it, or until `ms` if the
+  call gives it.
+- The call returns a function that closes the toast.
+
+Screen readers announce an info toast politely and an error toast at once.
+
+```js
+mklvUI.toast("Saved.");
+mklvUI.toast(`Connect failed: ${err.message}`, { kind: "error" });
+```
+
 ### The 404 page
 
 A 404 page is the main view of the site with a small "Page not found"

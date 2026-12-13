@@ -120,3 +120,25 @@ func TestViews(t *testing.T) {
 		}
 	}
 }
+
+// TestToast pins the toast API that the sites call.
+func TestToast(t *testing.T) {
+	js := read(t, assets.UI)
+	css := read(t, assets.UICSS)
+
+	for _, want := range []string{
+		`globalThis.mklvUI = { open, close, keys, toast }`,
+		`kind === "error" ? "alert" : "status"`,
+		`kind === "error" ? 0 : 5000`,
+	} {
+		if !strings.Contains(js, want) {
+			t.Errorf("ui.js has no %s", want)
+		}
+	}
+
+	for _, want := range []string{`.mk-toasts {`, `.mk-toast[data-kind="error"]`} {
+		if !strings.Contains(css, want) {
+			t.Errorf("ui.css has no %s", want)
+		}
+	}
+}

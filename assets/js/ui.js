@@ -34,6 +34,13 @@
 //   with aria-modal="true" that shows (an open popover, or a visible
 //   element). The script then sets the class mk-locked on the html element.
 //   On a touch screen it also stops a drag that does not scroll an element.
+// - globalThis.mklvUI.toast(message, { kind, ms }) shows a toast at the
+//   bottom of the page. The message is a string or a node. The kind is
+//   "info" (the default) or "error". An info toast closes after ms (5000
+//   by default). An error toast stays until the reader closes it, or until
+//   ms if the call gives it. The call returns a function that closes the
+//   toast. Screen readers announce an info toast politely and an error
+//   toast at once.
 (() => {
   "use strict";
 
@@ -493,8 +500,54 @@
   setScrolled();
   window.addEventListener("scroll", setScrolled, { passive: true });
 
+  // ---- The toasts -------------------------------------------------------
+
+  // The two live regions exist before a toast goes in, because some screen
+  // readers do not announce a region that comes with its first text.
+  const region = (kind) => {
+    let box = document.querySelector(`.mk-toasts[data-kind="${kind}"]`);
+    if (box) return box;
+    box = document.createElement("div");
+    box.className = "mk-toasts";
+    box.dataset.kind = kind;
+    box.setAttribute("role", kind === "error" ? "alert" : "status");
+    document.body.append(box);
+    return box;
+  };
+
+  const toast = (message, opts = {}) => {
+    const kind = opts.kind === "error" ? "error" : "info";
+    const ms = opts.ms ?? (kind === "error" ? 0 : 5000);
+    const t = document.createElement("div");
+    t.className = "mk-toast";
+    t.dataset.kind = kind;
+    const text = document.createElement("span");
+    text.className = "mk-toast-text";
+    text.append(message);
+    const x = document.createElement("button");
+    x.type = "button";
+    x.className = "mk-toast-close";
+    x.setAttribute("aria-label", "Close");
+    x.textContent = "×";
+    t.append(text, x);
+    let timer = 0;
+    const done = () => {
+      clearTimeout(timer);
+      t.remove();
+    };
+    x.addEventListener("click", done);
+    region(kind).append(t);
+    if (ms > 0) timer = setTimeout(done, ms);
+    return done;
+  };
+
+  if (document.body) {
+    region("info");
+    region("error");
+  }
+
   syncTheme();
   syncColor();
 
-  globalThis.mklvUI = { open, close, keys };
+  globalThis.mklvUI = { open, close, keys, toast };
 })();
