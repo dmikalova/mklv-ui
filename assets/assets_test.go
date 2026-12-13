@@ -73,6 +73,7 @@ func TestPeek(t *testing.T) {
 		`dataset.mkPeekTouch || "press"`,
 		`"[data-mk-peek-open]"`,
 		`"[data-mk-peek-group]"`,
+		`dataset.mkPeekGroup !== "document"`,
 		`HTMLTemplateElement`,
 		`credentials: "omit"`,
 		`"--mk-top"`,

@@ -964,6 +964,7 @@ renders.
 | `data-mk-peek-open`  | A click opens the dialog. A value names another view        |
 | `data-mk-peek-touch` | The touch gesture: `press` (the default), `tap` or `none`   |
 | `data-mk-peek-group` | On a container: the dialog steps through the triggers in it |
+|                      | by screen row; the value `document` keeps the HTML order    |
 
 | Section   | Use                                                         |
 | --------- | ----------------------------------------------------------- |

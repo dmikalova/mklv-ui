@@ -20,7 +20,9 @@
 //   to the trigger, "tap" opens it on a tap, and "none" does nothing.
 // - In the dialog, ← and → and a swipe step to the previous and the next
 //   view of the group: the triggers in the closest [data-mk-peek-group], or
-//   on the page. Esc, the close button and a click on the backdrop close
+//   on the page. The steps go in the order of the screen, by row. A group
+//   with data-mk-peek-group="document" steps in the document order: a
+//   card list in columns goes down each column. Esc, the close button and a click on the backdrop close
 //   the dialog. The focus goes back to where it was, but not after a mouse
 //   or touch click opened the dialog: no focus ring shows then.
 // - "mklv:open" of ui.js (a dialog of the frame) hides the peek and closes
@@ -330,7 +332,8 @@
 
   // group returns the views of the group of el, one trigger for each
   // source, in the order of the screen: by row, then from the left. A grid
-  // that CSS orders (order, a shuffle) steps as it looks.
+  // that CSS orders (order, a shuffle) steps as it looks. A "document"
+  // group keeps the document order.
   const group = (el) => {
     const box = el?.isConnected ? el.closest("[data-mk-peek-group]") || document : null;
     if (!box) return [];
@@ -340,9 +343,11 @@
     };
     const items = [...box.querySelectorAll(TRIGGER)].filter((t) => source(t) && visible(t)).map(at);
     // Two triggers are on one row when their middles are less than 8 px apart.
-    items.sort((a, b) =>
-      Math.abs(a.mid - b.mid) < 8 ? a.left - b.left : a.top - b.top || a.left - b.left,
-    );
+    if (box === document || box.dataset.mkPeekGroup !== "document") {
+      items.sort((a, b) =>
+        Math.abs(a.mid - b.mid) < 8 ? a.left - b.left : a.top - b.top || a.left - b.left,
+      );
+    }
     const seen = new Set();
     return items
       .map((i) => i.t)
