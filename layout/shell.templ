@@ -195,9 +195,13 @@ templ Header(s *Site, p Page) {
 				<img class={ "mk-logo", templ.KV("mk-logo-outline", s.Logo.Outline) } src={ s.Logo.Src } alt={ s.Logo.Alt } width={ itoa(s.Logo.Width) } height={ itoa(s.Logo.Height) }/>
 			}
 			if s.LogoText != "" && s.LogoText != s.Name {
-				<span class="mk-logo-text">{ s.LogoText }</span>
+				<span class="mk-logo-text">{ s.LogoText }</span>{ " " }
+				@icons.ChevronRight(icons.Class("mk-brand-sep"), icons.Stroke(2.6))
+				@templ.Raw(" ")
+				<span class="mk-name">{ s.Name }</span>
+			} else {
+				<span class="mk-name">{ s.Name }</span>
 			}
-			<span class="mk-name">{ s.Name }</span>
 		</a>
 		if p.Middle != nil {
 			<div class={ "mk-middle", templ.KV("mk-wide", p.Wide) }>

@@ -249,9 +249,16 @@ func TestHeaderLogoText(t *testing.T) {
 	s.Logo = layout.Image{}
 	s.LogoText = "KeyForge"
 	html := render(t, layout.Header(s, layout.Page{}))
-	contains(t, html,
-		`<a class="mk-brand" href="/"><span class="mk-logo-text">KeyForge</span> `+
-			`<span class="mk-name">Cards</span></a>`)
+	contains(
+		t,
+		html,
+		`<a class="mk-brand" href="/"><span class="mk-logo-text">KeyForge</span> <svg class="mk-brand-sep"`,
+	)
+	contains(
+		t,
+		html,
+		`<path d="m9 18 6-6-6-6"></path></svg> <span class="mk-name">Cards</span></a>`,
+	)
 
 	if strings.Contains(html, "<img") {
 		t.Error("a text logo has an image")
@@ -260,7 +267,7 @@ func TestHeaderLogoText(t *testing.T) {
 	// A site whose name is its text logo shows the name once.
 	s.Name = "KeyForge"
 	html = render(t, layout.Header(s, layout.Page{}))
-	if strings.Contains(html, "mk-logo-text") {
+	if strings.Contains(html, "mk-logo-text") || strings.Contains(html, "mk-brand-sep") {
 		t.Error("the header shows the text logo and the same name")
 	}
 }

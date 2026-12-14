@@ -351,15 +351,24 @@ h1 {
 }
 
 .mk-logo-text {
-  /* A word space to the name, not the whole gap of the brand. */
-  margin-right: -0.2rem;
   color: var(--on-surface);
+}
+
+/* The chevron between the family of sites and the page name, as in a
+   breadcrumb: "KF Cards > Decks". */
+.mk-brand-sep {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  margin: 0 -0.2rem;
+  color: var(--on-surface-variant);
 }
 
 /* On a small phone the header has no room for the text logo and the name.
    The name stays, and the mark links to the parent site. */
 @media (width < 26rem) {
-  .mk-mark + .mk-brand .mk-logo-text {
+  .mk-mark + .mk-brand .mk-logo-text,
+  .mk-mark + .mk-brand .mk-brand-sep {
     display: none;
   }
 }
