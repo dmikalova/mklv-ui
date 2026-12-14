@@ -165,13 +165,13 @@
 .mk-facet-fold > summary::after {
   content: "";
   flex: none;
-  width: 0.5rem;
-  height: 0.5rem;
+  width: 1rem;
+  height: 1rem;
   margin-left: auto;
-  margin-right: 0.5rem;
-  border: solid var(--on-surface-variant);
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
+  margin-right: 0.25rem;
+  background-color: var(--on-surface-variant);
+  -webkit-mask: var(--mk-chevron) center / contain no-repeat;
+  mask: var(--mk-chevron) center / contain no-repeat;
 }
 
 .mk-facet-fold[open] > summary {
@@ -179,7 +179,7 @@
 }
 
 .mk-facet-fold[open] > summary::after {
-  transform: rotate(-135deg);
+  transform: rotate(180deg);
 }
 
 /* The heading of a section with an order is a button. The mark at the
@@ -327,15 +327,16 @@
 
   .mk-facets-toggle::after {
     content: "";
-    width: 0.5rem;
-    height: 0.5rem;
-    border: solid var(--on-surface-variant);
-    border-width: 0 2px 2px 0;
-    transform: rotate(45deg);
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    background-color: var(--on-surface-variant);
+    -webkit-mask: var(--mk-chevron) center / contain no-repeat;
+    mask: var(--mk-chevron) center / contain no-repeat;
   }
 
   .mk-facets-open .mk-facets-toggle::after {
-    transform: rotate(-135deg);
+    transform: rotate(180deg);
   }
 
   .mk-facets-toggle:focus-visible {

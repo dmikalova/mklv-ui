@@ -8,6 +8,25 @@
   /* The height of a header row: the tallest middle, a search bar. */
   --mk-row: 2.6rem;
   --mk-shadow: 0 6px 18px color-mix(in srgb, var(--scrim) 35%, transparent);
+  --mk-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+/* An icon in a line of text sits on the middle of the text, not on its
+   baseline. In a grid or flex box the box centers the icon instead. */
+:where(svg[aria-hidden="true"]) {
+  vertical-align: -0.125em;
+}
+
+/* A chevron is an SVG mask that is centered in its box. A border corner
+   that turns has its middle off the box middle, so it looks off center. */
+.mk-chevron {
+  display: inline-block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  background-color: currentColor;
+  -webkit-mask: var(--mk-chevron) center / contain no-repeat;
+  mask: var(--mk-chevron) center / contain no-repeat;
 }
 
 .mk-sr {

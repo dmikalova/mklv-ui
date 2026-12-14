@@ -174,6 +174,27 @@ templ ChevronRight(opts ...Option) {
 	}
 }
 
+// ChevronDown points down, for a menu or a section that opens.
+templ ChevronDown(opts ...Option) {
+	@frame(apply(2, opts)) {
+		<path d="m6 9 6 6 6-6"></path>
+	}
+}
+
+// Plus is a plus sign, for an add button.
+templ Plus(opts ...Option) {
+	@frame(apply(2.4, opts)) {
+		<path d="M12 5v14M5 12h14"></path>
+	}
+}
+
+// Minus is a minus sign, for a step down.
+templ Minus(opts ...Option) {
+	@frame(apply(2.4, opts)) {
+		<path d="M5 12h14"></path>
+	}
+}
+
 // Language is two letters of two scripts, for the language setting. It is
 // not a flag: a flag names a country, not a language.
 templ Language(opts ...Option) {

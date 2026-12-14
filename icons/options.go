@@ -70,6 +70,7 @@ type Icon func(opts ...Option) templ.Component
 var All = map[string]Icon{
 	"calendar":      Calendar,
 	"chart":         Chart,
+	"chevron-down":  ChevronDown,
 	"chevron-left":  ChevronLeft,
 	"chevron-right": ChevronRight,
 	"close":         Close,
@@ -84,8 +85,10 @@ var All = map[string]Icon{
 	"info":          Info,
 	"language":      Language,
 	"menu":          Menu,
+	"minus":         Minus,
 	"palette":       Palette,
 	"person":        Person,
+	"plus":          Plus,
 	"print":         Print,
 	"random":        Random,
 	"search":        Search,
