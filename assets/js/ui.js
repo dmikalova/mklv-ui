@@ -19,6 +19,8 @@
 //   menu or leaves a field. The keys do nothing while the reader types in a
 //   field or a dialog is open. A site can set its own function for a key in
 //   globalThis.mklvUI.keys, such as keys.r.
+// - A [data-mk-focus] search field gets the focus when the page loads, on a
+//   screen with a mouse. A phone would open its keyboard, so it does not.
 // - The clear button of the search field ([data-mk-qclear]) shows while
 //   the field has text. A click empties the field and sends "input".
 // - The script sets --mk-top on the html element to the header height, and
@@ -569,6 +571,18 @@
 
   syncTheme();
   syncColor();
+
+  // The load focus waits for no other focus: a dialog or a link that the
+  // reader already chose keeps it.
+  const first = document.querySelector("[data-mk-focus]");
+  if (
+    first &&
+    globalThis.matchMedia?.("(hover: hover) and (pointer: fine)").matches &&
+    (document.activeElement === document.body || !document.activeElement)
+  ) {
+    first.focus({ preventScroll: true });
+    first.setSelectionRange?.(first.value.length, first.value.length);
+  }
 
   globalThis.mklvUI = { open, close, keys, toast };
 })();

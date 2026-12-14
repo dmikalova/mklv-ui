@@ -35,6 +35,9 @@ type Bar struct {
 	// List is more content after the field and the drop, such as the list
 	// of a complete.Box. Its parent (the mk-qwrap class) is positioned.
 	List templ.Component
+	// Focus puts the caret in the field when the page loads, on a screen
+	// with a mouse. A completion list opens only after a key or a click.
+	Focus bool
 }
 
 // Placeholder returns the hint of the empty field.
@@ -69,7 +72,7 @@ func (b Bar) action() string {
 // standardAttrs are the attributes that SearchBar sets on the field.
 var standardAttrs = []string{
 	"id", "name", "type", "value", "placeholder", "autocomplete", "autocapitalize",
-	"spellcheck", "enterkeyhint", "aria-label", "data-mk-search",
+	"spellcheck", "enterkeyhint", "aria-label", "data-mk-search", "data-mk-focus",
 }
 
 // inputAttrs are the attributes of Input without the standard ones.

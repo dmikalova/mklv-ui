@@ -47,6 +47,24 @@ func TestSearchBar(t *testing.T) {
 	}
 }
 
+func TestSearchBarFocus(t *testing.T) {
+	t.Parallel()
+
+	if html := render(t, layout.SearchBar(layout.Bar{})); strings.Contains(html, "data-mk-focus") {
+		t.Error("a bar without Focus has data-mk-focus")
+	}
+
+	if html := render(
+		t,
+		layout.SearchBar(layout.Bar{Focus: true}),
+	); !strings.Contains(
+		html,
+		"data-mk-focus",
+	) {
+		t.Error("a bar with Focus has no data-mk-focus")
+	}
+}
+
 func TestBarPlaceholder(t *testing.T) {
 	t.Parallel()
 

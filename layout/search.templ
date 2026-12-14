@@ -25,6 +25,7 @@ templ SearchBar(b Bar) {
 				role="searchbox"
 				aria-label={ b.label() }
 				data-mk-search
+				data-mk-focus?={ b.Focus }
 				{ b.inputAttrs()... }
 			>{ b.Query }</textarea>
 			// ui.js shows the clear button while the field has text. The X of the

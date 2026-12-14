@@ -469,9 +469,15 @@
     const input = field(e.target);
     if (input && !quiet) update(input);
   });
+  // The focus of the page load (data-mk-focus) does not open the list: it
+  // opens after the first key or press of the reader.
+  let acted = false;
+  const act = () => (acted = true);
+  document.addEventListener("keydown", act, true);
+  document.addEventListener("pointerdown", act, true);
   document.addEventListener("focusin", (e) => {
     const input = field(e.target);
-    if (input) update(input);
+    if (input && acted) update(input);
   });
   document.addEventListener("focusout", (e) => {
     const input = field(e.target);
