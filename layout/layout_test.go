@@ -220,8 +220,13 @@ func TestHeader(t *testing.T) {
 		`<a id="random" class="mk-icon-btn" title="Random card" aria-label="Random card" href="/random"`,
 		`popovertarget="mk-menu"`,
 		`<div id="mk-menu" class="mk-menu" popover`,
-		`class="mk-item mk-page-item"`,
 	)
+
+	// A header action shows in the header on every screen, so the menu has
+	// no copy of it.
+	if n := strings.Count(html, `href="/random"`); n != 1 {
+		t.Errorf("the random action shows %d times, want 1", n)
+	}
 
 	// The menu order: Feedback, About, Theme, then the help.
 	order := []string{`data-mk-open="mk-feedback"`, `data-mk-open="mk-about"`,
@@ -794,8 +799,7 @@ func TestActionMenuOnly(t *testing.T) {
 		t.Fatal("no menu")
 	}
 
-	_, items, _ := strings.Cut(menu, "</div>")
-	contains(t, items, `id="dl-item" class="mk-item mk-page-item"`)
+	contains(t, menu, `id="dl-item" class="mk-item mk-page-item"`)
 }
 
 // A site without a help text has no Help item and no Help dialog. A page

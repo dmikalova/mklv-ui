@@ -23,9 +23,7 @@
 //   screen with a mouse. A phone would open its keyboard, so it does not.
 // - The clear button of the search field ([data-mk-qclear]) shows while
 //   the field has text. A click empties the field and sends "input".
-// - The script sets --mk-top on the html element to the header height, and
-//   the class mk-scrolled after a scroll down. The CSS makes the header one
-//   line on a narrow screen with that class.
+// - The script sets --mk-top on the html element to the header height.
 // - An open dialog keeps its id in the URL (?dialog=<id>), so a reload opens
 //   it again. A site script that changes the URL with history.replaceState
 //   or pushState keeps the parameter too.
@@ -538,15 +536,6 @@
   if (header && "ResizeObserver" in window) {
     new ResizeObserver(setTop).observe(header);
   }
-
-  // The two thresholds keep the header from flipping while its own height
-  // changes.
-  const setScrolled = () => {
-    if (window.scrollY > 80) root.classList.add("mk-scrolled");
-    else if (window.scrollY < 10) root.classList.remove("mk-scrolled");
-  };
-  setScrolled();
-  window.addEventListener("scroll", setScrolled, { passive: true });
 
   // ---- The toasts -------------------------------------------------------
 

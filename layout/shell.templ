@@ -328,13 +328,6 @@ templ Menu(s *Site, p Page) {
 				<span>Admin</span>
 			</a>
 		}
-		if len(headerActions(p.Actions)) > 0 {
-			<div class="mk-page-items">
-				for _, a := range headerActions(p.Actions) {
-					@action(a, true)
-				}
-			</div>
-		}
 		for _, a := range p.Actions {
 			if a.MenuOnly {
 				@action(a, true)

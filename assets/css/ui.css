@@ -626,25 +626,7 @@ h1 {
   font-size: 0.85em;
 }
 
-/* The page actions show in the menu only on a narrow screen. */
-.mk-page-items {
-  display: none;
-  flex-direction: column;
-  gap: 0.15rem;
-  margin-bottom: 0.25rem;
-  padding-bottom: 0.25rem;
-  border-bottom: 1px solid var(--outline-variant);
-}
-
 @media (max-width: 720px) {
-  .mk-actions {
-    display: none;
-  }
-
-  .mk-page-items {
-    display: flex;
-  }
-
   .mk-header {
     gap: 0.5rem;
   }
@@ -662,22 +644,12 @@ h1 {
     margin-right: auto;
   }
 
-  /* The middle takes its own row under the name. */
-  .mk-middle {
+  /* The middle takes its own row under the name, a wide one too, so a
+     narrow screen has only this two-line header. */
+  .mk-middle,
+  .mk-middle.mk-wide {
     order: 5;
     flex: 1 1 100%;
-  }
-
-  /* After a scroll down the header is one line: the middle and the menu
-     button. ui.js sets mk-scrolled. */
-  html.mk-scrolled .mk-mark,
-  html.mk-scrolled .mk-brand {
-    display: none;
-  }
-
-  html.mk-scrolled .mk-middle {
-    order: 0;
-    flex: 1 1 0;
   }
 
   /* The Enter key sends the query, and a live search changes the results
@@ -736,29 +708,10 @@ html.mk-beside body::after {
   background: color-mix(in srgb, var(--scrim) 60%, transparent);
 }
 
-/* The ? button of a help beside the page shows in the header, and its menu
-   item then hides. On a narrow screen the button shows only at the top of
-   the page. After a scroll down (mk-scrolled) the header is one line, and
-   the button goes back into the menu. The other page actions stay in the
-   menu on a narrow screen. */
-@media (min-width: 721px) {
-  .mk-beside-item {
-    display: none;
-  }
-}
-
-@media (max-width: 720px) {
-  html:not(.mk-scrolled) .mk-actions:has(> .mk-help-btn) {
-    display: flex;
-  }
-
-  .mk-actions > :not(.mk-help-btn) {
-    display: none;
-  }
-
-  html:not(.mk-scrolled) .mk-beside-item {
-    display: none;
-  }
+/* The ? button of a help beside the page shows in the header on every
+   screen, so its menu item hides. */
+.mk-beside-item {
+  display: none;
 }
 
 /* The scroll lock: ui.js sets mk-locked while a modal is open. On a
