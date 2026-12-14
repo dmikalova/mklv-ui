@@ -3,11 +3,17 @@
 // runs the action of a click with Datastar, and mkfacets.term(el, evt)
 // gives it the term of the value.
 (() => {
-  // pressed is the value of a long press: its click excludes the value.
+  // A long press excludes the value as soon as it is long enough: it
+  // clicks the value with pressed set, so the site's click action takes
+  // the minus. A phone often sends no click after a long press (iOS shows
+  // its link menu, Android cancels the touch), so the press cannot wait
+  // for one. The real click that can follow the release is dropped.
   // A site can mark more buttons with data-mk-exclude, such as the
   // filters of a card view.
   let pressed = null;
   let pressTimer = 0;
+  let swallow = null;
+  let swallowTimer = 0;
   const longPress = 500;
   const pressable = ".mk-facets a[data-term], [data-mk-exclude]";
 
@@ -15,9 +21,16 @@
     const b = e.target.closest?.(pressable);
     clearTimeout(pressTimer);
     pressed = null;
-    if (!b || e.pointerType === "mouse") return;
+    if (!b || !e.isPrimary || e.button !== 0) return;
     pressTimer = setTimeout(() => {
       pressed = b;
+      b.click();
+      pressed = null;
+      swallow = b;
+      clearTimeout(swallowTimer);
+      swallowTimer = setTimeout(() => {
+        swallow = null;
+      }, 1000);
     }, longPress);
   });
   for (const t of ["pointerup", "pointercancel", "pointermove"]) {
@@ -27,6 +40,18 @@
       }
     });
   }
+  // The click of the release after a long press would add the value
+  // again, so it does nothing.
+  document.addEventListener(
+    "click",
+    (e) => {
+      if (!swallow || !e.isTrusted || !swallow.contains(e.target)) return;
+      swallow = null;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    },
+    true,
+  );
   // A long press opens no context menu on a value.
   document.addEventListener("contextmenu", (e) => {
     if (e.target.closest?.(pressable)) e.preventDefault();
