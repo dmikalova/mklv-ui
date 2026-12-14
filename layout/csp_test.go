@@ -167,6 +167,7 @@ func TestReader(t *testing.T) {
 		Image:      "https://img.example/a.webp",
 		Style:      "width:200%",
 		Admin:      true,
+		Roles:      []string{"rulings-judge", "rulings-editor"},
 		AccountURL: "https://login.example/account",
 	}}))
 	contains(
@@ -181,6 +182,7 @@ func TestReader(t *testing.T) {
 		`href="https://login.example/account" data-mk-account`,
 		`<span class="mk-account-label">Account</span>`,
 		`data-mk-admin>`,
+		`&#34;roles&#34;:[&#34;rulings-editor&#34;,&#34;rulings-judge&#34;]`,
 		`data-mk-signout="https://login.example/api/logout">`,
 	)
 

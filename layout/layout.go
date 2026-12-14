@@ -22,6 +22,7 @@ import (
 	"context"
 	"encoding/json"
 	"maps"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -770,19 +771,23 @@ type Reader struct {
 	Style string
 	// Admin shows the Admin item.
 	Admin bool
+	// Roles are the site roles of the reader. They show the elements with
+	// data-mk-role.
+	Roles []string
 	// AccountURL is the URL of the account page.
 	AccountURL string
 }
 
 // readerState is the state of a reader in the form of account-cache.js.
 type readerState struct {
-	V       int    `json:"v"`
-	In      bool   `json:"in"`
-	Name    string `json:"name,omitempty"`
-	Image   string `json:"image,omitempty"`
-	Style   string `json:"style,omitempty"`
-	Admin   bool   `json:"admin,omitempty"`
-	Account string `json:"account,omitempty"`
+	V       int      `json:"v"`
+	In      bool     `json:"in"`
+	Name    string   `json:"name,omitempty"`
+	Image   string   `json:"image,omitempty"`
+	Style   string   `json:"style,omitempty"`
+	Admin   bool     `json:"admin,omitempty"`
+	Roles   []string `json:"roles,omitempty"`
+	Account string   `json:"account,omitempty"`
 }
 
 // json returns the state of the reader for the data-mk-reader attribute.
@@ -791,6 +796,7 @@ func (r *Reader) json() string {
 	if r.SignedIn {
 		st.Name, st.Image, st.Style = r.Name, r.Image, r.Style
 		st.Admin, st.Account = r.Admin, r.AccountURL
+		st.Roles = slices.Sorted(slices.Values(r.Roles))
 	}
 
 	b, err := json.Marshal(st)

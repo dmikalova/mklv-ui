@@ -5,6 +5,10 @@
 // header does not change after the load. account.js asks the service again,
 // and updates the page and the cache only when the answer is different.
 // A page with the state from the server (data-mk-reader) skips the cache.
+// An element with data-mk-admin shows to an admin only. An element with
+// data-mk-role="a b" shows to a reader with one of the roles, or to an
+// admin when the list has "admin". The pages check the sign-in again, so
+// these only hide links.
 (() => {
   "use strict";
 
@@ -49,15 +53,31 @@
     }
   };
 
+  // gate shows each element of a role to a reader with the role. The script
+  // runs before the body is parsed, so it runs again once the page is read.
+  const gate = (st) => {
+    const signedIn = st?.in === true;
+    const roles = signedIn && Array.isArray(st.roles) ? st.roles : [];
+    for (const el of document.querySelectorAll("[data-mk-admin]")) {
+      el.hidden = !(signedIn && st.admin);
+    }
+    for (const el of document.querySelectorAll("[data-mk-role]")) {
+      const want = el.dataset.mkRole.split(/\s+/);
+      el.hidden = !(
+        signedIn &&
+        want.some((r) => roles.includes(r) || (r === "admin" && st.admin))
+      );
+    }
+  };
+
   // apply shows a state: a signed-in reader (st.in) or any other reader.
   // The avatar slot keeps the size of the menu button, so no state moves the
   // header.
   const apply = (st) => {
     shown = st;
     const signedIn = st?.in === true;
-    const admins = document.querySelectorAll("[data-mk-admin]");
     const signOut = document.querySelector("[data-mk-signout]");
-    for (const el of admins) el.hidden = !(signedIn && st.admin);
+    gate(st);
     if (signOut) signOut.hidden = !signedIn;
     item.hidden = false;
     if (!signedIn) {
@@ -108,6 +128,10 @@
     if (hint && !document.cookie.split(/;\s*/).some((c) => c.startsWith(hint + "="))) clear();
     shown = read();
     if (shown) apply(shown);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => gate(shown), { once: true });
   }
 
   window.mkAccount = { apply, read, write, clear, shown: () => shown };

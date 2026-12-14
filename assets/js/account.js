@@ -64,6 +64,7 @@
       image: user.avatar?.image || "",
       style: user.avatar?.style || "",
       admin: user.admin === true,
+      roles: Array.isArray(user.roles) ? [...user.roles].sort() : [],
       account: data.urls?.account || "",
       email: ids.some((i) => i.email),
       discord: ids.some((i) => i.provider === "discord"),
@@ -72,7 +73,8 @@
 
   // same reports whether two states look the same in the header and menu.
   const same = (a, b) =>
-    ["in", "name", "image", "style", "admin", "account"].every((k) => (a || {})[k] === (b || {})[k]);
+    ["in", "name", "image", "style", "admin", "account"].every((k) => (a || {})[k] === (b || {})[k]) &&
+    String((a || {}).roles || "") === String((b || {}).roles || "");
 
   // followUp shows the follow-up choice of the feedback form: email when an
   // account sign-in has an email, Discord when Discord is a sign-in.
