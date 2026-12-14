@@ -75,6 +75,10 @@ type View struct {
 	Close bool
 	// Sections are the parts under the title, in order.
 	Sections []templ.Component
+	// Below are the parts under the picture, such as a long fold that would
+	// make the column of the sections too long. On a narrow screen they
+	// come after the sections. The hover peek hides them.
+	Below []templ.Component
 	// Attrs are more attributes of the root element.
 	Attrs templ.Attributes
 }

@@ -210,3 +210,25 @@ func TestMaskChip(t *testing.T) {
 		t.Errorf("Line = %s", html)
 	}
 }
+
+func TestBelow(t *testing.T) {
+	v := peek.View{Title: "Anger", Below: []templ.Component{peek.Flavor("Rulings.")}}
+
+	got := render(t, peek.Card(v))
+	if !strings.Contains(
+		got,
+		`</div><div class="mk-card-below"><p class="mk-card-flavor">Rulings.</p></div></div>`,
+	) {
+		t.Errorf("Card = %s", got)
+	}
+
+	if got := render(
+		t,
+		peek.Card(peek.View{Title: "Anger"}),
+	); strings.Contains(
+		got,
+		"mk-card-below",
+	) {
+		t.Errorf("a view without Below has the part: %s", got)
+	}
+}

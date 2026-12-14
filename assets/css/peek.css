@@ -44,6 +44,28 @@
   min-width: 0;
 }
 
+/* A view with parts below the picture is a grid: the picture and the parts
+   below it on the left, the sections on the right. */
+.mk-card:has(> .mk-card-below) {
+  display: grid;
+  grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  gap: 1rem 1.25rem;
+}
+
+.mk-card:has(> .mk-card-below) > .mk-card-image {
+  grid-area: 1 / 1;
+}
+
+.mk-card:has(> .mk-card-below) > .mk-card-info {
+  grid-area: 1 / 2 / span 2;
+}
+
+.mk-card-below {
+  grid-area: 2 / 1;
+  min-width: 0;
+}
+
 .mk-card-title {
   margin: 0 0 0.5rem;
   padding-right: 2.5rem;
@@ -235,8 +257,13 @@
 
 .mk-peek .mk-card-close,
 .mk-peek .mk-card-links,
-.mk-peek .mk-card-more {
+.mk-peek .mk-card-more,
+.mk-peek .mk-card-below {
   display: none;
+}
+
+.mk-peek .mk-card:has(> .mk-card-below) {
+  display: flex;
 }
 
 /* A view with the image only, or a view without sections on a narrow
@@ -396,6 +423,10 @@
   .mk-card {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .mk-card:has(> .mk-card-below) {
+    display: flex;
   }
 
   .mk-card-image {

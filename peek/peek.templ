@@ -26,6 +26,13 @@ templ Card(v View) {
 				@s
 			}
 		</div>
+		if len(v.Below) > 0 {
+			<div class="mk-card-below">
+				for _, b := range v.Below {
+					@b
+				}
+			</div>
+		}
 	</div>
 }
 
