@@ -277,6 +277,21 @@ func TestHeaderLogoText(t *testing.T) {
 	}
 }
 
+func TestHeaderCrumb(t *testing.T) {
+	t.Parallel()
+
+	s := testSite(t)
+	s.Logo = layout.Image{}
+	s.LogoText = "KeyForge"
+	html := render(t, layout.Header(s, layout.Page{Crumb: "Rulings Manager"}))
+	contains(t, html, `<span class="mk-name">Cards</span> <svg class="mk-brand-sep mk-crumb-sep"`)
+	contains(t, html, `<span class="mk-name mk-crumb">Rulings Manager</span></a>`)
+
+	if strings.Contains(render(t, layout.Header(s, layout.Page{})), "mk-crumb") {
+		t.Error("a page without a crumb has one")
+	}
+}
+
 func TestHeaderLogoOutline(t *testing.T) {
 	t.Parallel()
 

@@ -364,6 +364,19 @@ h1 {
   color: var(--on-surface-variant);
 }
 
+/* Page.Crumb: a long part name gets an ellipsis, so the buttons keep their
+   room. */
+.mk-brand:has(.mk-crumb) {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.mk-crumb {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* On a small phone the header has no room for the text logo and the name.
    The name stays, and the mark links to the parent site. */
 @media (width < 26rem) {

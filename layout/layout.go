@@ -222,6 +222,10 @@ type Page struct {
 	// Head is more content for the head, such as a preload.
 	Head templ.Component
 
+	// Crumb is the name of a part of the site after the site name in the
+	// header, as in a breadcrumb: "KF Cards > Learn > Rulings Manager".
+	Crumb string
+
 	// Middle is the middle of the header: a search bar, the date
 	// navigation or section links. If it is nil, the middle is empty.
 	Middle templ.Component
@@ -232,8 +236,8 @@ type Page struct {
 	// the top of the page then jumps to them, as "Skip to results". Without
 	// it, the skip link jumps to the start of the page content.
 	Results string
-	// Actions are the icons of the page, right of the middle. Below the
-	// narrow width they move into the menu.
+	// Actions are the icons of the page, right of the middle. A MenuOnly
+	// action is an item of the menu in place of an icon.
 	Actions []Action
 	// Account is the slot for a sign-in item, left of the menu button. It
 	// is optional.
@@ -301,7 +305,7 @@ type OG struct {
 	ImageHeight int
 }
 
-// Action is one icon of a page in the header, and one item in the menu.
+// Action is one icon of a page in the header, or one item in the menu.
 type Action struct {
 	// ID is the id of the header icon. ItemID is the optional id of the menu
 	// item.
@@ -322,6 +326,16 @@ type Action struct {
 	// MenuOnly puts the action in the menu only, at every width: an action
 	// that the reader needs seldom, such as a download.
 	MenuOnly bool
+}
+
+// brandName is the site name in the header, and Page.Crumb after it. It
+// adds no space after the name when the page has no crumb.
+func brandName(name, crumb string) templ.Component {
+	if crumb == "" {
+		return siteName(name)
+	}
+
+	return templ.Join(siteName(name), crumbName(crumb))
 }
 
 // headerActions returns the actions with an icon in the header: the actions

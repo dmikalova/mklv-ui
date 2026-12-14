@@ -177,6 +177,18 @@ templ openGraph(s *Site, p Page, o OG) {
 // actions, the account slot and the menu button. On a narrow screen the
 // actions move into the menu, and after a scroll down the header is one
 // line.
+templ siteName(name string) {
+	<span class="mk-name">{ name }</span>
+}
+
+// crumbName is the chevron and the part name after the site name.
+templ crumbName(crumb string) {
+	{ " " }
+	@icons.ChevronRight(icons.Class("mk-brand-sep mk-crumb-sep"), icons.Stroke(2.6))
+	@templ.Raw(" ")
+	<span class="mk-name mk-crumb">{ crumb }</span>
+}
+
 templ Header(s *Site, p Page) {
 	<header
 		id="mk-header"
@@ -198,9 +210,9 @@ templ Header(s *Site, p Page) {
 				<span class="mk-logo-text">{ s.LogoText }</span>{ " " }
 				@icons.ChevronRight(icons.Class("mk-brand-sep"), icons.Stroke(2.6))
 				@templ.Raw(" ")
-				<span class="mk-name">{ s.Name }</span>
+				@brandName(s.Name, p.Crumb)
 			} else {
-				<span class="mk-name">{ s.Name }</span>
+				@brandName(s.Name, p.Crumb)
 			}
 		</a>
 		if p.Middle != nil {
