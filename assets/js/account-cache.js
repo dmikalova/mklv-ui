@@ -55,9 +55,9 @@
   const apply = (st) => {
     shown = st;
     const signedIn = st?.in === true;
-    const admin = document.querySelector("[data-mk-admin]");
+    const admins = document.querySelectorAll("[data-mk-admin]");
     const signOut = document.querySelector("[data-mk-signout]");
-    if (admin) admin.hidden = !(signedIn && st.admin);
+    for (const el of admins) el.hidden = !(signedIn && st.admin);
     if (signOut) signOut.hidden = !signedIn;
     item.hidden = false;
     if (!signedIn) {

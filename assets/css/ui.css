@@ -32,6 +32,128 @@
   outline-offset: 2px;
 }
 
+/* Form fields. Every text field, select, checkbox and radio of the sites
+   uses the theme roles, not the colors of the browser. The rules are in
+   :where(), so any site rule wins over them. */
+:where(
+  input:not(
+      [type="checkbox"],
+      [type="radio"],
+      [type="range"],
+      [type="color"],
+      [type="file"],
+      [type="hidden"],
+      [type="submit"],
+      [type="button"],
+      [type="reset"],
+      [type="image"]
+    ),
+  select,
+  textarea
+) {
+  box-sizing: border-box;
+  min-height: 2.25rem;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--outline);
+  border-radius: var(--mk-radius);
+  background-color: var(--surface-container-high);
+  color: var(--on-surface);
+  font: inherit;
+}
+
+:where(input, textarea)::placeholder {
+  color: var(--on-surface-variant);
+  opacity: 1;
+}
+
+:where(input:hover:not(:disabled), select:hover:not(:disabled), textarea:hover:not(:disabled)) {
+  border-color: var(--on-surface-variant);
+}
+
+/* The arrow of a select is two gradient triangles in a role color, so it
+   follows the theme without an image. */
+:where(select) {
+  appearance: none;
+  padding-right: 2rem;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--on-surface) 50%),
+    linear-gradient(135deg, var(--on-surface) 50%, transparent 50%);
+  background-position:
+    calc(100% - 1rem) 55%,
+    calc(100% - 0.7rem) 55%;
+  background-size: 0.3rem 0.3rem;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
+:where(select) option {
+  background-color: var(--surface-container-high);
+  color: var(--on-surface);
+}
+
+/* A checkbox and a radio are a box in the outline role. A checked one fills
+   with the primary role, and its mark is a clip-path shape in on-primary. */
+:where(input[type="checkbox"], input[type="radio"]) {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+  border: 2px solid var(--outline);
+  border-radius: 4px;
+  background-color: var(--surface-container-high);
+  vertical-align: -0.2em;
+  cursor: pointer;
+}
+
+:where(input[type="radio"]) {
+  border-radius: 50%;
+}
+
+:where(input[type="checkbox"], input[type="radio"])::before {
+  content: "";
+  width: 0.65rem;
+  height: 0.65rem;
+  background-color: var(--on-primary);
+  transform: scale(0);
+}
+
+:where(input[type="checkbox"])::before {
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+}
+
+:where(input[type="radio"])::before {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+}
+
+:where(input[type="checkbox"]:checked, input[type="radio"]:checked) {
+  border-color: var(--primary);
+  background-color: var(--primary);
+}
+
+:where(input[type="checkbox"]:checked, input[type="radio"]:checked)::before {
+  transform: scale(1);
+}
+
+:where(input[type="checkbox"]:indeterminate) {
+  border-color: var(--primary);
+  background-color: var(--primary);
+}
+
+:where(input[type="checkbox"]:indeterminate)::before {
+  clip-path: inset(40% 0);
+  transform: scale(1);
+}
+
+:where(input:disabled, select:disabled, textarea:disabled, button:disabled) {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 /* The skip link is the first stop of the Tab key. It is off the screen
    until it has the focus, then it shows at the top left of the page. It
    jumps past the header to the results or to the content. */
