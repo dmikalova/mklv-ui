@@ -225,29 +225,37 @@
   margin-left: auto;
 }
 
+/* A help page can show an order icon in its text, with data-mode. */
 .mk-facet-mode {
+  display: inline-block;
   width: 14px;
   height: 14px;
+  vertical-align: middle;
   background-color: currentColor;
 }
 
-.mk-facets [data-mode="natural"] {
+.mk-facets [data-mode="natural"],
+.mk-facet-mode[data-mode="natural"] {
   --mk-order: url("../img/sort-natural.svg");
 }
 
-.mk-facets [data-mode="alpha"] {
+.mk-facets [data-mode="alpha"],
+.mk-facet-mode[data-mode="alpha"] {
   --mk-order: url("../img/sort-alpha.svg");
 }
 
-.mk-facets [data-mode="ralpha"] {
+.mk-facets [data-mode="ralpha"],
+.mk-facet-mode[data-mode="ralpha"] {
   --mk-order: url("../img/sort-ralpha.svg");
 }
 
-.mk-facets [data-mode="count"] {
+.mk-facets [data-mode="count"],
+.mk-facet-mode[data-mode="count"] {
   --mk-order: url("../img/sort-count.svg");
 }
 
-.mk-facets [data-mode="rcount"] {
+.mk-facets [data-mode="rcount"],
+.mk-facet-mode[data-mode="rcount"] {
   --mk-order: url("../img/sort-rcount.svg");
 }
 

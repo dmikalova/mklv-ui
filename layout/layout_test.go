@@ -376,7 +376,8 @@ func TestDialogs(t *testing.T) {
 		// Help
 		`<h2 id="mk-help-title">Search examples</h2>`,
 		`data-mk-src="/syntax/content"`,
-		`<a href="/syntax">Open Search examples as a page</a>`,
+		`<a class="mk-icon-btn mk-dialog-page" href="/syntax" aria-label="Open Search examples as a page"`,
+		`<table class="mk-keys">`,
 		"<kbd>/</kbd>",
 		"<kbd>?</kbd>",
 		"<kbd>r</kbd>",

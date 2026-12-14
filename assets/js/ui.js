@@ -26,6 +26,9 @@
 // - The script sets --mk-top on the html element to the header height, and
 //   the class mk-scrolled after a scroll down. The CSS makes the header one
 //   line on a narrow screen with that class.
+// - An open dialog keeps its id in the URL (?dialog=<id>), so a reload opens
+//   it again. A site script that changes the URL with history.replaceState
+//   or pushState keeps the parameter too.
 // - Before a dialog opens, the script sends the event "mklv:open" on the
 //   document, with the dialog id in detail.id.
 // - A dialog with data-mk-beside opens beside the page, not as a modal: it
@@ -101,6 +104,35 @@
 
   const beside = (d) => d.dataset.mkBeside !== undefined;
 
+  // ---- The open dialog in the URL ------------------------------------------
+
+  // The open dialog is in the URL, so a reload opens it again. The history
+  // methods add it to each URL that a site script sets.
+  const dialogParam = "dialog";
+  let openDialog = new URL(location.href).searchParams.get(dialogParam) || "";
+  const withDialog = (url) => {
+    const u = new URL(url, location.href);
+    if (u.origin !== location.origin) return url;
+    if (openDialog) u.searchParams.set(dialogParam, openDialog);
+    else u.searchParams.delete(dialogParam);
+    return u.pathname + u.search + u.hash;
+  };
+  for (const m of ["pushState", "replaceState"]) {
+    const orig = history[m].bind(history);
+    history[m] = (state, title, url) => orig(state, title, withDialog(url ?? location.href));
+  }
+  const keepDialog = (id) => {
+    openDialog = id;
+    history.replaceState(history.state, "");
+  };
+  document.addEventListener(
+    "close",
+    (e) => {
+      if (e.target instanceof HTMLDialogElement && e.target.id === openDialog) keepDialog("");
+    },
+    true,
+  );
+
   const open = (id) => {
     const d = $(id);
     if (!(d instanceof HTMLDialogElement)) return false;
@@ -120,6 +152,7 @@
     }
     syncLock();
     load(d);
+    keepDialog(id);
     if (id === "mk-theme") syncTheme();
     if (id === "mk-feedback") {
       const status = $("feedback-status");
@@ -571,6 +604,9 @@
 
   syncTheme();
   syncColor();
+
+  // A reload opens the dialog of the URL again.
+  if (openDialog && !open(openDialog)) keepDialog("");
 
   // The load focus waits for no other focus: a dialog or a link that the
   // reader already chose keeps it.

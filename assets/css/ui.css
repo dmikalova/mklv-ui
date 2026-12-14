@@ -712,9 +712,11 @@ h1 {
 }
 
 /* A dialog beside the page (data-mk-beside, ui.js) shows under the header.
+   It is wider than a form dialog, because it holds help text and tables.
    The header stays over the scrim, so the reader can use the search bar
    while the dialog is open. A click on the scrim closes the dialog. */
 .mk-dialog[data-mk-beside] {
+  width: min(56rem, calc(100vw - 24px));
   position: fixed;
   inset: calc(var(--mk-top, 3.5rem) + 8px) 0 auto;
   z-index: 41;
@@ -791,6 +793,12 @@ html.mk-gutter {
 .mk-dialog-head h2 {
   margin: 0;
   font-size: 1.15rem;
+}
+
+/* The page link sits right after the title; the close button stays right. */
+.mk-dialog-page {
+  margin-right: auto;
+  margin-left: -0.5rem;
 }
 
 .mk-dialog-body {
@@ -873,19 +881,20 @@ html.mk-gutter {
 
 /* The keys of the help dialog */
 .mk-keys {
-  display: grid;
-  gap: 0.35rem;
+  border-collapse: collapse;
+  width: 100%;
 }
 
-.mk-keys div {
-  display: grid;
-  grid-template-columns: 4.5rem 1fr;
-  gap: 0.75rem;
-  align-items: baseline;
+.mk-keys td {
+  padding: 0.3rem 0.5rem;
+  border-bottom: 1px solid var(--outline-variant);
+  text-align: left;
+  vertical-align: baseline;
 }
 
-.mk-keys dd {
-  margin: 0;
+.mk-keys td:first-child {
+  width: 1%;
+  white-space: nowrap;
 }
 
 .mk-keys kbd {

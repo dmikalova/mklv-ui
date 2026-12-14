@@ -396,10 +396,16 @@ templ Dialogs(s *Site, p Page) {
 	}
 }
 
-// dialogHead is the title row of a dialog, with its close button.
-templ dialogHead(id, title string) {
+// dialogHead is the title row of a dialog, with its close button. With a
+// page, an icon link before the close button opens the text as a page.
+templ dialogHead(id, title, page string) {
 	<div class="mk-dialog-head">
 		<h2 id={ id + "-title" }>{ title }</h2>
+		if page != "" {
+			<a class="mk-icon-btn mk-dialog-page" href={ templ.SafeURL(page) } aria-label={ "Open " + title + " as a page" } title={ "Open " + title + " as a page" }>
+				@icons.External(icons.Size(16))
+			</a>
+		}
 		<button type="button" class="mk-icon-btn mk-close" data-mk-close aria-label="Close" title="Close (Esc)">
 			@icons.Close(icons.Size(16))
 		</button>
@@ -411,7 +417,7 @@ templ dialogHead(id, title string) {
 // the colors of its theme: its data-theme and data-mode select them.
 templ ThemeDialog(s *Site) {
 	<dialog id="mk-theme" class="mk-dialog mk-theme-dialog" aria-labelledby="mk-theme-title">
-		@dialogHead("mk-theme", "Theme")
+		@dialogHead("mk-theme", "Theme", "")
 		if ms := s.modes(); len(ms) > 1 {
 			<fieldset class="mk-modes">
 				<legend class="mk-sr">Mode</legend>
@@ -454,7 +460,7 @@ templ ThemeDialog(s *Site) {
 // cookie and loads the page again (assets.UI).
 templ LanguageDialog(s *Site, p Page) {
 	<dialog id="mk-lang" class="mk-dialog mk-lang-dialog" aria-labelledby="mk-lang-title" data-mk-cookie={ s.Language.CookieName() } data-mk-param={ s.Language.ParamName() } data-mk-default={ s.Language.DefaultCode() } if s.Language.Domain != "" { data-mk-domain={ s.Language.Domain } }>
-		@dialogHead("mk-lang", "Language")
+		@dialogHead("mk-lang", "Language", "")
 		<div class="mk-dialog-body mk-langs">
 			for _, l := range s.Language.Languages {
 				<button type="button" class="mk-lang" lang={ l.Code } data-mk-lang={ l.Code } aria-pressed={ pressed(l.Code == s.pageLang(p)) }>
@@ -472,7 +478,7 @@ templ LanguageDialog(s *Site, p Page) {
 // rights of others.
 templ AboutDialog(s *Site) {
 	<dialog id="mk-about" class="mk-dialog mk-about" aria-labelledby="mk-about-title">
-		@dialogHead("mk-about", "About "+s.Name)
+		@dialogHead("mk-about", "About "+s.Name, "")
 		<div class="mk-dialog-body">
 			if s.About.Intro != nil {
 				<section class="mk-about-intro">
@@ -575,7 +581,7 @@ templ helpButton(h Help) {
 // loads Src on the first open.
 templ HelpDialog(s *Site, h Help) {
 	<dialog id="mk-help" class="mk-dialog mk-help" aria-labelledby="mk-help-title" data-mk-beside?={ h.Beside }>
-		@dialogHead("mk-help", h.Title)
+		@dialogHead("mk-help", h.Title, h.Page)
 		<div class="mk-dialog-body">
 			if h.Content != nil {
 				<div class="mk-help-content">
@@ -584,26 +590,31 @@ templ HelpDialog(s *Site, h Help) {
 			} else if h.Src != "" {
 				<div class="mk-help-content" data-mk-src={ h.Src }></div>
 			}
-			if h.Page != "" {
-				<p><a href={ templ.SafeURL(h.Page) }>Open { h.Title } as a page</a></p>
-			}
 			<h3>Keys</h3>
-			<dl class="mk-keys">
-				for _, k := range s.shortcuts() {
-					<div>
-						<dt><kbd>{ k.Keys }</kbd></dt>
-						<dd>{ k.Text }</dd>
-					</div>
-				}
-			</dl>
+			@KeysTable(s)
 		</div>
 	</dialog>
+}
+
+// KeysTable is the table of the keys of the site: the standard keys and
+// Site.Shortcuts. The help dialog shows it. A help page can show it too.
+templ KeysTable(s *Site) {
+	<table class="mk-keys">
+		<tbody>
+			for _, k := range s.shortcuts() {
+				<tr>
+					<td><kbd>{ k.Keys }</kbd></td>
+					<td>{ k.Text }</td>
+				</tr>
+			}
+		</tbody>
+	</table>
 }
 
 // FeedbackDialog is the feedback form. assets.Feedback posts it.
 templ FeedbackDialog(s *Site, p Page) {
 	<dialog id="mk-feedback" class="mk-dialog mk-feedback" aria-labelledby="mk-feedback-title">
-		@dialogHead("mk-feedback", "Feedback")
+		@dialogHead("mk-feedback", "Feedback", "")
 		<form id="feedback-form" class="mk-dialog-body" { p.Feedback... }>
 			if s.FeedbackHelp != "" {
 				<p>{ s.FeedbackHelp }</p>
