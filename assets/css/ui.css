@@ -792,6 +792,96 @@ html.mk-gutter {
   padding-left: 1.25rem;
 }
 
+/* A list of rows, such as the items that a dialog manages: a line between
+   the rows, and the actions at the right end of a row. */
+.mk-list,
+.mk-dialog-body .mk-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--outline-variant);
+  border-radius: var(--mk-radius);
+}
+
+.mk-list > li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: var(--mk-row);
+  padding: 0.3rem 0.4rem 0.3rem 0.75rem;
+}
+
+.mk-list > li + li {
+  border-top: 1px solid var(--outline-variant);
+}
+
+.mk-list-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mk-list-main > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mk-list-note {
+  color: var(--on-surface-variant);
+  font-size: 0.85em;
+}
+
+/* A form on one line: the text field takes the room, and the select and
+   the button keep their width. It wraps on a narrow screen. */
+.mk-form-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mk-form-row > input {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+
+/* A smaller round icon button, for the actions of a list row. */
+.mk-icon-btn.mk-small {
+  width: 2rem;
+  height: 2rem;
+}
+
+.mk-icon-btn.mk-small svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* A number field with a step button on each side. The field grows with
+   its number. ui.js sets the width where field-sizing is not there. */
+.mk-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 100%;
+}
+
+.mk-stepper input {
+  field-sizing: content;
+  min-width: 3.5rem;
+  max-width: 100%;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+}
+
+.mk-stepper input::-webkit-inner-spin-button,
+.mk-stepper input::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+}
+
 /* The paragraphs of a site's text in a dialog have a gap between them. */
 .mk-dialog-body section > p + p,
 .mk-dialog-body section > p + ul,

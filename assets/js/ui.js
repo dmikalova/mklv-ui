@@ -609,5 +609,19 @@
     first.setSelectionRange?.(first.value.length, first.value.length);
   }
 
+  // A stepper field grows with its number. A browser with field-sizing
+  // does it in CSS.
+  if (!CSS.supports?.("field-sizing", "content")) {
+    const fit = (el) => {
+      el.style.width = `calc(${Math.max(el.value.length, 2) + 1}ch + 1.5rem)`;
+    };
+    document.addEventListener("input", (e) => {
+      if (e.target.matches?.(".mk-stepper input")) fit(e.target);
+    });
+    const fitAll = () => document.querySelectorAll(".mk-stepper input").forEach(fit);
+    fitAll();
+    new MutationObserver(fitAll).observe(document.body, { childList: true, subtree: true });
+  }
+
   globalThis.mklvUI = { open, close, keys, toast };
 })();

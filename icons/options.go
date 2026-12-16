@@ -86,6 +86,8 @@ var All = map[string]Icon{
 	"language":      Language,
 	"menu":          Menu,
 	"minus":         Minus,
+	"edit":          Edit,
+	"gear":          Gear,
 	"palette":       Palette,
 	"person":        Person,
 	"plus":          Plus,
@@ -95,5 +97,6 @@ var All = map[string]Icon{
 	"share":         Share,
 	"shield":        Shield,
 	"shuffle":       Shuffle,
+	"trash":         Trash,
 	"today":         Today,
 }

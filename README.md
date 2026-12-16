@@ -777,6 +777,16 @@ The dialogs are native `<dialog>` elements. `ui.js` opens them.
 
 A click on a theme tile applies the theme at once. The dialog stays open.
 
+### The form parts
+
+| Class          | Use                                                                        |
+| -------------- | -------------------------------------------------------------------------- |
+| `mk-list`      | A list of rows with a line between them, such as the items of a dialog.    |
+| `mk-list-main` | The text of a row: a name, and an `mk-list-note` under it.                 |
+| `mk-form-row`  | A text field, a select and a button on one line. It wraps when narrow.     |
+| `mk-small`     | With `mk-icon-btn`, a smaller round button for the actions of a row.       |
+| `mk-stepper`   | A number field between a minus and a plus button. It grows with its value. |
+
 ### The keys
 
 `ui.js` sets the standard keys. They do nothing while the reader types in a
