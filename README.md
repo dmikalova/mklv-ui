@@ -786,6 +786,7 @@ A click on a theme tile applies the theme at once. The dialog stays open.
 | `mk-form-row`  | A text field, a select and a button on one line. It wraps when narrow.     |
 | `mk-small`     | With `mk-icon-btn`, a smaller round button for the actions of a row.       |
 | `mk-stepper`   | A number field between a minus and a plus button. It grows with its value. |
+| `mk-float`     | A field and its `label` after it: the label sits on the top border.        |
 
 ### The keys
 

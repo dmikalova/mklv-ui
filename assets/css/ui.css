@@ -842,9 +842,13 @@ html.mk-gutter {
   gap: 0.5rem;
 }
 
-.mk-form-row > input {
+.mk-form-row > :is(input, .mk-float) {
   flex: 1 1 10rem;
   min-width: 0;
+}
+
+.mk-form-row > .mk-float {
+  margin-top: 0;
 }
 
 /* A smaller round icon button, for the actions of a list row. */
@@ -880,6 +884,74 @@ html.mk-gutter {
 .mk-stepper input::-webkit-outer-spin-button {
   margin: 0;
   appearance: none;
+}
+
+/* A field with its label on its top border, as in an outlined field of
+   Material Design. The field takes the whole line. An empty text field
+   shows the label inside, as a placeholder, until it has the focus: give
+   the field placeholder=" ". The label is half the page color and half
+   the field color, so it cuts the border. Set --mk-float-bg on a part
+   with another background. */
+.mk-float {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  margin-top: 0.4rem;
+}
+
+.mk-float > :is(input, textarea, .mk-stepper) {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+}
+
+.mk-float > label {
+  position: absolute;
+  top: 0;
+  left: 0.5rem;
+  max-width: calc(100% - 1rem);
+  overflow: hidden;
+  padding: 0 0.25rem;
+  background: linear-gradient(
+    var(--mk-float-bg, var(--surface)) 50%,
+    var(--surface-container-high) 50%
+  );
+  color: var(--on-surface-variant);
+  font-size: 0.75rem;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transform: translateY(-50%);
+  pointer-events: none;
+  transition:
+    top 0.15s,
+    font-size 0.15s;
+}
+
+.mk-float > :is(input, textarea):focus + label {
+  color: var(--primary);
+}
+
+.mk-float > :is(input, textarea):placeholder-shown:not(:focus) + label {
+  top: 1.125rem;
+  font-size: 1rem;
+  background: transparent;
+}
+
+/* In a stepper, the label sits on the number field, after the minus. */
+.mk-float > .mk-stepper input {
+  flex: 1;
+}
+
+.mk-float > .mk-stepper + label {
+  left: calc(2rem + 0.35rem + 0.5rem);
+  max-width: calc(100% - 2 * (2rem + 0.35rem) - 1rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-float > label {
+    transition: none;
+  }
 }
 
 /* The paragraphs of a site's text in a dialog have a gap between them. */
