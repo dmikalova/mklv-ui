@@ -30,12 +30,18 @@
 //   or touch click opened the dialog: no focus ring shows then.
 // - "mklv:open" of ui.js (a dialog of the frame) hides the peek and closes
 //   the dialog.
+// - A trigger with data-mk-peek-link="<name>" puts the name in the URL
+//   (?card=<name>) while its view is open, with replaceState, so a copy of
+//   the URL opens the same view and a reload keeps it. The page opens the
+//   view of the ?card= name when it loads.
 // - globalThis.mklvPeek.open(source, trigger) opens the dialog from a site
 //   script, and globalThis.mklvPeek.hide() hides the peek.
 (() => {
   "use strict";
 
   const TRIGGER = "[data-mk-peek]";
+  // LINK is the URL param of the open view of a trigger with a link name.
+  const LINK = "card";
   // pressTime is the length of a long press in ms, and slop how far in px a
   // finger can move in it.
   const pressTime = 450;
@@ -325,6 +331,7 @@
       // The close event comes later than close(). A view that opened in
       // between stays.
       if (dlg.open) return;
+      setLink("");
       body.replaceChildren();
       opener = null;
       openSrc = "";
@@ -396,6 +403,24 @@
     return true;
   };
 
+  // setLink puts the link name of the open view in the URL, or takes it
+  // out. It keeps the other params and the history.
+  const setLink = (name) => {
+    const u = new URL(location.href);
+    if ((u.searchParams.get(LINK) || "") === name) return;
+    if (name) u.searchParams.set(LINK, name);
+    else u.searchParams.delete(LINK);
+    history.replaceState(history.state, "", u);
+  };
+
+  // openLinked opens the view that the URL names, once the page loads.
+  const openLinked = () => {
+    const name = new URL(location.href).searchParams.get(LINK);
+    if (!name) return;
+    const el = [...document.querySelectorAll(TRIGGER)].find((t) => t.dataset.mkPeekLink === name);
+    if (el) open(source(el), el);
+  };
+
   const open = async (src, el) => {
     hide();
     const card = await load(src, el);
@@ -419,6 +444,7 @@
     d.querySelector(".mk-peek-body").replaceChildren(card);
     opener = el || null;
     openSrc = src;
+    setLink(el?.dataset.mkPeekLink || "");
     updateSteps();
     if (!d.open) d.show();
     card.querySelector(".mk-card-close")?.focus({ preventScroll: true });
@@ -529,6 +555,12 @@
     hide();
     if (dialogOpen()) dlg.close();
   });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", openLinked, { once: true });
+  } else {
+    openLinked();
+  }
 
   globalThis.mklvPeek = {
     open: (src, el) => open(src, el),

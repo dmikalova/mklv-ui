@@ -976,6 +976,8 @@ renders.
 | `data-mk-peek-touch` | The touch gesture: `press` (the default), `tap` or `none`   |
 | `data-mk-peek-group` | On a container: the dialog steps through the triggers in it |
 |                      | by screen row; the value `document` keeps the HTML order    |
+| `data-mk-peek-link`  | A link name: the URL has `?card=<name>` while the dialog    |
+|                      | shows the view, and the page opens it when it loads         |
 
 | Section   | Use                                                         |
 | --------- | ----------------------------------------------------------- |
