@@ -257,13 +257,24 @@
 
 .mk-peek .mk-card-close,
 .mk-peek .mk-card-links,
-.mk-peek .mk-card-more,
-.mk-peek .mk-card-below {
+.mk-peek .mk-card-more {
   display: none;
 }
 
+/* A hover cannot open a fold, so the parts below the picture show only the
+   headings of their folds, such as the count of the rulings. */
 .mk-peek .mk-card:has(> .mk-card-below) {
-  display: flex;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  gap: 0.6rem 0.9rem;
+}
+
+.mk-peek .mk-card-below > :not(details),
+.mk-peek .mk-card-below details > :not(summary) {
+  display: none;
+}
+
+.mk-peek .mk-card:has(> .mk-card-below) .mk-card-image img {
+  max-height: calc(100dvh - var(--mk-top, 0px) - 96px);
 }
 
 /* A view with the image only, or a view without sections on a narrow
