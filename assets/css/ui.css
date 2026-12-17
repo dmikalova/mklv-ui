@@ -1013,11 +1013,16 @@ html.mk-gutter {
   width: 100%;
 }
 
+.mk-keys th,
 .mk-keys td {
   padding: 0.3rem 0.5rem;
   border-bottom: 1px solid var(--outline-variant);
   text-align: left;
   vertical-align: baseline;
+}
+
+.mk-keys th {
+  font-weight: 600;
 }
 
 .mk-keys td:first-child {

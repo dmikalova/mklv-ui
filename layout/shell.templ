@@ -605,6 +605,12 @@ templ HelpDialog(s *Site, h Help) {
 // Site.Shortcuts. The help dialog shows it. A help page can show it too.
 templ KeysTable(s *Site) {
 	<table class="mk-keys">
+		<thead>
+			<tr>
+				<th>Key</th>
+				<th>Action</th>
+			</tr>
+		</thead>
 		<tbody>
 			for _, k := range s.shortcuts() {
 				<tr>
