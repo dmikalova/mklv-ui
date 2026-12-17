@@ -1040,6 +1040,11 @@ html.mk-gutter {
   text-align: center;
 }
 
+/* A key with another key that does the same is a second box. */
+.mk-keys kbd + kbd {
+  margin-left: 0.35rem;
+}
+
 /* The feedback dialog */
 .mk-feedback textarea {
   width: 100%;

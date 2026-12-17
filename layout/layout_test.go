@@ -839,3 +839,23 @@ func TestNoHelp(t *testing.T) {
 		}
 	}
 }
+
+// TestHelpKeys checks that keys that do the same show in their own boxes,
+// and that a help text with its own keys gets no Keys section.
+func TestHelpKeys(t *testing.T) {
+	t.Parallel()
+
+	s := testSite(t)
+	s.Shortcuts = []layout.Shortcut{{Keys: "Tab, Enter", Text: "Take the suggestion"}}
+
+	html := render(t, layout.Dialogs(s, testPage()))
+	contains(t, html, "<h3>Keys</h3>", "<kbd>Tab</kbd><kbd>Enter</kbd>")
+
+	s.Help.OwnKeys = true
+	if html := render(t, layout.Dialogs(s, testPage())); strings.Contains(html, "mk-keys") {
+		t.Error("the help with its own keys has a Keys section")
+	}
+
+	html = render(t, layout.KeysTable(s))
+	contains(t, html, `<table class="mk-keys">`, "<kbd>Tab</kbd>")
+}

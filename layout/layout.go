@@ -188,11 +188,15 @@ type HeadingFont struct {
 	Preload bool
 }
 
-// Shortcut is one key of the Help dialog.
+// Shortcut is one key of the Help dialog. Keys with ", " between them do
+// the same, and each shows in its own key box.
 type Shortcut struct {
 	Keys string
 	Text string
 }
+
+// keys returns the keys of the shortcut, one for each key box.
+func (k Shortcut) keys() []string { return strings.Split(k.Keys, ", ") }
 
 // Page is what one page adds to the frame.
 type Page struct {
@@ -414,6 +418,9 @@ type Help struct {
 	// after a scroll down. The dialog shows under the header, and the header
 	// stays in use, so the reader can change the query and read the help.
 	Beside bool
+	// OwnKeys reports that the help text shows the keys itself, with
+	// KeysTable under its own heading. The dialog then adds no Keys section.
+	OwnKeys bool
 }
 
 // has reports whether the help has a text. A site or a page without one has

@@ -595,8 +595,10 @@ templ HelpDialog(s *Site, h Help) {
 			} else if h.Src != "" {
 				<div class="mk-help-content" data-mk-src={ h.Src }></div>
 			}
-			<h3>Keys</h3>
-			@KeysTable(s)
+			if !h.OwnKeys {
+				<h3>Keys</h3>
+				@KeysTable(s)
+			}
 		</div>
 	</dialog>
 }
@@ -614,7 +616,11 @@ templ KeysTable(s *Site) {
 		<tbody>
 			for _, k := range s.shortcuts() {
 				<tr>
-					<td><kbd>{ k.Keys }</kbd></td>
+					<td>
+						for _, key := range k.keys() {
+							<kbd>{ key }</kbd>
+						}
+					</td>
 					<td>{ k.Text }</td>
 				</tr>
 			}
