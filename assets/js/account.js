@@ -11,6 +11,17 @@
 // still from page to page.
 // With a hint cookie (data-hint), a reader without the cookie is signed out:
 // the script does not ask the service, so the page sends it no request.
+//
+// The settings of a signed-in reader (Me answers them in "settings") follow
+// the reader to each browser:
+// - globalThis.mklvAccount.settings is null until the answer, then the
+//   settings of the reader, or {} for a reader who is signed out.
+// - The document gets the event "mklv:account" with the settings when they
+//   are known.
+// - globalThis.mklvAccount.save(key, value) saves a setting of a signed-in
+//   reader with a PUT to Me + "/settings". It does nothing for another reader.
+// - A saved theme and mode replace the theme of the browser, and a change of
+//   the theme pickers is saved.
 (() => {
   "use strict";
 
@@ -71,6 +82,44 @@
     };
   };
 
+  let signedInNow = false;
+  const account = { settings: null, save: () => {} };
+  globalThis.mklvAccount = account;
+
+  account.save = (key, value) => {
+    if (!signedInNow || !account.settings) return;
+    if ((account.settings[key] || "") === value) return;
+    if (value) account.settings[key] = value;
+    else delete account.settings[key];
+    fetch(me + "/settings", {
+      method: "PUT",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ key, value }),
+    }).catch(() => {
+      // The browser keeps its own choice; the next change saves again.
+    });
+  };
+
+  // settled tells the page the settings, and applies the saved theme.
+  const settled = (settings) => {
+    account.settings = settings;
+    const theme = globalThis.mklvTheme;
+    if (theme) {
+      if (settings.theme && settings.theme !== theme.get()) theme.set(settings.theme);
+      if (settings.mode && settings.mode !== theme.getMode()) theme.setMode(settings.mode);
+    }
+    document.dispatchEvent(new CustomEvent("mklv:account", { detail: { settings } }));
+  };
+
+  // A change of a picker is the choice of the reader, so it is saved. The
+  // theme script sets the cookie first.
+  document.addEventListener("change", (e) => {
+    const el = e.target;
+    if (el.matches?.("select[data-theme-picker]")) account.save("theme", el.value);
+    if (el.matches?.("select[data-mode-picker]")) account.save("mode", el.value);
+  });
+
   // same reports whether two states look the same in the header and menu.
   const same = (a, b) =>
     ["in", "name", "image", "style", "admin", "account"].every((k) => (a || {})[k] === (b || {})[k]) &&
@@ -113,7 +162,10 @@
   (async () => {
     // A state from the server of the site comes from the session cookie, so
     // the service can still set a missing hint.
-    if (!hinted() && !cache.shown()?.in) return signedOut();
+    if (!hinted() && !cache.shown()?.in) {
+      signedOut();
+      return settled({});
+    }
     let r;
     try {
       r = await ask();
@@ -125,15 +177,28 @@
         }
       }
     } catch {
-      return unknown();
+      unknown();
+      return settled({});
     }
     if (r.status === 401) dropHint();
-    if (r.status === 401 || r.status === 403) return signedOut();
-    if (!r.ok) return unknown();
+    if (r.status === 401 || r.status === 403) {
+      signedOut();
+      return settled({});
+    }
+    if (!r.ok) {
+      unknown();
+      return settled({});
+    }
+    let data;
     try {
-      signedIn(stateOf(await r.json()));
+      data = await r.json();
+      signedIn(stateOf(data));
     } catch {
       unknown();
+      return settled({});
     }
+    signedInNow = true;
+    const s = data.settings;
+    settled(s && typeof s === "object" ? { ...s } : {});
   })();
 })();

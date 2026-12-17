@@ -18,6 +18,8 @@ type accountPage struct {
 	cookie  string
 	answers []string
 	server  string
+	// after runs on the page after the script and its promises.
+	after string
 }
 
 // accountRun is what account.js did on the page.
@@ -25,6 +27,12 @@ type accountRun struct {
 	Fetches []string `json:"fetches"`
 	Cookies []string `json:"cookies"`
 	Applied []string `json:"applied"`
+	// Events are the settings of each "mklv:account" event, as JSON.
+	Events []string `json:"events"`
+	// Themes are the calls of the theme script: "theme:x" and "mode:x".
+	Themes []string `json:"themes"`
+	// Bodies are the bodies of the fetches that have one.
+	Bodies []string `json:"bodies"`
 }
 
 // runAccount runs account.js on a fake page on decks.example.com and waits
@@ -34,7 +42,15 @@ func runAccount(t *testing.T, p accountPage) accountRun {
 
 	setup := `
 var answers = ` + jsonOf(t, p.answers) + `;
-var run = { fetches: [], cookies: [], applied: [] };
+var run = { fetches: [], cookies: [], applied: [], events: [], themes: [], bodies: [] };
+var listeners = {};
+function CustomEvent(type, init) { this.type = type; this.detail = init && init.detail; }
+globalThis.mklvTheme = {
+  get: function () { return "default"; },
+  getMode: function () { return "system"; },
+  set: function (n) { run.themes.push("theme:" + n); },
+  setMode: function (m) { run.themes.push("mode:" + m); },
+};
 var location = { hostname: "decks.example.com", protocol: "https:", href: "https://decks.example.com/" };
 var item = { dataset: { me: "https://login.example.com/api/me", refresh: "https://login.example.com/refresh" } };
 if (` + jsonOf(t, p.hint) + `) item.dataset.hint = ` + jsonOf(t, p.hint) + `;
@@ -42,6 +58,11 @@ var document = {
   get cookie() { return ` + jsonOf(t, p.cookie) + `; },
   set cookie(v) { run.cookies.push(v); },
   querySelector: function (s) { return s === "[data-mk-account]" ? item : null; },
+  addEventListener: function (type, fn) { (listeners[type] = listeners[type] || []).push(fn); },
+  dispatchEvent: function (e) {
+    if (e.type === "mklv:account") run.events.push(JSON.stringify(e.detail.settings));
+    (listeners[e.type] || []).forEach(function (fn) { fn(e); });
+  },
 };
 var shown = ` + p.server + `;
 var window = { mkAccount: {
@@ -51,8 +72,9 @@ var window = { mkAccount: {
   clear: function () {},
   shown: function () { return shown; },
 } };
-function fetch(url) {
+function fetch(url, init) {
   run.fetches.push(url);
+  if (init && init.body) run.bodies.push(init.method + " " + init.body);
   var a = JSON.parse(answers.shift() || '{"status":503}');
   return Promise.resolve({
     status: a.status,
@@ -69,6 +91,12 @@ function fetch(url) {
 
 	if _, err := vm.RunString(read(t, assets.Account)); err != nil {
 		t.Fatal(err)
+	}
+
+	if p.after != "" {
+		if _, err := vm.RunString(p.after); err != nil {
+			t.Fatal(err)
+		}
 	}
 
 	out, err := vm.RunString(`JSON.stringify(run)`)
@@ -202,5 +230,51 @@ func TestAccountScriptHint(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// TestAccountScriptSettings checks that account.js tells the page the
+// settings of the reader, applies a saved theme, and saves a setting of a
+// signed-in reader only.
+func TestAccountScriptSettings(t *testing.T) {
+	t.Parallel()
+
+	in := runAccount(t, accountPage{
+		answers: []string{
+			`{"status":200,"body":{"user":{"name":"Ann"},` +
+				`"settings":{"theme":"dis","mode":"dark","gallery.intro":"seen"}}}`,
+			`{"status":200,"body":{}}`,
+		},
+		server: "null",
+		after: `globalThis.mklvAccount.save("gallery.intro", "seen");
+globalThis.mklvAccount.save("gallery.intro", "always");`,
+	})
+
+	if !slices.Equal(in.Themes, []string{"theme:dis", "mode:dark"}) {
+		t.Errorf("themes %v", in.Themes)
+	}
+
+	if len(in.Events) != 1 || !strings.Contains(in.Events[0], `"theme":"dis"`) {
+		t.Errorf("events %v", in.Events)
+	}
+
+	// The same value is not saved again; a new one is.
+	want := []string{`PUT {"key":"gallery.intro","value":"always"}`}
+	if !slices.Equal(in.Bodies, want) {
+		t.Errorf("bodies %v, want %v", in.Bodies, want)
+	}
+
+	if in.Fetches[len(in.Fetches)-1] != "https://login.example.com/api/me/settings" {
+		t.Errorf("fetches %v", in.Fetches)
+	}
+
+	out := runAccount(t, accountPage{
+		answers: []string{meOut},
+		server:  "null",
+		after:   `globalThis.mklvAccount.save("gallery.intro", "always");`,
+	})
+
+	if !slices.Equal(out.Events, []string{"{}"}) || len(out.Bodies) != 0 || len(out.Themes) != 0 {
+		t.Errorf("signed out: events %v, bodies %v, themes %v", out.Events, out.Bodies, out.Themes)
 	}
 }
