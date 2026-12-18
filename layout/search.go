@@ -69,10 +69,13 @@ func (b Bar) action() string {
 	return "/"
 }
 
-// standardAttrs are the attributes that SearchBar sets on the field.
+// standardAttrs are the attributes that SearchBar sets on the field. The
+// field is a searchbox, so it drops the combobox role and aria-expanded of
+// complete.Box.Attrs: a searchbox does not allow aria-expanded.
 var standardAttrs = []string{
 	"id", "name", "type", "value", "placeholder", "autocomplete", "autocapitalize",
 	"spellcheck", "enterkeyhint", "aria-label", "data-mk-search", "data-mk-focus",
+	"role", "aria-expanded",
 }
 
 // inputAttrs are the attributes of Input without the standard ones.

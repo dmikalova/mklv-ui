@@ -297,13 +297,21 @@
   // The state of the open list. One list is open at a time.
   let state = null;
 
+  // Only a combobox allows aria-expanded. The search bar field is a
+  // searchbox, so it does not get it.
+  const setExpanded = (input, open) => {
+    if (input?.getAttribute("role") === "combobox") {
+      input.setAttribute("aria-expanded", String(open));
+    }
+  };
+
   const close = (input) => {
     const ul = input && listOf(input);
     if (ul) {
       ul.hidden = true;
       ul.replaceChildren();
     }
-    input?.setAttribute("aria-expanded", "false");
+    setExpanded(input, false);
     input?.removeAttribute("aria-activedescendant");
     state = null;
   };
@@ -342,7 +350,7 @@
       }),
     );
     ul.hidden = false;
-    input.setAttribute("aria-expanded", "true");
+    setExpanded(input, true);
     if (state.at >= 0) {
       input.setAttribute("aria-activedescendant", `${ul.id}-${state.at}`);
       ul.children[state.at]?.scrollIntoView({ block: "nearest" });

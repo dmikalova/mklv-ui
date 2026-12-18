@@ -91,9 +91,14 @@
 }
 
 /* A value with no results is dim, so the values that narrow the results
-   stand out. */
-.mk-facet-values a.zero {
+   stand out. Only the bar fades: the text keeps a 4.5:1 contrast in the
+   variant color. */
+.mk-facet-values a.zero .mk-facet-bar {
   opacity: 0.55;
+}
+
+.mk-facet-values a.zero .mk-facet-n {
+  color: var(--on-surface-variant);
 }
 
 .mk-facet-values a.zero .mk-facet-label {

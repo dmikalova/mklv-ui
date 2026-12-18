@@ -105,3 +105,18 @@ func TestSkipLink(t *testing.T) {
 	html = render(t, layout.Shell(s, layout.Page{Results: "grid"}))
 	contains(t, html, `<a class="mk-skip" href="#grid">Skip to results</a>`)
 }
+
+// TestSearchBarCompleteAttrs checks that the field keeps one role, the
+// searchbox, and no aria-expanded from the completion attributes: a
+// searchbox does not allow aria-expanded.
+func TestSearchBarCompleteAttrs(t *testing.T) {
+	t.Parallel()
+
+	html := render(t, layout.SearchBar(layout.Bar{Input: templ.Attributes{
+		"role": "combobox", "aria-expanded": "false", "aria-controls": "q-ac",
+	}}))
+	if strings.Contains(html, "combobox") || strings.Contains(html, "aria-expanded") ||
+		!strings.Contains(html, `aria-controls="q-ac"`) {
+		t.Errorf("field attributes: %s", html)
+	}
+}
