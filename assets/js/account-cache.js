@@ -21,7 +21,9 @@
   const label = item.querySelector(".mk-account-label");
   const burger = button.querySelector(".mk-burger");
   const avatar = button.querySelector(".mk-avatar");
-  const img = avatar?.querySelector("img");
+  // The server leaves out the img of a reader without an avatar: an img
+  // without a src is not valid HTML. show makes it when it has an image.
+  let img = avatar?.querySelector("img");
   const person = button.querySelector(".mk-person");
 
   // shown is the state that the page shows now: from the server, from the
@@ -97,6 +99,13 @@
     button.title = name;
     button.setAttribute("aria-label", "Menu: " + name);
     burger.hidden = true;
+    if (avatar && !img && st.image) {
+      img = document.createElement("img");
+      img.alt = "";
+      img.width = 36;
+      img.height = 36;
+      avatar.append(img);
+    }
     if (img && st.image) {
       if (img.getAttribute("src") !== st.image) img.src = st.image;
       img.style.cssText = st.style || "";
