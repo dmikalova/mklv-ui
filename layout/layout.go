@@ -301,9 +301,9 @@ type OG struct {
 	// Image is the absolute URL of the preview image, or "".
 	Image string
 	// ImageType is the MIME type of the image. The default is "image/jpeg".
+	// The preview has no og:image:alt: Discord shows the alt text over the
+	// image.
 	ImageType string
-	// ImageAlt describes the image.
-	ImageAlt string
 	// ImageWidth and ImageHeight default to 1200 and 630.
 	ImageWidth  int
 	ImageHeight int

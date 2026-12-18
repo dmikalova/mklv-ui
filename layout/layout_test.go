@@ -110,7 +110,7 @@ func testPage() layout.Page {
 	return layout.Page{
 		Title:  "Search examples",
 		Path:   "/syntax",
-		OG:     layout.OG{Image: "https://gallery.keyforge.cards/og.jpg", ImageAlt: "Cards"},
+		OG:     layout.OG{Image: "https://gallery.keyforge.cards/og.jpg"},
 		Body:   templ.Attributes{"data-signals": `{"q":""}`},
 		Middle: templ.Raw(`<form id="bar"><input data-mk-search></form>`),
 		Wide:   true,
@@ -165,6 +165,11 @@ func TestShellHead(t *testing.T) {
 
 	if strings.Contains(html, "mklvTZ") {
 		t.Error("a site without TZ loads tz.js")
+	}
+
+	// Discord shows the alt text over the preview image.
+	if strings.Contains(html, "image:alt") {
+		t.Error("the page has an image alt text for the link preview")
 	}
 }
 
