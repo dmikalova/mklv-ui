@@ -143,3 +143,13 @@ func TestToast(t *testing.T) {
 		}
 	}
 }
+
+// TestLockAtStart pins the sync of the scroll lock at the start, so a dialog
+// beside the page that is open in the HTML gets the scrim and the lock.
+func TestLockAtStart(t *testing.T) {
+	js := read(t, assets.UI)
+
+	if want := "syncTheme();\n  syncColor();\n  syncLock();\n"; !strings.Contains(js, want) {
+		t.Errorf("ui.js does not sync the lock at the start: no %q", want)
+	}
+}
