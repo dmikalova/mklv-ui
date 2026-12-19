@@ -31,7 +31,9 @@
 //   document, with the dialog id in detail.id.
 // - A dialog with data-mk-beside opens beside the page, not as a modal: it
 //   shows under the header, and the header stays in use. Esc or a click
-//   outside the dialog and the header closes it.
+//   outside the dialog and the header closes it. A dialog beside the page
+//   that is open in the HTML gets the scrim and the lock when the script
+//   starts.
 // - While a modal is open, the page under it does not scroll. A modal is a
 //   dialog of showModal, an open dialog with data-mk-beside, or an element
 //   with aria-modal="true" that shows (an open popover, or a visible
@@ -593,6 +595,7 @@
 
   syncTheme();
   syncColor();
+  syncLock();
 
   // A reload opens the dialog of the URL again.
   if (openDialog && !open(openDialog)) keepDialog("");
