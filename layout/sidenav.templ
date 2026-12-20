@@ -1,0 +1,36 @@
+package layout
+
+// WithSideNav shows the content right of a side navigation. The navigation
+// stays in view as the page scrolls. On a narrow screen it is a block of
+// links above the content.
+templ WithSideNav(n SideNav) {
+	<div class="mk-sidenav-layout">
+		<nav class="mk-sidenav" aria-label={ n.Label }>
+			@sideNavLinks(n.Links)
+		</nav>
+		<div class="mk-sidenav-main">
+			{ children... }
+		</div>
+	</div>
+}
+
+templ sideNavLinks(links []NavLink) {
+	<ul>
+		for _, l := range links {
+			<li>
+				@sideNavLink(l)
+				if len(l.Children) > 0 {
+					@sideNavLinks(l.Children)
+				}
+			</li>
+		}
+	</ul>
+}
+
+templ sideNavLink(l NavLink) {
+	if l.External {
+		<a href={ templ.SafeURL(l.Href) } rel="noopener" target="_blank"><span class="mk-sidenav-label">{ l.Label }</span><span aria-hidden="true">↗</span><span class="mk-sr">{ " (opens in a new tab)" }</span></a>
+	} else {
+		<a href={ templ.SafeURL(l.Href) } { currentPage(l.Current)... }><span class="mk-sidenav-label">{ l.Label }</span>@badge(l.Badge)</a>
+	}
+}

@@ -1616,3 +1616,144 @@ a.mk-day:hover {
 .mk-tabs-sub .mk-tab {
   min-height: 2.25rem;
 }
+
+/* The side navigation of WithSideNav: the pages of a tool left of the
+   content. --mk-sidenav-max is the width of the whole layout. */
+.mk-sidenav-layout {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  gap: 1.5rem;
+  width: 100%;
+  max-width: var(--mk-sidenav-max, 80rem);
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.mk-sidenav {
+  position: sticky;
+  top: calc(var(--mk-top, 3.5rem) + 1rem);
+  align-self: start;
+  max-height: calc(100dvh - var(--mk-top, 3.5rem) - 2rem);
+  margin-top: 1.5rem;
+  overflow-y: auto;
+}
+
+.mk-sidenav ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mk-sidenav li + li {
+  margin-top: 2px;
+}
+
+.mk-sidenav a {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 0.5rem;
+  color: var(--on-surface-variant);
+  font-weight: 500;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.mk-sidenav a:hover {
+  background: color-mix(in srgb, var(--on-surface) 6%, transparent);
+  color: var(--on-surface);
+}
+
+.mk-sidenav a:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+.mk-sidenav a[aria-current="page"] {
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
+  font-weight: 600;
+}
+
+.mk-sidenav-label {
+  flex: 1;
+}
+
+.mk-sidenav-badge {
+  min-width: 1.5rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.5rem;
+  text-align: center;
+}
+
+/* The pages under a link: a smaller list with a line at the left. */
+.mk-sidenav ul ul {
+  margin: 2px 0 0.25rem 0.75rem;
+  padding-left: 0.5rem;
+  border-left: 1px solid var(--outline-variant);
+  font-size: 0.9rem;
+}
+
+.mk-sidenav ul ul a {
+  min-height: 2rem;
+}
+
+.mk-sidenav-main {
+  min-width: 0;
+}
+
+/* On a narrow screen the links wrap as chips above the content, and the
+   pages under a link take a row of their own. */
+@media (max-width: 860px) {
+  .mk-sidenav-layout {
+    display: block;
+    padding: 0;
+  }
+
+  .mk-sidenav {
+    position: static;
+    max-height: none;
+    margin: 0;
+    padding: 0.75rem 1rem 0;
+    overflow: visible;
+  }
+
+  .mk-sidenav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+  }
+
+  .mk-sidenav li {
+    display: contents;
+  }
+
+  .mk-sidenav li + li {
+    margin-top: 0;
+  }
+
+  .mk-sidenav a {
+    min-height: 2rem;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--outline-variant);
+    border-radius: 999px;
+  }
+
+  .mk-sidenav a[aria-current="page"] {
+    border-color: transparent;
+  }
+
+  .mk-sidenav ul ul {
+    flex-basis: 100%;
+    margin: 0;
+    padding: 0.25rem 0 0;
+    border: 0;
+  }
+}
