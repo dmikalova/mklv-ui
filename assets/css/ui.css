@@ -1795,3 +1795,47 @@ a.mk-day:hover {
     padding-top: 0.5rem;
   }
 }
+
+/* diffview.Panes: the old and the new side of a change, side by side. */
+.mk-diff {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: 0.5rem;
+}
+
+.mk-diff-title {
+  margin: 0 0 0.25rem;
+  font-size: 0.875rem;
+}
+
+.mk-diff-pane pre {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--mk-radius);
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+  font-family: ui-monospace, monospace;
+  font-size: 0.8rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.mk-diff-del pre {
+  background: color-mix(in srgb, var(--error-container) 35%, transparent);
+}
+
+.mk-diff-ins pre {
+  background: color-mix(in srgb, var(--primary-container) 35%, transparent);
+}
+
+.mk-diff-del mark {
+  background: var(--error-container);
+  color: var(--on-error-container);
+  font-weight: 600;
+}
+
+.mk-diff-ins mark {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  font-weight: 600;
+}

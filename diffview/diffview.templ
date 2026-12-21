@@ -1,0 +1,31 @@
+package diffview
+
+// Panes shows the old and the new side of a change. Each side shows the
+// same parts and its own parts, with its own parts marked.
+templ Panes(old, cur Side, parts []Part) {
+	<div class="mk-diff">
+		if !old.Hide {
+			@pane(old, parts, Delete, cur)
+		}
+		if !cur.Hide {
+			@pane(cur, parts, Insert, old)
+		}
+	</div>
+}
+
+templ pane(s Side, parts []Part, op Op, other Side) {
+	<div class={ paneClass(parts, op, other) }>
+		if s.Title != "" {
+			<h3 class="mk-diff-title">{ s.Title }</h3>
+		}
+		<pre>
+			for _, p := range parts {
+				if p.Op == Same {
+					{ p.Text }
+				} else if p.Op == op {
+					<mark>{ p.Text }</mark>
+				}
+			}
+		</pre>
+	</div>
+}
