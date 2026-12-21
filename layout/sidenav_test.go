@@ -19,7 +19,8 @@ func TestWithSideNav(t *testing.T) {
 			{Href: "/doc/edit", Label: "Edit", Current: true},
 		}},
 		{Href: "https://x.test", Label: "Out", External: true},
-	}}
+	}, Groups: [][]NavLink{{{Href: "/more", Label: "More"}}},
+		Footer: []NavLink{{Href: "/settings", Label: "Settings", Icon: "gear"}}}
 
 	ctx := templ.WithChildren(context.Background(), templ.Raw("<p>body</p>"))
 	if err := WithSideNav(nav).Render(ctx, &b); err != nil {
@@ -35,6 +36,9 @@ func TestWithSideNav(t *testing.T) {
 		`target="_blank"><span class="mk-sidenav-label">Out</span>`,
 		`(opens in a new tab)`,
 		`<div class="mk-sidenav-main"><p>body</p></div>`,
+		`<hr class="mk-sidenav-rule"><ul><li><a href="/more">`,
+		`<div class="mk-sidenav-foot"><ul><li><a href="/settings"><svg`,
+		`<span class="mk-sidenav-label">Settings</span>`,
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("no %q in %s", want, got)

@@ -1,6 +1,10 @@
 package layout
 
-import "github.com/a-h/templ"
+import (
+	"github.com/a-h/templ"
+
+	"github.com/dmikalova/mklv-ui/icons"
+)
 
 // NavLink is one link of a side navigation: a page of the site, with the
 // pages under it.
@@ -14,9 +18,11 @@ type NavLink struct {
 	External bool
 	// Badge is a short count after the label, such as "3" for an inbox.
 	Badge string
-	// Children are the pages under the link. Give them only when the
-	// reader is in that part of the site.
+	// Children are the pages under the link.
 	Children []NavLink
+	// Icon is the name of an icon of package icons, such as "gear", that
+	// shows before the label, or "".
+	Icon string
 }
 
 // SideNav is the navigation of a tool in a column left of the content, such
@@ -26,6 +32,20 @@ type SideNav struct {
 	// pages".
 	Label string
 	Links []NavLink
+	// Groups are more lists of links after Links, each after a line.
+	Groups [][]NavLink
+	// Footer are the links at the bottom of the navigation, such as a
+	// settings page.
+	Footer []NavLink
+}
+
+// navIcon is the icon of a link, or nothing.
+func navIcon(name string) templ.Component {
+	if f, ok := icons.All[name]; ok {
+		return f()
+	}
+
+	return templ.NopComponent
 }
 
 // currentPage marks the link of the current page for a screen reader.

@@ -1709,6 +1709,31 @@ a.mk-day:hover {
   min-width: 0;
 }
 
+.mk-sidenav-rule {
+  margin: 0.75rem 0.5rem;
+  border: 0;
+  border-top: 1px solid var(--outline-variant);
+}
+
+.mk-sidenav a svg {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* A navigation with a footer fills the height of the screen, and the footer
+   sits at its bottom. */
+.mk-sidenav:has(.mk-sidenav-foot) {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - var(--mk-top, 3.5rem) - 2.5rem);
+}
+
+.mk-sidenav-foot {
+  margin-top: auto;
+  padding-top: 0.75rem;
+}
+
 /* On a narrow screen the links wrap as chips above the content, and the
    pages under a link take a row of their own. */
 @media (max-width: 860px) {
@@ -1755,5 +1780,18 @@ a.mk-day:hover {
     margin: 0;
     padding: 0.25rem 0 0;
     border: 0;
+  }
+
+  .mk-sidenav:has(.mk-sidenav-foot) {
+    display: block;
+    height: auto;
+  }
+
+  .mk-sidenav-rule {
+    margin: 0.5rem 0;
+  }
+
+  .mk-sidenav-foot {
+    padding-top: 0.5rem;
   }
 }
