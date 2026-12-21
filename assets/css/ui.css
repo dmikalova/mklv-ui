@@ -1726,7 +1726,7 @@ a.mk-day:hover {
 .mk-sidenav:has(.mk-sidenav-foot) {
   display: flex;
   flex-direction: column;
-  height: calc(100dvh - var(--mk-top, 3.5rem) - 2.5rem);
+  height: calc(100dvh - var(--mk-top, 3.5rem) - 4rem);
 }
 
 .mk-sidenav-foot {
