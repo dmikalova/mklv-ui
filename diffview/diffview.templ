@@ -15,7 +15,12 @@ templ Panes(old, cur Side, parts []Part) {
 
 templ pane(s Side, parts []Part, op Op, other Side) {
 	<div class={ paneClass(parts, op, other) }>
-		if s.Title != "" {
+		if s.Action != nil {
+			<div class="mk-diff-head">
+				<h3 class="mk-diff-title">{ s.Title }</h3>
+				@s.Action
+			</div>
+		} else if s.Title != "" {
 			<h3 class="mk-diff-title">{ s.Title }</h3>
 		}
 		<pre>

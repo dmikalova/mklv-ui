@@ -5,6 +5,8 @@ import (
 	"context"
 	"strings"
 	"testing"
+
+	"github.com/a-h/templ"
 )
 
 func render(t *testing.T, old, cur Side, parts []Part) string {
@@ -60,5 +62,25 @@ func TestInline(t *testing.T) {
 
 	if got, want := b.String(), `<span class="mk-diff-inline">a <del>b</del><ins>c</ins></span>`; got != want {
 		t.Errorf("Inline = %s, want %s", got, want)
+	}
+}
+
+func TestPaneAction(t *testing.T) {
+	t.Parallel()
+
+	act := templ.Raw(`<button type="button">Use this</button>`)
+	out := render(
+		t,
+		Side{Title: "Old", Action: act},
+		Side{Title: "New"},
+		[]Part{{Delete, "a"}, {Insert, "b"}},
+	)
+
+	if !strings.Contains(
+		out,
+		`<div class="mk-diff-head"><h3 class="mk-diff-title">Old</h3><button type="button">Use this</button></div>`,
+	) ||
+		strings.Count(out, "Use this") != 1 {
+		t.Errorf("panes = %s", out)
 	}
 }

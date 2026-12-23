@@ -6,7 +6,11 @@
 //		diffview.Side{Title: "Review"}, parts)
 package diffview
 
-import "strings"
+import (
+	"strings"
+
+	"github.com/a-h/templ"
+)
 
 // Op is the operation of a Part.
 type Op string
@@ -28,6 +32,9 @@ type Part struct {
 type Side struct {
 	Title string
 	Hide  bool
+	// Action is an optional control in the head of the pane, such as a
+	// button that picks this side.
+	Action templ.Component
 }
 
 // Has reports whether parts have a part of the op.

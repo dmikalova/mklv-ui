@@ -2158,6 +2158,15 @@ a.mk-day:hover {
 
 /* The inline diff: one text with the removed words struck and the added
    words marked, for a short text such as a question. */
+/* A pane head with an action, such as a button that picks the side. */
+.mk-diff-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
 .mk-diff-inline del {
   background: var(--error-container);
   color: var(--on-error-container);
