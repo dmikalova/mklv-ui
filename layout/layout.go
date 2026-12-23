@@ -330,6 +330,9 @@ type Action struct {
 	// MenuOnly puts the action in the menu only, at every width: an action
 	// that the reader needs seldom, such as a download.
 	MenuOnly bool
+	// Text shows the label beside the icon in the header, for an action
+	// that an icon alone does not name well.
+	Text bool
 }
 
 // brandName is the site name in the header, and Page.Crumb after it. It
@@ -622,6 +625,14 @@ func actionAttrs(a Action) templ.Attributes {
 	out := templ.Attributes{}
 	maps.Copy(out, a.Attrs)
 	return out
+}
+
+// actionClass returns the class of the header element of an action.
+func actionClass(a Action) string {
+	if a.Text {
+		return "mk-icon-btn mk-text-btn"
+	}
+	return "mk-icon-btn"
 }
 
 // actionTitle returns the tooltip of an action.

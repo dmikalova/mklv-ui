@@ -46,6 +46,18 @@
 //   ms if the call gives it. The call returns a function that closes the
 //   toast. Screen readers announce an info toast politely and an error
 //   toast at once.
+// - A form with data-mk-confirm="<question>" asks in the page before it
+//   sends: the first submit puts the question, Confirm and Cancel in the
+//   place of the button. It runs before the other submit listeners.
+// - A form with data-mk-busy="<text>" shows that it sends: the button gets
+//   a spinner and the text, and a second submit does nothing.
+// - A button with data-mk-reveal="<id>" shows or hides that element, such
+//   as a form. The button hides while the element shows, except in a
+//   [data-mk-reveal-group] row: there it stays pressed, and opening one
+//   element closes the others of the row.
+// - A button with data-mk-copy="<id>" copies the value or the text of that
+//   element, and data-mk-copy-text="<text>" copies the text. A toast says
+//   that it copied.
 (() => {
   "use strict";
 
@@ -625,6 +637,143 @@
     fitAll();
     new MutationObserver(fitAll).observe(document.body, { childList: true, subtree: true });
   }
+
+  // ---- The form helpers -------------------------------------------------
+
+  const confirmAsk = (form, button) => {
+    const box = document.createElement("span");
+    box.className = "mk-confirm";
+    box.setAttribute("role", "group");
+    const q = document.createElement("span");
+    q.textContent = form.dataset.mkConfirm;
+    const yes = document.createElement("button");
+    yes.type = "button";
+    yes.className = "mk-button mk-primary";
+    if (button?.classList.contains("mk-danger")) yes.classList.add("mk-danger");
+    yes.textContent = "Confirm";
+    const no = document.createElement("button");
+    no.type = "button";
+    no.className = "mk-button";
+    no.textContent = "Cancel";
+    const done = () => {
+      box.remove();
+      if (button) button.hidden = false;
+    };
+    yes.addEventListener("click", () => {
+      form.dataset.mkConfirmed = "1";
+      done();
+      form.requestSubmit(button);
+    });
+    no.addEventListener("click", () => {
+      done();
+      button?.focus();
+    });
+    box.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        no.click();
+      }
+    });
+    box.append(q, yes, no);
+    if (button) {
+      button.hidden = true;
+      button.after(box);
+    } else form.append(box);
+    yes.focus();
+  };
+
+  // The capture phase runs before the submit listeners of the sites.
+  document.addEventListener(
+    "submit",
+    (e) => {
+      const f = e.target;
+      if (!(f instanceof HTMLFormElement) || !f.dataset.mkConfirm) return;
+      if (f.dataset.mkConfirmed) {
+        delete f.dataset.mkConfirmed;
+        return;
+      }
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (!f.querySelector(".mk-confirm")) confirmAsk(f, e.submitter);
+    },
+    true,
+  );
+
+  document.addEventListener("submit", (e) => {
+    const f = e.target;
+    if (!(f instanceof HTMLFormElement) || !f.dataset.mkBusy || e.defaultPrevented) return;
+    if (f.getAttribute("aria-busy") === "true") {
+      e.preventDefault();
+      return;
+    }
+    f.setAttribute("aria-busy", "true");
+    const b = e.submitter || f.querySelector('[type="submit"]');
+    if (!b) return;
+    b.dataset.mkLabel = b.innerHTML;
+    b.classList.add("mk-busy");
+    b.setAttribute("aria-disabled", "true");
+    const spin = document.createElement("span");
+    spin.className = "mk-spin";
+    spin.setAttribute("aria-hidden", "true");
+    b.replaceChildren(spin, document.createTextNode(f.dataset.mkBusy));
+  });
+
+  // The back button can show the page from the cache with a busy form.
+  addEventListener("pageshow", (e) => {
+    if (!e.persisted) return;
+    for (const f of document.querySelectorAll('form[aria-busy="true"]')) {
+      f.removeAttribute("aria-busy");
+      for (const b of f.querySelectorAll(".mk-busy")) {
+        b.classList.remove("mk-busy");
+        b.removeAttribute("aria-disabled");
+        if (b.dataset.mkLabel) b.innerHTML = b.dataset.mkLabel;
+      }
+    }
+  });
+
+  const reveal = (id, show) => {
+    const target = $(id);
+    if (!target) return null;
+    target.hidden = !show;
+    for (const x of document.querySelectorAll(`[data-mk-reveal="${CSS.escape(id)}"]`)) {
+      if (!x.hasAttribute("aria-expanded")) continue;
+      x.setAttribute("aria-expanded", String(show));
+      x.hidden = show && !x.closest("[data-mk-reveal-group]");
+    }
+    return target;
+  };
+
+  document.addEventListener("click", async (e) => {
+    const r = e.target.closest?.("[data-mk-reveal]");
+    if (r) {
+      const target = $(r.dataset.mkReveal);
+      if (!target) return;
+      const show = target.hidden;
+      const group = r.closest("[data-mk-reveal-group]");
+      if (show && group) {
+        for (const o of group.querySelectorAll("[data-mk-reveal][aria-expanded=true]")) {
+          if (o.dataset.mkReveal !== r.dataset.mkReveal) reveal(o.dataset.mkReveal, false);
+        }
+      }
+      reveal(r.dataset.mkReveal, show);
+      if (show) target.querySelector("textarea, input:not([type=hidden]), select")?.focus();
+      return;
+    }
+    const c = e.target.closest?.("[data-mk-copy], [data-mk-copy-text]");
+    if (!c) return;
+    e.preventDefault();
+    let text = c.dataset.mkCopyText;
+    if (text === undefined) {
+      const el = $(c.dataset.mkCopy);
+      text = el ? (el.value ?? el.textContent) : "";
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      toast(c.dataset.mkCopied || "Copied.");
+    } catch {
+      toast("The copy failed. Select the text and copy it by hand.", { kind: "error" });
+    }
+  });
 
   globalThis.mklvUI = { open, close, keys, toast };
 })();

@@ -274,15 +274,17 @@ templ action(a Action, item bool) {
 				role="menuitem"
 			} else {
 				id={ a.ID }
-				class="mk-icon-btn"
+				class={ actionClass(a) }
 				title={ actionTitle(a) }
-				aria-label={ a.Label }
+				if !a.Text {
+					aria-label={ a.Label }
+				}
 			}
 			href={ templ.SafeURL(a.Href) }
 			{ actionAttrs(a)... }
 		>
 			@a.Icon
-			if item {
+			if item || a.Text {
 				<span>{ a.Label }</span>
 			}
 		</a>
@@ -297,14 +299,16 @@ templ action(a Action, item bool) {
 				role="menuitem"
 			} else {
 				id={ a.ID }
-				class="mk-icon-btn"
+				class={ actionClass(a) }
 				title={ actionTitle(a) }
-				aria-label={ a.Label }
+				if !a.Text {
+					aria-label={ a.Label }
+				}
 			}
 			{ actionAttrs(a)... }
 		>
 			@a.Icon
-			if item {
+			if item || a.Text {
 				<span>{ a.Label }</span>
 			}
 		</button>

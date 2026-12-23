@@ -29,3 +29,21 @@ templ pane(s Side, parts []Part, op Op, other Side) {
 		</pre>
 	</div>
 }
+
+// Inline shows a change as one text: the removed words struck through and
+// the added words marked. Use it for a short text, where two panes take
+// too much room. Show the same parts with Panes for a long text.
+templ Inline(parts []Part) {
+	<span class="mk-diff-inline">
+		for _, p := range parts {
+			switch p.Op {
+				case Delete:
+					<del>{ p.Text }</del>
+				case Insert:
+					<ins>{ p.Text }</ins>
+				default:
+					{ p.Text }
+			}
+		}
+	</span>
+}

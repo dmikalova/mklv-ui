@@ -822,6 +822,31 @@ func TestActionMenuOnly(t *testing.T) {
 	contains(t, menu, `id="dl-item" class="mk-item mk-page-item"`)
 }
 
+// An action with Text shows its label beside the icon in the header, and
+// the label names it, so it needs no aria-label.
+func TestActionText(t *testing.T) {
+	t.Parallel()
+
+	p := testPage()
+	p.Actions = append(p.Actions, layout.Action{
+		ID: "manage", Label: "Manage", Icon: icons.Random(), Href: "/manage", Text: true,
+	})
+	html := render(t, layout.Shell(testSite(t), p))
+
+	_, head, ok := strings.Cut(html, `id="manage"`)
+	if !ok {
+		t.Fatal("no header action")
+	}
+
+	head, _, _ = strings.Cut(head, "</a>")
+	contains(t, head, `class="mk-icon-btn mk-text-btn"`)
+	contains(t, head, `<span>Manage</span>`)
+
+	if strings.Contains(head, "aria-label") {
+		t.Error("an action with its text has an aria-label")
+	}
+}
+
 // A site without a help text has no Help item and no Help dialog. A page
 // with its own help gets both.
 func TestNoHelp(t *testing.T) {
