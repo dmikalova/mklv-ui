@@ -642,7 +642,8 @@
 
   // ---- The form helpers -------------------------------------------------
 
-  const confirmAsk = (form, button) => {
+  const confirmAsk = (form, submitter) => {
+    const button = submitter || form.querySelector('[type="submit"]');
     const box = document.createElement("span");
     box.className = "mk-confirm";
     box.setAttribute("role", "group");
