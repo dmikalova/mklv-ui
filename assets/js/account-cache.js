@@ -5,7 +5,9 @@
 // header does not change after the load. account.js asks the service again,
 // and updates the page and the cache only when the answer is different.
 // A page with the state from the server (data-mk-reader) skips the cache.
-// An element with data-mk-admin shows to an admin only. An element with
+// An element with data-mk-signed-in shows to a signed-in reader only, such
+// as a link to the reader's own list. An element with data-mk-admin shows to
+// an admin only. An element with
 // data-mk-role="a b" shows to a reader with one of the roles, or to an
 // admin when the list has "admin". The pages check the sign-in again, so
 // these only hide links.
@@ -60,6 +62,9 @@
   const gate = (st) => {
     const signedIn = st?.in === true;
     const roles = signedIn && Array.isArray(st.roles) ? st.roles : [];
+    for (const el of document.querySelectorAll("[data-mk-signed-in]")) {
+      el.hidden = !signedIn;
+    }
     for (const el of document.querySelectorAll("[data-mk-admin]")) {
       el.hidden = !(signedIn && st.admin);
     }
