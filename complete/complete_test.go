@@ -375,3 +375,68 @@ func parseCaret(s string) (string, int, int) {
 
 	return strings.ReplaceAll(strings.ReplaceAll(s, "[", ""), "]", ""), i, j
 }
+
+// TestChipNames checks the fuzzy match of ModeChips: the start of the
+// name first, then a word, a part and the letters in order, without the
+// chosen names.
+func TestChipNames(t *testing.T) {
+	src, err := fs.ReadFile(assets.FS, strings.TrimPrefix(JS, assets.Prefix))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	vm := goja.New()
+	if _, err := vm.RunString(string(src)); err != nil {
+		t.Fatal(err)
+	}
+
+	fn, ok := goja.AssertFunction(vm.Get("mklvComplete").ToObject(vm).Get("chipNames"))
+	if !ok {
+		t.Fatal("mklvComplete.chipNames is not a function")
+	}
+
+	names := []string{
+		"Anger",
+		"Ammo Drop",
+		"Æmber Imp",
+		"Bumpsy",
+		"Shadow of Dis",
+		"Danger Zone",
+		"Mangle",
+	}
+
+	tests := []struct {
+		text string
+		skip []string
+		want []string
+	}{
+		{"ang", nil, []string{"Anger", "Mangle", "Danger Zone"}},
+		{"ang", []string{"Anger"}, []string{"Mangle", "Danger Zone"}},
+		{"aember", nil, []string{"Æmber Imp"}},
+		{"sod", nil, []string{"Shadow of Dis"}},
+		{"a", nil, []string{}},
+		{"zzz", nil, []string{}},
+	}
+
+	for _, tt := range tests {
+		v, err := fn(
+			goja.Undefined(),
+			vm.ToValue(names),
+			vm.ToValue(tt.text),
+			vm.ToValue(8),
+			vm.ToValue(tt.skip),
+		)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		var got []string
+		if err := vm.ExportTo(v, &got); err != nil {
+			t.Fatal(err)
+		}
+
+		if !slices.Equal(got, tt.want) {
+			t.Errorf("chipNames(%q, skip %q) = %q, want %q", tt.text, tt.skip, got, tt.want)
+		}
+	}
+}

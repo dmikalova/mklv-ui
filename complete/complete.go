@@ -23,6 +23,13 @@
 // Esc closes the list. Enter without a chosen suggestion is the field's own
 // Enter, such as a form submit. A taken suggestion sends an input event, so
 // a live search updates.
+//
+// A ModeChips field is a list of names, such as the cards of a ruling. The
+// script hides the field and puts a box of chips and a text box after it.
+// A comma, Enter or Tab takes the best name, Backspace in an empty text box
+// removes the last chip, and the field keeps the names split by commas. A
+// change of the names sends a change event on the field. With Data.Peek,
+// each chip and suggestion shows its card view on a hover (peek.js).
 package complete
 
 import (
@@ -59,6 +66,11 @@ const (
 	// ModeNames completes the whole field from the name list, such as a
 	// card name box.
 	ModeNames = "names"
+	// ModeChips makes the field a list of names from the name list: each
+	// name is a chip with a remove button, and a text box completes the
+	// next name with a fuzzy match. The field itself becomes hidden and
+	// keeps the names split by commas, so a form posts the same value.
+	ModeChips = "chips"
 )
 
 // Field is a field of the query language.
@@ -107,9 +119,13 @@ type Data struct {
 	// the card names. The script loads it once, when it first needs it. Make
 	// the URL with NamesURL, and serve it with NamesHandler.
 	Names string `json:"names,omitempty"`
-	// Max is the most suggestions in the list. The default is 50, and 20
-	// for names.
+	// Max is the most suggestions in the list. The default is 50, 20 for
+	// names and 8 for chips.
 	Max int `json:"max,omitempty"`
+	// Peek is the URL of the card view of a name, with {name} in the place
+	// of the name, for peek.js. Each chip and each suggestion of ModeChips
+	// then shows its view on a hover.
+	Peek string `json:"peek,omitempty"`
 }
 
 // Box is one field with completions.

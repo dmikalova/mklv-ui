@@ -253,7 +253,37 @@
     return null;
   };
 
-  globalThis.mklvComplete = { suggest, fold, matchNames, paren };
+  // chipRank is how well the folded text t matches a name, lower is
+  // better, or -1: the whole name, its start, the start of a word, a part,
+  // then the letters in order.
+  const chipRank = (name, t) => {
+    const n = fold(name);
+    if (n === t) return 0;
+    if (n.startsWith(t)) return 1;
+    if (n.includes(" " + t) || n.includes("-" + t)) return 2;
+    if (n.includes(t)) return 3;
+    let i = 0;
+    for (const ch of n) {
+      if (ch === t[i]) i++;
+      if (i === t.length) return 4;
+    }
+    return -1;
+  };
+
+  // chipNames returns the best names for the text, without the names in
+  // skip: by rank, then the shorter name, then A to Z.
+  const chipNames = (names, text, max, skip) => {
+    const t = fold(text).trim();
+    if (t.length < 2) return [];
+    return names
+      .map((n) => [n, chipRank(n, t)])
+      .filter(([n, r]) => r >= 0 && !(skip || []).includes(n))
+      .sort((a, b) => a[1] - b[1] || a[0].length - b[0].length || a[0].localeCompare(b[0]))
+      .slice(0, max)
+      .map(([n]) => n);
+  };
+
+  globalThis.mklvComplete = { suggest, fold, matchNames, paren, chipNames };
 
   if (typeof document === "undefined") return;
 
@@ -288,10 +318,215 @@
     return d;
   };
 
+  // peekAttr gives an element the card view of its name (peek.js).
+  const peekAttr = (el, data, name) => {
+    if (!data.peek) return;
+    el.dataset.mkPeek = data.peek.replace("{name}", encodeURIComponent(name));
+    el.dataset.mkPeekTouch = "tap";
+  };
+
+  let chipSeq = 0;
+
+  // chips makes a ModeChips field: the chips, a text box with its list, and
+  // the field itself as a hidden field with the names split by commas.
+  const chips = (field, data) => {
+    const id = `mk-chips-${++chipSeq}`;
+    const max = data.max || 8;
+    const entry = loadNames(data.names);
+    const box = document.createElement("div");
+    box.className = "mk-chips";
+    const text = document.createElement("input");
+    text.type = "text";
+    text.id = id;
+    text.className = "mk-chips-input";
+    text.autocomplete = "off";
+    text.placeholder = field.placeholder;
+    text.setAttribute("role", "combobox");
+    text.setAttribute("aria-autocomplete", "list");
+    text.setAttribute("aria-expanded", "false");
+    text.setAttribute("aria-controls", `${id}-list`);
+    const list = document.createElement("ul");
+    list.id = `${id}-list`;
+    list.className = "mk-ac";
+    list.setAttribute("role", "listbox");
+    list.setAttribute("aria-label", "Suggestions");
+    list.hidden = true;
+
+    const chosen = field.value
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    let shown = [];
+    let at = -1;
+    // picked is true from an Enter that took a name to its keypress, so the
+    // Enter does not also send the form.
+    let picked = false;
+
+    const sync = () => {
+      const rest = text.value.trim();
+      field.value = chosen.concat(rest ? [rest] : []).join(", ");
+    };
+    // changed tells the form that the names changed, so a filter form
+    // applies them at once.
+    const changed = () => field.dispatchEvent(new Event("change", { bubbles: true }));
+
+    const closeList = () => {
+      list.hidden = true;
+      list.replaceChildren();
+      text.setAttribute("aria-expanded", "false");
+      text.removeAttribute("aria-activedescendant");
+      shown = [];
+      at = -1;
+    };
+
+    const renderChips = () => {
+      box.querySelectorAll(".mk-chips-chip").forEach((c) => c.remove());
+      for (const name of chosen) {
+        const chip = document.createElement("span");
+        chip.className = "mk-chips-chip";
+        const label = document.createElement("span");
+        label.textContent = name;
+        peekAttr(label, data, name);
+        chip.append(label);
+        const x = globalThis.mklvUI?.removeButton
+          ? globalThis.mklvUI.removeButton(`Remove ${name}`)
+          : Object.assign(document.createElement("button"), {
+              type: "button",
+              className: "mk-remove",
+              ariaLabel: `Remove ${name}`,
+            });
+        x.addEventListener("click", () => {
+          chosen.splice(chosen.indexOf(name), 1);
+          renderChips();
+          sync();
+          changed();
+          text.focus();
+        });
+        chip.append(x);
+        box.insertBefore(chip, text);
+      }
+    };
+
+    const add = (name) => {
+      if (!chosen.includes(name)) chosen.push(name);
+      text.value = "";
+      renderChips();
+      sync();
+      closeList();
+      changed();
+    };
+
+    const renderList = () => {
+      list.replaceChildren(
+        ...shown.map((name, i) => {
+          const li = document.createElement("li");
+          li.id = `${id}-${i}`;
+          li.setAttribute("role", "option");
+          li.setAttribute("aria-selected", String(i === at));
+          const t = document.createElement("span");
+          t.className = "mk-chips-name";
+          t.textContent = name;
+          peekAttr(t, data, name);
+          li.append(t);
+          li.addEventListener("mousedown", (e) => {
+            e.preventDefault();
+            add(name);
+          });
+          return li;
+        }),
+      );
+      list.hidden = shown.length === 0;
+      text.setAttribute("aria-expanded", String(!list.hidden));
+      if (at >= 0) {
+        text.setAttribute("aria-activedescendant", `${id}-${at}`);
+        list.children[at]?.scrollIntoView({ block: "nearest" });
+      } else {
+        text.removeAttribute("aria-activedescendant");
+      }
+    };
+
+    const suggestChips = async () => {
+      sync();
+      if (fold(text.value).trim().length < 2) return closeList();
+      await entry.promise;
+      shown = chipNames(entry.names || [], text.value, max, chosen);
+      at = -1;
+      renderList();
+    };
+
+    text.addEventListener("input", () => {
+      if (text.value.includes(",")) {
+        const [first] = text.value.split(",");
+        text.value = first;
+        // A comma takes the best suggestion, or the text as typed.
+        if (first.trim()) add(shown[0] ?? first.trim());
+        return;
+      }
+      suggestChips();
+    });
+
+    text.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        if (shown.length === 0) return;
+        e.preventDefault();
+        at = (at + (e.key === "ArrowDown" ? 1 : -1) + shown.length) % shown.length;
+        renderList();
+      } else if ((e.key === "Enter" || e.key === "Tab") && shown.length > 0 && !list.hidden) {
+        if (e.key === "Tab" && e.shiftKey) return;
+        e.preventDefault();
+        picked = e.key === "Enter";
+        add(shown[Math.max(at, 0)]);
+      } else if (e.key === "Escape" && !list.hidden) {
+        e.preventDefault();
+        e.stopPropagation();
+        closeList();
+      } else if (e.key === "Backspace" && text.value === "" && chosen.length > 0) {
+        chosen.pop();
+        renderChips();
+        sync();
+        changed();
+      }
+    });
+
+    text.addEventListener("keypress", (e) => {
+      if (e.key === "Enter" && picked) e.preventDefault();
+      picked = false;
+    });
+
+    text.addEventListener("blur", () => {
+      const t = fold(text.value).trim();
+      const exact = shown.find((n) => fold(n) === t);
+      if (exact) add(exact);
+      closeList();
+    });
+
+    // A label with a remove button inside would press the button on a
+    // click of its text, so the label names the text box.
+    field.closest("label")?.setAttribute("for", id);
+    field.type = "hidden";
+    field.after(box);
+    box.append(text, list);
+    renderChips();
+  };
+
   const field = (el) =>
-    (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) && el.dataset.mkComplete
+    (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) &&
+    el.dataset.mkComplete &&
+    el.type !== "hidden"
       ? el
       : null;
+
+  const startChips = () => {
+    for (const input of document.querySelectorAll("input[data-mk-complete]")) {
+      const data = dataOf(input);
+      if (data.mode === "chips" && data.names && !input._mkChips) {
+        input._mkChips = true;
+        chips(input, data);
+      }
+    }
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", startChips);
+  else startChips();
   const listOf = (input) => document.getElementById(input.getAttribute("aria-controls"));
 
   // The state of the open list. One list is open at a time.

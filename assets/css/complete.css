@@ -87,3 +87,58 @@
   font-family: inherit;
   font-size: inherit;
 }
+
+/* A field of ModeChips: the chips and a text box in one box that looks
+   like a text field. The box is the anchor of its list. */
+.mk-chips {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  box-sizing: border-box;
+  min-height: 2.25rem;
+  padding: 0.15rem 0.4rem;
+  border: 1px solid var(--outline);
+  border-radius: var(--mk-radius, 10px);
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+}
+
+.mk-chips:hover {
+  border-color: var(--on-surface-variant);
+}
+
+.mk-chips:focus-within {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+.mk-chips-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  min-height: 28px;
+  padding: 0 2px 0 0.6rem;
+  border-radius: 999px;
+  background: var(--secondary-container);
+  color: var(--on-secondary-container);
+  font-size: 0.9rem;
+}
+
+.mk-chips-input {
+  flex: 1 1 10rem;
+  min-width: 8rem;
+  min-height: 0;
+  padding: 0.2rem 0.3rem;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  outline: none;
+}
+
+/* A name in the list reads as text, not as the code of a query field. */
+.mk-chips .mk-chips-name {
+  font-size: 0.95rem;
+}
