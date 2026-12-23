@@ -8,6 +8,7 @@
   /* The height of a header row: the tallest middle, a search bar. */
   --mk-row: 2.6rem;
   --mk-shadow: 0 6px 18px color-mix(in srgb, var(--scrim) 35%, transparent);
+  --mk-external: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M20 4l-9 9'/%3E%3Cpath d='M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'/%3E%3C/svg%3E");
   --mk-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 
@@ -27,6 +28,21 @@
   background-color: currentColor;
   -webkit-mask: var(--mk-chevron) center / contain no-repeat;
   mask: var(--mk-chevron) center / contain no-repeat;
+}
+
+/* The mark of a link that opens another site in a new tab: a square with
+   an arrow out of it (the External icon). Put it after the link text with
+   aria-hidden, and give the link an mk-sr note "(opens in a new tab)". */
+.mk-ext {
+  display: inline-block;
+  flex: none;
+  width: 0.85em;
+  height: 0.85em;
+  margin-left: 0.2em;
+  vertical-align: -0.05em;
+  background-color: currentColor;
+  -webkit-mask: var(--mk-external) center / contain no-repeat;
+  mask: var(--mk-external) center / contain no-repeat;
 }
 
 .mk-sr {

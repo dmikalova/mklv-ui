@@ -6,7 +6,7 @@ templ Tabs(b TabBar) {
 	<nav class={ "mk-tabs", templ.KV("mk-tabs-sub", b.Sub) } aria-label={ b.Label }>
 		for _, t := range b.Tabs {
 			if t.External {
-				<a class="mk-tab" href={ templ.SafeURL(t.Href) } rel="noopener" target="_blank">{ t.Label }<span class="mk-sr">{ " (opens in a new tab)" }</span></a>
+				<a class="mk-tab" href={ templ.SafeURL(t.Href) } rel="noopener" target="_blank">{ t.Label }<span class="mk-ext" aria-hidden="true"></span><span class="mk-sr">{ " (opens in a new tab)" }</span></a>
 			} else if t.Current {
 				<a class="mk-tab" href={ templ.SafeURL(t.Href) } aria-current="page">{ t.Label }</a>
 			} else {

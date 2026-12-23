@@ -24,7 +24,7 @@ func TestTabs(t *testing.T) {
 		`class="mk-tabs mk-tabs-sub" aria-label="Pages"`,
 		`href="/" aria-current="page">All</a>`,
 		`href="/new">New</a>`,
-		`target="_blank">Out<span class="mk-sr"> (opens in a new tab)</span>`,
+		`target="_blank">Out<span class="mk-ext" aria-hidden="true"></span><span class="mk-sr"> (opens in a new tab)</span>`,
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("no %q in %s", want, got)

@@ -59,7 +59,7 @@ func TestCard(t *testing.T) {
 		`<dt>Traits</dt><dd>Giant</dd>`,
 		`<p>Reap: Troll heals 3 damage.</p><p>Fight: Deal 2 damage.</p>`,
 		`<p class="mk-card-flavor">Big.</p>`,
-		`target="_blank" rel="noopener">Open ↗</a>`,
+		`target="_blank" rel="noopener">Open<span class="mk-ext" aria-hidden="true"></span><span class="mk-sr"> (opens in a new tab)</span></a>`,
 	} {
 		if !strings.Contains(html, want) {
 			t.Errorf("Card has no %s in\n%s", want, html)
@@ -114,8 +114,10 @@ func TestTitleURL(t *testing.T) {
 		t.Errorf("no title link with the icon in %s", html)
 	}
 
-	if strings.Contains(html, "opens in a new tab") {
-		t.Errorf("new tab text on a same tab link in %s", html)
+	// The Open link of the links line opens a new tab: check the title only.
+	title, _, _ := strings.Cut(html, "</h2>")
+	if strings.Contains(title, "opens in a new tab") {
+		t.Errorf("new tab text on a same tab link in %s", title)
 	}
 
 	v.TitleNewTab = true

@@ -163,7 +163,7 @@ templ Links(ls []Link) {
 		<p class="mk-card-links">
 			for _, l := range ls {
 				if l.NewTab {
-					<a href={ templ.SafeURL(l.URL) } target="_blank" rel="noopener">{ l.Label } ↗</a>
+					<a href={ templ.SafeURL(l.URL) } target="_blank" rel="noopener">{ l.Label }<span class="mk-ext" aria-hidden="true"></span><span class="mk-sr">{ " (opens in a new tab)" }</span></a>
 				} else {
 					<a href={ templ.SafeURL(l.URL) }>{ l.Label }</a>
 				}

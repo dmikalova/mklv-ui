@@ -38,7 +38,7 @@ templ sideNavLinks(links []NavLink) {
 
 templ sideNavLink(l NavLink) {
 	if l.External {
-		<a href={ templ.SafeURL(l.Href) } rel="noopener" target="_blank">@navIcon(l.Icon)<span class="mk-sidenav-label">{ l.Label }</span><span aria-hidden="true">↗</span><span class="mk-sr">{ " (opens in a new tab)" }</span></a>
+		<a href={ templ.SafeURL(l.Href) } rel="noopener" target="_blank">@navIcon(l.Icon)<span class="mk-sidenav-label">{ l.Label }</span><span class="mk-ext" aria-hidden="true"></span><span class="mk-sr">{ " (opens in a new tab)" }</span></a>
 	} else {
 		<a href={ templ.SafeURL(l.Href) } { currentPage(l.Current)... }>@navIcon(l.Icon)<span class="mk-sidenav-label">{ l.Label }</span>@badge(l.Badge)</a>
 	}
