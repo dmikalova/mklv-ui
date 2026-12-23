@@ -48,7 +48,9 @@
 //   toast at once.
 // - A form with data-mk-confirm="<question>" asks in the page before it
 //   sends: the first submit puts the question, Confirm and Cancel in the
-//   place of the button. It runs before the other submit listeners.
+//   place of the button. It runs before the other submit listeners. A
+//   submit button with data-mk-confirm asks only when it sends the form,
+//   so a form can have one button that asks and others that do not.
 // - A form with data-mk-busy="<text>" shows that it sends: the button gets
 //   a spinner and the text, and a second submit does nothing.
 // - A button with data-mk-reveal="<id>" shows or hides that element, such
@@ -642,13 +644,18 @@
 
   // ---- The form helpers -------------------------------------------------
 
+  // question is the question of a submit: the button's own, else the
+  // form's. A button with its own question asks only for itself.
+  const question = (form, submitter) =>
+    submitter?.dataset.mkConfirm || form.dataset.mkConfirm || "";
+
   const confirmAsk = (form, submitter) => {
     const button = submitter || form.querySelector('[type="submit"]');
     const box = document.createElement("span");
     box.className = "mk-confirm";
     box.setAttribute("role", "group");
     const q = document.createElement("span");
-    q.textContent = form.dataset.mkConfirm;
+    q.textContent = question(form, submitter);
     const yes = document.createElement("button");
     yes.type = "button";
     yes.className = "mk-button mk-primary";
@@ -663,7 +670,7 @@
       if (button) button.hidden = false;
     };
     yes.addEventListener("click", () => {
-      form.dataset.mkConfirmed = "1";
+      (submitter?.dataset.mkConfirm ? submitter : form).dataset.mkConfirmed = "1";
       done();
       form.requestSubmit(button);
     });
@@ -692,7 +699,9 @@
       const f = e.target;
       // A confirmed form stays confirmed: a site script may send it again,
       // such as after it renews the sign-in.
-      if (!(f instanceof HTMLFormElement) || !f.dataset.mkConfirm || f.dataset.mkConfirmed) return;
+      if (!(f instanceof HTMLFormElement)) return;
+      const own = e.submitter?.dataset.mkConfirm;
+      if (!question(f, e.submitter) || (own ? e.submitter.dataset.mkConfirmed : f.dataset.mkConfirmed)) return;
       e.preventDefault();
       e.stopImmediatePropagation();
       if (!f.querySelector(".mk-confirm")) confirmAsk(f, e.submitter);
