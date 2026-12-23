@@ -109,7 +109,7 @@ func TestTitleURL(t *testing.T) {
 	html := render(t, peek.Card(v))
 	if !strings.Contains(
 		html,
-		`<h2 class="mk-card-title"><a href="https://gallery.example/card/troll">Troll<svg class="mk-card-ext"`,
+		`<h2 class="mk-card-title"><a href="https://gallery.example/card/troll">Troll<svg class="mk-icon mk-card-ext"`,
 	) {
 		t.Errorf("no title link with the icon in %s", html)
 	}
@@ -125,7 +125,7 @@ func TestTitleURL(t *testing.T) {
 	html = render(t, peek.Card(v))
 	if !strings.Contains(
 		html,
-		`<a href="https://gallery.example/card/troll" target="_blank" rel="noopener">Troll<svg class="mk-card-ext"`,
+		`<a href="https://gallery.example/card/troll" target="_blank" rel="noopener">Troll<svg class="mk-icon mk-card-ext"`,
 	) {
 		t.Errorf("no new tab title link in %s", html)
 	}

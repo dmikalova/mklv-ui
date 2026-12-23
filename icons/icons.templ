@@ -3,9 +3,7 @@ package icons
 // frame is the svg element of every icon.
 templ frame(o options) {
 	<svg
-		if o.class != "" {
-			class={ o.class }
-		}
+		class={ o.classes() }
 		viewBox="0 0 24 24"
 		if o.size != "" {
 			width={ o.size }

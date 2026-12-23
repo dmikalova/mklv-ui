@@ -89,7 +89,11 @@ func TestAll(t *testing.T) {
 			}
 		}
 
-		for _, attr := range []string{"width=", "height=\"", "class=", "role="} {
+		if !strings.Contains(svg, `class="mk-icon"`) {
+			t.Errorf("%s has no mk-icon class: %s", name, svg)
+		}
+
+		for _, attr := range []string{"width=", "height=\"", "role="} {
 			if strings.Contains(strings.SplitN(svg, ">", 2)[0], " "+attr) {
 				t.Errorf("%s has %s without an option: %s", name, attr, svg)
 			}
@@ -134,7 +138,7 @@ func TestOptions(t *testing.T) {
 	svg := render(t, icons.Close, icons.Class("icon zoom-close"), icons.Size(16), icons.Stroke(3))
 
 	for _, attr := range []string{
-		`class="icon zoom-close"`,
+		`class="mk-icon icon zoom-close"`,
 		`width="16"`,
 		`height="16"`,
 		`stroke-width="3"`,

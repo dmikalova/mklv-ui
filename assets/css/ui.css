@@ -965,6 +965,14 @@ h1 {
   flex: none;
 }
 
+/* An icon without a Size option gets the size of a little more than the
+   text. :where keeps it at zero specificity, so a rule of a site wins. */
+:where(svg.mk-icon:not([width])) {
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
+}
+
 /* The value of a setting at the end of its item, such as the language code. */
 .mk-item-value {
   margin-left: auto;

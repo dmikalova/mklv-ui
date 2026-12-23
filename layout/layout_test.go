@@ -262,7 +262,7 @@ func TestHeaderLogoText(t *testing.T) {
 	contains(
 		t,
 		html,
-		`<a class="mk-brand" href="/"><span class="mk-logo-text">KeyForge</span> <svg class="mk-brand-sep"`,
+		`<a class="mk-brand" href="/"><span class="mk-logo-text">KeyForge</span> <svg class="mk-icon mk-brand-sep"`,
 	)
 	contains(
 		t,
@@ -289,7 +289,11 @@ func TestHeaderCrumb(t *testing.T) {
 	s.Logo = layout.Image{}
 	s.LogoText = "KeyForge"
 	html := render(t, layout.Header(s, layout.Page{Crumb: "Rulings Manager"}))
-	contains(t, html, `<span class="mk-name">Cards</span> <svg class="mk-brand-sep mk-crumb-sep"`)
+	contains(
+		t,
+		html,
+		`<span class="mk-name">Cards</span> <svg class="mk-icon mk-brand-sep mk-crumb-sep"`,
+	)
 	contains(t, html, `<span class="mk-name mk-crumb">Rulings Manager</span></a>`)
 
 	if strings.Contains(render(t, layout.Header(s, layout.Page{})), "mk-crumb") {

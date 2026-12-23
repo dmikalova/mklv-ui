@@ -8,9 +8,9 @@
 //
 // The options change one icon:
 //
-//   - Class sets the class attribute.
-//   - Size sets the width and the height in pixels. Without it, CSS sets the
-//     size.
+//   - Class adds classes after mk-icon, the class of every icon.
+//   - Size sets the width and the height in pixels. Without it, the size is
+//     1.25em (ui.css), or the size that a rule of the site sets.
 //   - Stroke sets the stroke width. Each icon has its own default.
 //   - Label gives the icon role="img" and an aria-label, for an icon with no
 //     text next to it.
@@ -32,7 +32,7 @@ type options struct {
 	label  string
 }
 
-// Class sets the class attribute of the icon.
+// Class adds classes to the icon, after mk-icon.
 func Class(c string) Option {
 	return func(o *options) { o.class = c }
 }
@@ -50,6 +50,15 @@ func Stroke(width float64) Option {
 // Label makes the icon an image with an accessible name.
 func Label(text string) Option {
 	return func(o *options) { o.label = text }
+}
+
+// classes is the class attribute: mk-icon, then the classes of Class.
+func (o options) classes() string {
+	if o.class == "" {
+		return "mk-icon"
+	}
+
+	return "mk-icon " + o.class
 }
 
 // apply returns the options of an icon with the default stroke width.
