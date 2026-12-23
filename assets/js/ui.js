@@ -55,6 +55,8 @@
 //   as a form. The button hides while the element shows, except in a
 //   [data-mk-reveal-group] row: there it stays pressed, and opening one
 //   element closes the others of the row.
+// - An element with data-mk-toast="<text>" shows the text as a toast when
+//   the page loads, then goes away: a done message of the server.
 // - A button with data-mk-copy="<id>" copies the value or the text of that
 //   element, and data-mk-copy-text="<text>" copies the text. A toast says
 //   that it copied.
@@ -687,11 +689,9 @@
     "submit",
     (e) => {
       const f = e.target;
-      if (!(f instanceof HTMLFormElement) || !f.dataset.mkConfirm) return;
-      if (f.dataset.mkConfirmed) {
-        delete f.dataset.mkConfirmed;
-        return;
-      }
+      // A confirmed form stays confirmed: a site script may send it again,
+      // such as after it renews the sign-in.
+      if (!(f instanceof HTMLFormElement) || !f.dataset.mkConfirm || f.dataset.mkConfirmed) return;
       e.preventDefault();
       e.stopImmediatePropagation();
       if (!f.querySelector(".mk-confirm")) confirmAsk(f, e.submitter);
@@ -774,6 +774,12 @@
       toast("The copy failed. Select the text and copy it by hand.", { kind: "error" });
     }
   });
+
+  // A done message of the server, such as "Saved.", shows as a toast.
+  for (const el of document.querySelectorAll("[data-mk-toast]")) {
+    toast(el.dataset.mkToast, { kind: el.dataset.mkToastKind || "info" });
+    el.remove();
+  }
 
   globalThis.mklvUI = { open, close, keys, toast };
 })();
