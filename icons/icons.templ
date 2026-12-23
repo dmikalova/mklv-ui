@@ -286,3 +286,61 @@ templ External(opts ...Option) {
 		<path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path>
 	}
 }
+
+// Link is a chain, for a button that copies the link of an item.
+templ Link(opts ...Option) {
+	@frame(apply(2, opts)) {
+		<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"></path>
+		<path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"></path>
+	}
+}
+
+// Flag is a flag, for a button that brings an item up for review.
+templ Flag(opts ...Option) {
+	@frame(apply(2, opts)) {
+		<path d="M4 22V4"></path>
+		<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1"></path>
+	}
+}
+
+// Merge is two lines that join, for a button that merges an item into
+// another.
+templ Merge(opts ...Option) {
+	@frame(apply(2, opts)) {
+		<circle cx="18" cy="18" r="3"></circle>
+		<circle cx="6" cy="6" r="3"></circle>
+		<path d="M6 21V9a9 9 0 0 0 9 9"></path>
+	}
+}
+
+// Archive is a box, for a button that withdraws an item but keeps it.
+templ Archive(opts ...Option) {
+	@frame(apply(2, opts)) {
+		<path d="M3 4h18v4H3z"></path>
+		<path d="M5 8v12h14V8M10 12h4"></path>
+	}
+}
+
+// Check is a check mark, for an approve or done button.
+templ Check(opts ...Option) {
+	@frame(apply(2.5, opts)) {
+		<path d="M20 6 9 17l-5-5"></path>
+	}
+}
+
+// Undo is an arrow that turns back, for a button that takes an action
+// back.
+templ Undo(opts ...Option) {
+	@frame(apply(2, opts)) {
+		<path d="M9 14 4 9l5-5"></path>
+		<path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path>
+	}
+}
+
+// Skip is an arrow to a bar, for a button that puts an item off.
+templ Skip(opts ...Option) {
+	@frame(apply(2, opts)) {
+		<path d="m5 4 10 8-10 8z"></path>
+		<path d="M19 5v14"></path>
+	}
+}

@@ -98,5 +98,12 @@ var All = map[string]Icon{
 	"shield":        Shield,
 	"shuffle":       Shuffle,
 	"trash":         Trash,
+	"link":          Link,
+	"flag":          Flag,
+	"merge":         Merge,
+	"archive":       Archive,
+	"check":         Check,
+	"undo":          Undo,
+	"skip":          Skip,
 	"today":         Today,
 }

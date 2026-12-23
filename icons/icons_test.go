@@ -55,6 +55,13 @@ func TestAll(t *testing.T) {
 		"shuffle",
 		"today",
 		"trash",
+		"link",
+		"flag",
+		"merge",
+		"archive",
+		"check",
+		"undo",
+		"skip",
 	}
 	if len(icons.All) != len(want) {
 		t.Errorf("%d icons, want %d", len(icons.All), len(want))
