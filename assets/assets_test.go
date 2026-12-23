@@ -76,7 +76,8 @@ func TestPeek(t *testing.T) {
 		`dataset.mkPeekGroup !== "document"`,
 		`HTMLTemplateElement`,
 		`credentials: "omit"`,
-		`"--mk-top"`,
+		`getElementById("mk-header")`,
+		`"--mk-peek-top"`,
 		`"mklv:open"`,
 		`globalThis.mklvPeek`,
 		`ArrowLeft: -1, ArrowRight: 1`,
@@ -87,7 +88,7 @@ func TestPeek(t *testing.T) {
 	}
 
 	css := read(t, assets.PeekCSS)
-	for _, want := range []string{".mk-card {", ".mk-peek {", ".mk-peek-dialog[open] {"} {
+	for _, want := range []string{".mk-card {", ".mk-peek {", ".mk-peek-dialog[open] {", "var(--mk-peek-top"} {
 		if !strings.Contains(css, want) {
 			t.Errorf("peek.css has no %s", want)
 		}

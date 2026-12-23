@@ -294,12 +294,14 @@
 /* ---- The dialog ------------------------------------------------------ */
 
 /* The dialog is not modal: it covers the page below the header, so the
-   search of the header stays usable. The scrim is the dialog, and the box
+   search of the header stays usable. peek.js measures where the header
+   ends (--mk-peek-top), so the dialog covers the whole screen when no
+   header shows. The scrim is the dialog, and the box
    of the card view is in it. A click on the scrim closes the dialog. The
    header and its drop-downs (z-index 20 and up) stay above it. */
 .mk-peek-dialog[open] {
   position: fixed;
-  inset: var(--mk-top, 0px) 0 0 0;
+  inset: var(--mk-peek-top, var(--mk-top, 0px)) 0 0 0;
   z-index: 15;
   display: flex;
   align-items: center;
@@ -337,7 +339,7 @@
 }
 
 .mk-peek-dialog .mk-card-image img {
-  max-height: calc(100dvh - var(--mk-top, 0px) - 56px);
+  max-height: calc(100dvh - var(--mk-peek-top, var(--mk-top, 0px)) - 56px);
 }
 
 /* A view with the image only fits the image. */

@@ -10,7 +10,7 @@
 //   shows when the view does not load.
 // - A mouse hover on a trigger (at once, with no delay), or a keyboard
 //   focus on it, shows the peek next to the trigger. The peek stays inside
-//   the screen and below the header (--mk-top), and never takes the pointer.
+//   the screen and below the header, and never takes the pointer.
 //   A scroll, Esc, or the pointer leaving hides it. The peek of a keyboard
 //   focus stays when the browser scrolls the trigger into view.
 // - A click on a trigger or a button with data-mk-peek-open opens the view
@@ -25,8 +25,9 @@
 //   card list in columns goes down each column. On a narrow screen a bar
 //   under the view has the step buttons and the place in the group. Esc,
 //   the close button and a click on the scrim close the dialog.
-// - The dialog is not modal. It covers the page below the header
-//   (--mk-top), so the search stays usable. A form submit closes it. The focus goes back to where it was, but not after a mouse
+// - The dialog is not modal. It covers the page below the bottom of the
+//   header as it is on the screen, so the search stays usable. With no
+//   header on the screen it covers the whole screen. A form submit closes it. The focus goes back to where it was, but not after a mouse
 //   or touch click opened the dialog: no focus ring shows then.
 // - "mklv:open" of ui.js (a dialog of the frame) hides the peek and closes
 //   the dialog.
@@ -51,6 +52,14 @@
   const canHover = () => matchMedia("(hover: hover) and (pointer: fine)").matches;
   const source = (el) => el?.dataset.mkPeek || "";
   const visible = (el) => el.getClientRects().length > 0;
+  // headerBottom is where the header ends on the screen now. A header that
+  // is not sticky, or that scrolled away, leaves less or no space, so the
+  // peek measures it and does not trust --mk-top.
+  const headerBottom = () => {
+    const h = document.getElementById("mk-header");
+    if (!h || !visible(h)) return 0;
+    return Math.max(0, h.getBoundingClientRect().bottom);
+  };
 
   // ---- Loading ---------------------------------------------------------
 
@@ -151,7 +160,7 @@
     const h = t.offsetHeight;
     const gap = 12;
     const edge = 8;
-    const top = (parseFloat(getComputedStyle(root).getPropertyValue("--mk-top")) || 0) + edge;
+    const top = headerBottom() + edge;
     const clamp = (v, lo, hi) => Math.max(lo, Math.min(v, hi));
     let x;
     let y;
@@ -277,6 +286,18 @@
       `stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
     return b;
   };
+
+  // fitTop starts the dialog where the header ends, so it covers the whole
+  // screen when no header shows.
+  const fitTop = () => {
+    dlg?.style.setProperty("--mk-peek-top", `${headerBottom()}px`);
+  };
+  addEventListener("resize", () => {
+    if (dlg?.open) fitTop();
+  });
+  addEventListener("scroll", () => {
+    if (dlg?.open) fitTop();
+  }, { passive: true });
 
   const dialog = () => {
     if (dlg) return dlg;
@@ -446,6 +467,7 @@
     openSrc = src;
     setLink(el?.dataset.mkPeekLink || "");
     updateSteps();
+    fitTop();
     if (!d.open) d.show();
     card.querySelector(".mk-card-close")?.focus({ preventScroll: true });
   };
