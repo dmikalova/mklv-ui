@@ -12,6 +12,27 @@
   --mk-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 
+/* The page never scrolls sideways, so the header stays in view on a phone.
+   A wide part scrolls in its own box, and a long word or URL breaks.
+   clip, not hidden: it makes no scroll box, so sticky parts still stick. */
+html,
+body {
+  overflow-x: clip;
+}
+
+body {
+  overflow-wrap: break-word;
+}
+
+:where(img, video, iframe, canvas, input, select, textarea) {
+  max-width: 100%;
+}
+
+:where(pre) {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
 /* An icon in a line of text sits on the middle of the text, not on its
    baseline. In a grid or flex box the box centers the icon instead. */
 :where(svg[aria-hidden="true"]) {
