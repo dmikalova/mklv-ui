@@ -827,6 +827,18 @@ mklvUI.toast("Saved.");
 mklvUI.toast(`Connect failed: ${err.message}`, { kind: "error" });
 ```
 
+### The remove button
+
+`globalThis.mklvUI.removeButton(label)` makes the remove button of an item,
+such as the x of a chip. The button has the classes `mk-icon-btn mk-remove`
+and the label as `aria-label` and `title`. CSS draws the x as an SVG mask,
+so the mark is in the center of the circle. In a template, use
+`<button type="button" class="mk-icon-btn mk-remove" aria-label="Remove X">`
+with no text.
+
+Do not use a text character, such as "×", as an icon. Its ink is off center
+in most fonts.
+
 ### The 404 page
 
 A 404 page is the main view of the site with a small "Page not found"

@@ -129,7 +129,7 @@ func TestToast(t *testing.T) {
 	css := read(t, assets.UICSS)
 
 	for _, want := range []string{
-		`globalThis.mklvUI = { open, close, keys, toast }`,
+		`globalThis.mklvUI = { open, close, keys, toast, removeButton }`,
 		`kind === "error" ? "alert" : "status"`,
 		`kind === "error" ? 0 : 5000`,
 	} {

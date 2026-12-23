@@ -37,6 +37,8 @@ Run `mage ci:fix && mage ci:check` before you call work done. It must print
   new directory with `.templ` files to `templDirs` in `magefiles`.
 - **An icon is decoration by default.** Keep `aria-hidden="true"`, the
   24-unit view box and the stroke in `currentColor` on every icon.
+- **Draw an icon, never type it.** Use an `icons` component or a CSS mask,
+  such as `.mk-remove`. A text character such as "×" sits off center.
 - **The sites keep their behavior.** A package here takes the place of copies
   in the sites. Do not remove a behavior that a site uses. Make a site
   difference an option.

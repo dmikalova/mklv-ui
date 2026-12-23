@@ -591,7 +591,6 @@
     x.type = "button";
     x.className = "mk-toast-close";
     x.setAttribute("aria-label", "Close");
-    x.textContent = "×";
     t.append(text, x);
     let timer = 0;
     const done = () => {
@@ -791,5 +790,16 @@
     el.remove();
   }
 
-  globalThis.mklvUI = { open, close, keys, toast };
+  // removeButton makes the remove button of an item, such as a chip: a
+  // .mk-remove circle with the x mark and the label for screen readers.
+  const removeButton = (label) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "mk-icon-btn mk-remove";
+    b.setAttribute("aria-label", label);
+    b.title = label;
+    return b;
+  };
+
+  globalThis.mklvUI = { open, close, keys, toast, removeButton };
 })();

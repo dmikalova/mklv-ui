@@ -9,6 +9,7 @@
   --mk-row: 2.6rem;
   --mk-shadow: 0 6px 18px color-mix(in srgb, var(--scrim) 35%, transparent);
   --mk-external: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M20 4l-9 9'/%3E%3Cpath d='M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'/%3E%3C/svg%3E");
+  --mk-x: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E");
   --mk-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 
@@ -255,6 +256,34 @@ body {
 
 .mk-icon-btn:hover {
   background: var(--surface-container-highest);
+}
+
+/* A remove button, such as the x of a chip: a small circle with the x as
+   an SVG mask. A text "×" sits off center in most fonts, so the button
+   hides any text and draws the mark itself. mklvUI.removeButton makes one. */
+.mk-remove {
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  min-height: 24px;
+  font-size: 0;
+}
+
+.mk-remove::before,
+.mk-toast-close::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background-color: currentColor;
+  -webkit-mask: var(--mk-x) center / contain no-repeat;
+  mask: var(--mk-x) center / contain no-repeat;
+}
+
+.mk-remove:hover,
+.mk-remove:focus-visible {
+  border-color: var(--error);
+  background: var(--error);
+  color: var(--on-error);
 }
 
 .mk-icon-btn:disabled {
@@ -1880,6 +1909,8 @@ a.mk-day:hover {
 }
 
 .mk-toast-close {
+  display: inline-grid;
+  place-items: center;
   flex: none;
   width: 1.75rem;
   height: 1.75rem;
@@ -1887,8 +1918,7 @@ a.mk-day:hover {
   border-radius: 50%;
   background: transparent;
   color: inherit;
-  font-size: 1.25rem;
-  line-height: 1;
+  font-size: 0;
   cursor: pointer;
 }
 
