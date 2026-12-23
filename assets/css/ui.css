@@ -13,14 +13,11 @@
 }
 
 /* The page never scrolls sideways, so the header stays in view on a phone.
-   A wide part scrolls in its own box, and a long word or URL breaks.
-   clip, not hidden: it makes no scroll box, so sticky parts still stick. */
-html,
+   A wide part scrolls in its own box, and a long word or URL breaks. Set
+   it on body only: the viewport takes it, and the sticky header still
+   sticks. On html, it breaks the sticky header. */
 body {
   overflow-x: clip;
-}
-
-body {
   overflow-wrap: break-word;
 }
 
