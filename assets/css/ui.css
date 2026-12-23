@@ -1000,6 +1000,7 @@ h1 {
   background: var(--surface-container-low);
   color: var(--on-surface);
   box-shadow: var(--mk-shadow);
+  --mk-float-bg: var(--surface-container-low);
 }
 
 .mk-dialog[open] {
