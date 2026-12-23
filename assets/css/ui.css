@@ -283,6 +283,13 @@
   gap: 0.4rem;
 }
 
+/* An icon without a size takes the size of the text. */
+.mk-button > svg:not([width]) {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+}
+
 /* A quiet button is for a side action next to a primary one. */
 .mk-button.mk-quiet {
   border-color: transparent;
