@@ -257,7 +257,9 @@
 
 .mk-peek .mk-card-close,
 .mk-peek .mk-card-links,
-.mk-peek .mk-card-more {
+.mk-peek .mk-card-more,
+.mk-peek .mk-card-title a > svg,
+.mk-peek .mk-card-title .mk-card-ext {
   display: none;
 }
 
