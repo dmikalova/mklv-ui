@@ -47,3 +47,18 @@ func TestChanged(t *testing.T) {
 		t.Error("a word change is not a change")
 	}
 }
+
+func TestInline(t *testing.T) {
+	t.Parallel()
+
+	var b bytes.Buffer
+	if err := Inline(
+		[]Part{{Same, "a "}, {Delete, "b"}, {Insert, "c"}},
+	).Render(context.Background(), &b); err != nil {
+		t.Fatal(err)
+	}
+
+	if got, want := b.String(), `<span class="mk-diff-inline">a <del>b</del><ins>c</ins></span>`; got != want {
+		t.Errorf("Inline = %s, want %s", got, want)
+	}
+}
