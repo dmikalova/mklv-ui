@@ -62,6 +62,9 @@
 // - A button with data-mk-copy="<id>" copies the value or the text of that
 //   element, and data-mk-copy-text="<text>" copies the text. A toast says
 //   that it copied.
+// - A link with data-mk-href="<base64 URL>" (package lazylink) gets its href
+//   when the reader points at it, focuses it or presses it. A click with
+//   Cmd, Ctrl or Shift on it, or on a filter, opens it as the browser does.
 (() => {
   "use strict";
 
@@ -783,6 +786,28 @@
       toast("The copy failed. Select the text and copy it by hand.", { kind: "error" });
     }
   });
+
+  // ---- The lazy links ---------------------------------------------------
+
+  // The HTML does not hold the URL, so a crawler cannot follow it. A morph
+  // of the page can remove the href, so each event sets it again.
+  const showHref = (e) => {
+    const a = e.target.closest?.("a[data-mk-href]");
+    if (a) a.setAttribute("href", atob(a.dataset.mkHref));
+  };
+  for (const t of ["pointerover", "pointerdown", "focusin", "click", "auxclick"]) {
+    document.addEventListener(t, showHref, true);
+  }
+  // The click action of a filter cancels the click, so a click that opens
+  // a new tab must not reach it. An Alt-click excludes the value.
+  document.addEventListener(
+    "click",
+    (e) => {
+      if (e.altKey || !(e.metaKey || e.ctrlKey || e.shiftKey)) return;
+      if (e.target.closest?.("a[data-mk-href], .mk-facets a[href]")) e.stopImmediatePropagation();
+    },
+    true,
+  );
 
   // A done message of the server, such as "Saved.", shows as a toast.
   for (const el of document.querySelectorAll("[data-mk-toast]")) {

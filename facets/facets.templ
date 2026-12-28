@@ -1,6 +1,10 @@
 package facets
 
-import "strconv"
+import (
+	"strconv"
+
+	"github.com/dmikalova/mklv-ui/lazylink"
+)
 
 // View is the sidebar.
 templ View(s Sidebar) {
@@ -100,9 +104,10 @@ templ sectionBody(s Sidebar, sec Section) {
 templ value(s Sidebar, sec Section, v Value) {
 	<li data-o={ strconv.Itoa(v.Order) } data-n={ strconv.Itoa(v.N) } data-last?={ v.Last }>
 		<a
-			href={ templ.SafeURL(v.URL) }
-			if v.rel() != "" {
-				rel={ v.rel() }
+			if v.Follow {
+				href={ templ.SafeURL(v.URL) }
+			} else {
+				{ lazylink.Attrs(v.URL)... }
 			}
 			role="button"
 			if v.class() != "" {

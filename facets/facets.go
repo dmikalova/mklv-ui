@@ -3,8 +3,7 @@
 // values. The site gives the sections, the values, the counts and the URLs.
 // The script in the assets package does the rest in the browser.
 //
-// A value is a link to the page of the query with its term toggled, so a
-// crawler and a page without scripts reach the search. With scripts a
+// A value is a link to the page of the query with its term toggled. A
 // click runs the Datastar action of the sidebar, so the value is a toggle
 // button: it has role="button" and aria-pressed, and Space presses it. An
 // Alt-click or a long press excludes the value: facets.js puts a minus
@@ -134,11 +133,12 @@ type Value struct {
 	Label string
 	// N is the count of the value, or -1 for no count.
 	N int
-	// URL is the page of the query with the term toggled. It is the link
-	// of the value without scripts.
+	// URL is the page of the query with the term toggled. A middle click
+	// or a Cmd-click opens it in a new tab.
 	URL string
-	// Follow lets a search engine follow URL, such as a link to a browse
-	// page. The other links have rel="nofollow".
+	// Follow puts URL in the HTML, so a search engine can follow it, such
+	// as a link to a browse page. The other values are lazy links (package
+	// lazylink), so a crawler cannot walk every combination of filters.
 	Follow bool
 	// Term is the query term of the value. A value with a term can be
 	// excluded with an Alt-click or a long press.
@@ -306,14 +306,6 @@ func (v Value) action(s Sidebar) string {
 	}
 
 	return s.Action
-}
-
-func (v Value) rel() string {
-	if v.Follow {
-		return ""
-	}
-
-	return "nofollow"
 }
 
 func (i Icon) maskStyle() templ.SafeCSS {

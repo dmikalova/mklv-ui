@@ -11,6 +11,7 @@ import (
 
 	"github.com/dmikalova/mklv-ui/assets"
 	"github.com/dmikalova/mklv-ui/facets"
+	"github.com/dmikalova/mklv-ui/lazylink"
 )
 
 func render(t *testing.T, c templ.Component) string {
@@ -92,7 +93,7 @@ func TestValue(t *testing.T) {
 		`<div class="mk-facets-head"><p class="count">12 cards</p></div>`,
 		`href="/house/dis" role="button" class="active" aria-pressed="true" title="Remove the filter Dis" data-term="house:dis" data-on:click__prevent="@get(x)"`,
 		`<span class="mk-facet-n">1,234</span>`,
-		`rel="nofollow" role="button" class="zero" aria-pressed="false" title="Add house:mars (Alt-click or long press to exclude)"`,
+		`data-mk-href="` + lazylink.Encode("/?q=house:mars") + `" tabindex="0" role="button" class="zero" aria-pressed="false" title="Add house:mars (Alt-click or long press to exclude)"`,
 		`class="excluded" aria-pressed="true" title="Remove the exclusion of Logos"`,
 		`<summary>1 more</summary>`,
 		`data-on:click__prevent="@get(sort)"`,
@@ -110,8 +111,8 @@ func TestValue(t *testing.T) {
 		}
 	}
 
-	if strings.Contains(html, `href="/house/dis" rel=`) {
-		t.Error("a followed link has rel=nofollow")
+	if strings.Contains(html, "?q=") {
+		t.Error("the URL of a filter is in the HTML")
 	}
 }
 
