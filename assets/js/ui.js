@@ -332,8 +332,11 @@
   // site. The item hides in the installed app.
   const installItem = document.querySelector("[data-mk-install]");
   if (installItem) {
-    // Any display mode but "browser" is the installed app.
-    const installed = !matchMedia("(display-mode: browser)").matches ||
+    // The installed app has no browser bar. A page in the minimal-ui mode
+    // still has one, such as a site that a phone added to the home screen
+    // without a manifest, so it keeps the item: it is the way to the app.
+    const installed = ["standalone", "fullscreen", "window-controls-overlay"]
+      .some((m) => matchMedia(`(display-mode: ${m})`).matches) ||
       navigator.standalone === true;
     if (installed) {
       installItem.hidden = true;
