@@ -33,7 +33,14 @@ const DisableEnv = base.DisableEnv
 
 // SiteExempt holds the path prefixes that every site exempts, on top of the
 // project-standards defaults (/static/, /health and /robots.txt).
-var SiteExempt = []string{"/favicon", "/og.jpg", "/og/"}
+var SiteExempt = []string{
+	"/favicon",
+	"/og.jpg",
+	"/og/",
+	"/manifest.webmanifest",
+	"/pwa/",
+	"/.well-known/",
+}
 
 // Config returns the project-standards default limits with the exempt paths
 // of SiteExempt and extra.

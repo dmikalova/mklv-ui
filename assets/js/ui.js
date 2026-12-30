@@ -325,6 +325,36 @@
   };
   document.addEventListener("mklv:theme", syncColor);
 
+  // ---- The install item -------------------------------------------------
+
+  // The Install app item installs the app of the family from any site with
+  // navigator.install (Chromium). Other browsers follow the link to the root
+  // site. The item hides in the installed app.
+  const installItem = document.querySelector("[data-mk-install]");
+  if (installItem) {
+    // Any display mode but "browser" is the installed app.
+    const installed = !matchMedia("(display-mode: browser)").matches ||
+      navigator.standalone === true;
+    if (installed) {
+      installItem.hidden = true;
+    } else if ("install" in navigator) {
+      installItem.hidden = false;
+      installItem.addEventListener("click", async (e) => {
+        e.preventDefault();
+        try {
+          await navigator.install({
+            manifest: installItem.dataset.manifest,
+            manifestId: installItem.dataset.mkInstall,
+          });
+        } catch (err) {
+          // The reader cancelled, or the browser refused: the root site
+          // is the way that always works.
+          if (err && err.name !== "AbortError") location.href = installItem.dataset.url;
+        }
+      });
+    }
+  }
+
   // ---- The language dialog ----------------------------------------------
 
   // setLang keeps the language in the cookie of the dialog, on its domain

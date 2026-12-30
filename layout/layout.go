@@ -73,6 +73,9 @@ type Site struct {
 
 	// Manifest is the URL of the web app manifest, or "".
 	Manifest string
+	// Install shows the Install app item in the menu, for an app that
+	// another origin serves (see the pwa package). It is optional.
+	Install *Install
 	// AppleTouchIcon is the static name of the home screen icon, or "".
 	AppleTouchIcon string
 	// AppTitle is the name of the installed app, or "".
@@ -127,6 +130,23 @@ type Site struct {
 	// Shortcuts are the keys of the site, in addition to the standard keys.
 	// The Help dialog lists them.
 	Shortcuts []Shortcut
+}
+
+// Install is the Install app item of the menu. A browser with
+// navigator.install installs the app of the family from any site. For the
+// others the item is a link to the root site, where the browser offers the
+// install. The item hides in the installed app.
+type Install struct {
+	// URL is the home page of the root site, which serves the manifest.
+	URL string
+	// Manifest is the URL of the manifest on the root site, for navigator.install.
+	Manifest string
+	// ID is the full manifest id of the app, such as "https://root.example/".
+	ID string
+	// Root is true on the root site. There the item shows only for a
+	// browser with navigator.install, because a link would lead to the
+	// same page.
+	Root bool
 }
 
 // Alternate is the URL of a page in one language.

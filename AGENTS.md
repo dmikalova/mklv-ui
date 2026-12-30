@@ -26,6 +26,7 @@ Run `mage ci:fix && mage ci:check` before you call work done. It must print
 | `feedback`        | The feedback form handler; the inbox and Discord senders     |
 | `icons`           | The SVG icons as templ components                            |
 | `layout`          | The shell, header, search bar, menu, dialogs, 404, date nav  |
+| `pwa`             | The app manifest, shortcuts and the cross-origin install     |
 | `preview`         | The link preview and square tile images, drawn in pure Go    |
 | `complete`        | The autocomplete combobox of a field, and a name list server |
 | `peek`            | The card view: the hover peek, the dialog and the sections   |
