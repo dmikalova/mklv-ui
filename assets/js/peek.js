@@ -214,6 +214,9 @@
   // intend shows the peek of a trigger at once: a delay slows down a user
   // who browses the cards.
   const intend = (el) => {
+    // A site turns the hover peek off with data-mk-peek-hover="off" on the
+    // root. A click or a tap still opens the dialog.
+    if (document.documentElement.dataset.mkPeekHover === "off") return;
     if (el === pending) return;
     hide();
     pending = el;
