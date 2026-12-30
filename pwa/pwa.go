@@ -15,14 +15,17 @@
 // site.
 //
 //	m := pwa.Manifest{ID: "/", Name: "KF Cards", StartURL: "/", Scope: "/"}
+//	m.Shortcuts = []pwa.Shortcut{{Name: "Decks", URL: "/decks"}} // a redirect on the root site
 //	mux.Handle("GET /manifest.webmanifest", m.Handler())
 //	mux.Handle("GET "+pwa.AssociationPath, pwa.Association("https://root.example/", "/"))
 package pwa
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/url"
+	"strings"
 )
 
 // AssociationPath is the path of the association file on each site that the
@@ -90,6 +93,23 @@ func (m Manifest) JSON() ([]byte, error) {
 		m.Display = "standalone"
 	}
 
+	if m.Icons == nil {
+		m.Icons = []Icon{}
+	}
+
+	// A browser drops a shortcut whose URL is not in the scope of the
+	// manifest, and may not count scope_extensions. So a shortcut is a path
+	// on the root site, such as "/decks", that redirects to the other site.
+	for _, s := range m.Shortcuts {
+		if !strings.HasPrefix(s.URL, "/") || strings.HasPrefix(s.URL, "//") {
+			return nil, fmt.Errorf(
+				"pwa: shortcut %q URL %q is not a path on the root site",
+				s.Name,
+				s.URL,
+			)
+		}
+	}
+
 	return json.MarshalIndent(m, "", "  ")
 }
 
@@ -119,18 +139,26 @@ func Association(id, scope string) http.Handler {
 }
 
 // ID returns the full id of the app: id resolved against the root origin.
+// It panics if the result is not an absolute https URL: such an id never
+// matches the manifest, so the browser would ignore the association file
+// without a message. That is a build mistake.
 func ID(origin, id string) string {
 	base, err := url.Parse(origin)
 	if err != nil {
-		return id
+		panic("pwa: origin: " + err.Error())
 	}
 
 	ref, err := url.Parse(id)
 	if err != nil {
-		return id
+		panic("pwa: id: " + err.Error())
 	}
 
-	return base.ResolveReference(ref).String()
+	full := base.ResolveReference(ref)
+	if full.Scheme != "https" || full.Host == "" {
+		panic("pwa: the id " + full.String() + " is not an absolute https URL")
+	}
+
+	return full.String()
 }
 
 func serveJSON(b []byte, contentType string) http.Handler {

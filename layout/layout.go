@@ -139,6 +139,8 @@ type Site struct {
 type Install struct {
 	// URL is the home page of the root site, which serves the manifest.
 	URL string
+	// Manifest is the URL of the manifest on the root site, for navigator.install.
+	Manifest string
 	// ID is the full manifest id of the app, such as "https://root.example/".
 	ID string
 	// Root is true on the root site. There the item shows only for a

@@ -902,17 +902,21 @@ func TestInstallItem(t *testing.T) {
 		t.Error("a site without Install has the install item")
 	}
 
-	s.Install = &layout.Install{URL: "https://root.example/", ID: "https://root.example/"}
+	s.Install = &layout.Install{
+		URL: "https://root.example/", ID: "https://root.example/",
+		Manifest: "https://root.example/manifest.webmanifest",
+	}
 	html := render(t, layout.Shell(s, testPage()))
 	contains(
 		t,
 		html,
 		`data-mk-install="https://root.example/"`,
 		`data-url="https://root.example/"`,
+		`data-manifest="https://root.example/manifest.webmanifest"`,
 		"Install app",
 	)
 
-	if strings.Contains(html, `data-url="https://root.example/" hidden`) {
+	if strings.Contains(html, `manifest.webmanifest" hidden`) {
 		t.Error("the install item of another site is hidden")
 	}
 
@@ -922,7 +926,7 @@ func TestInstallItem(t *testing.T) {
 		layout.Shell(s, testPage()),
 	); !strings.Contains(
 		html,
-		`data-url="https://root.example/" hidden`,
+		`manifest.webmanifest" hidden`,
 	) {
 		t.Error("the install item of the root site is not hidden by default")
 	}

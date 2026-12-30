@@ -911,7 +911,7 @@ association file for the app id.
 ```go
 m := pwa.Manifest{ID: "/", Name: "KF Cards", StartURL: "/", Scope: "/", Icons: icons}
 m.Extend("https://decks.example.com")
-m.Shortcuts = []pwa.Shortcut{{Name: "Decks", URL: "https://decks.example.com/"}}
+m.Shortcuts = []pwa.Shortcut{{Name: "Decks", URL: "/decks"}} // a redirect on the root site
 mux.Handle("GET "+pwa.ManifestPath, m.Handler()) // the root site
 mux.Handle("GET "+pwa.AssociationPath, pwa.Association(pwa.ID("https://example.com", "/"), "/")) // each other site
 ```

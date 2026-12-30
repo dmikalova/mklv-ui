@@ -1,6 +1,7 @@
 package pwa
 
 import (
+	"bytes"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -11,7 +12,7 @@ func TestManifestHandler(t *testing.T) {
 	m := Manifest{
 		ID: "/", Name: "App", StartURL: "/", Scope: "/",
 		Icons:     []Icon{{Src: "/i.png", Sizes: "192x192"}},
-		Shortcuts: []Shortcut{{Name: "Decks", URL: "https://decks.example/"}},
+		Shortcuts: []Shortcut{{Name: "Decks", URL: "/decks"}},
 	}
 	m.Extend("https://decks.example")
 
@@ -36,7 +37,7 @@ func TestManifestHandler(t *testing.T) {
 		t.Errorf("scope_extensions = %+v", got.ScopeExtensions)
 	}
 
-	if len(got.Shortcuts) != 1 || got.Shortcuts[0].URL != "https://decks.example/" {
+	if len(got.Shortcuts) != 1 || got.Shortcuts[0].URL != "/decks" {
 		t.Errorf("shortcuts = %+v", got.Shortcuts)
 	}
 }
@@ -61,5 +62,46 @@ func TestAssociation(t *testing.T) {
 func TestID(t *testing.T) {
 	if got := ID("https://root.example", "/"); got != "https://root.example/" {
 		t.Errorf("ID = %q", got)
+	}
+}
+
+func TestShortcutMustBeOnTheRoot(t *testing.T) {
+	for _, u := range []string{"https://decks.example/", "//decks.example/", "decks"} {
+		m := Manifest{ID: "/", Shortcuts: []Shortcut{{Name: "Decks", URL: u}}}
+		if _, err := m.JSON(); err == nil {
+			t.Errorf("shortcut %q is accepted", u)
+		}
+	}
+}
+
+func TestIconsNeverNull(t *testing.T) {
+	b, err := Manifest{ID: "/"}.JSON()
+	if err != nil || !bytes.Contains(b, []byte(`"icons": []`)) {
+		t.Errorf("manifest = %s, %v", b, err)
+	}
+}
+
+func TestIDPanicsOnABadOrigin(t *testing.T) {
+	defer func() {
+		if recover() == nil {
+			t.Error("ID accepts an origin without a scheme")
+		}
+	}()
+
+	ID("example.com", "/")
+}
+
+func TestHandlerHeaders(t *testing.T) {
+	w := httptest.NewRecorder()
+	Association(
+		"https://root.example/",
+		"/",
+	).ServeHTTP(w, httptest.NewRequest(http.MethodHead, AssociationPath, nil))
+
+	if w.Header().Get("Access-Control-Allow-Origin") != "*" ||
+		w.Header().Get("Content-Type") != "application/json" ||
+		w.Header().Get("Cache-Control") == "" ||
+		w.Body.Len() != 0 {
+		t.Errorf("headers = %v, body %q", w.Header(), w.Body)
 	}
 }
