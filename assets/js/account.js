@@ -96,6 +96,7 @@
       credentials: "include",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ key, value }),
+      keepalive: true,
     }).catch(() => {
       // The browser keeps its own choice; the next change saves again.
     });

@@ -361,9 +361,7 @@
   // when the page is on that domain, and loads the page again. A page URL
   // with the language parameter gets the new language, or loses the
   // parameter for the default language.
-  const setLang = (code, d) => {
-    if (!code || !d) return;
-    const cfg = d.dataset;
+  const storeLang = (code, cfg) => {
     let c = cfg.mkCookie + "=" + encodeURIComponent(code) +
       "; Path=/; Max-Age=31536000; SameSite=Lax";
     const host = location.hostname;
@@ -373,6 +371,15 @@
     }
     if (location.protocol === "https:") c += "; Secure";
     document.cookie = c;
+  };
+
+  const setLang = (code, d) => {
+    if (!code || !d) return;
+    const cfg = d.dataset;
+    storeLang(code, cfg);
+    // A signed-in reader keeps the choice in the account (account.js), so
+    // each device and site of the family gets it.
+    globalThis.mklvAccount?.save("lang", code);
     const url = new URL(location.href);
     if (url.searchParams.has(cfg.mkParam)) {
       if (code === cfg.mkDefault) url.searchParams.delete(cfg.mkParam);
@@ -382,6 +389,21 @@
     }
     location.reload();
   };
+
+  // The language of the account wins on a device with another cookie: the
+  // cookie is set and the page loads again, once, because the server renders
+  // from the cookie. A language that the dialog does not offer is ignored.
+  document.addEventListener("mklv:account", (e) => {
+    const code = e.detail?.settings?.lang;
+    const d = document.querySelector("dialog[data-mk-cookie]");
+    if (!code || !d || !d.querySelector('[data-mk-lang="' + CSS.escape(code) + '"]')) return;
+    const name = d.dataset.mkCookie;
+    const have = document.cookie.match(new RegExp("(?:^|; )" + name + "=([^;]*)"));
+    if (have && decodeURIComponent(have[1]) === code) return;
+    if (!have && code === d.dataset.mkDefault) return;
+    storeLang(code, d.dataset);
+    location.reload();
+  });
 
   // ---- Clicks -----------------------------------------------------------
 
