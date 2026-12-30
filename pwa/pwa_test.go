@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 )
 
@@ -39,6 +40,21 @@ func TestManifestHandler(t *testing.T) {
 
 	if len(got.Shortcuts) != 1 || got.Shortcuts[0].URL != "/decks" {
 		t.Errorf("shortcuts = %+v", got.Shortcuts)
+	}
+}
+
+func TestHandlerFunc(t *testing.T) {
+	h := HandlerFunc(func(r *http.Request) Manifest {
+		return Manifest{ID: "/", Name: r.URL.Query().Get("n"), ThemeColor: "#123456"}
+	})
+
+	w := httptest.NewRecorder()
+	h.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/manifest.webmanifest?n=Hi", nil))
+
+	if !bytes.Contains(w.Body.Bytes(), []byte("\"name\": \"Hi\"")) ||
+		!strings.Contains(w.Header().Get("Vary"), "Cookie") ||
+		!strings.HasPrefix(w.Header().Get("Cache-Control"), "private") {
+		t.Errorf("headers = %v, body %s", w.Header(), w.Body)
 	}
 }
 

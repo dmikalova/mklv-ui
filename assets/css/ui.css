@@ -996,6 +996,16 @@ h1 {
   background: var(--surface-container-highest);
 }
 
+/* The item that the page points to, such as Install app after the link from
+   another site. */
+.mk-item.mk-hint {
+  background: var(--primary-container);
+  color: var(--on-primary-container);
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+  font-weight: 600;
+}
+
 .mk-item svg {
   flex: none;
 }

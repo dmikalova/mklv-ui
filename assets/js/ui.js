@@ -366,6 +366,14 @@
         asked = false;
         clean();
         installItem.hidden = false;
+        // Mark the item in the theme, until the menu closes or it is tapped.
+        installItem.classList.add("mk-hint");
+        const menu = document.getElementById("mk-menu");
+        const unhint = () => installItem.classList.remove("mk-hint");
+        installItem.addEventListener("click", unhint, { once: true });
+        menu?.addEventListener("toggle", (e) => {
+          if (e.newState === "closed") unhint();
+        }, { once: true });
         try {
           document.getElementById("mk-menu")?.showPopover?.();
         } catch (_) { /* the menu is already open */ }

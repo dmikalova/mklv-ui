@@ -68,7 +68,7 @@ templ Head(s *Site, p Page) {
 		<link rel="icon" type="image/svg+xml" href={ f }/>
 	}
 	if s.Manifest != "" {
-		<link rel="manifest" href={ s.Manifest }/>
+		<link rel="manifest" href={ s.Manifest } crossorigin="use-credentials"/>
 		<meta name="mobile-web-app-capable" content="yes"/>
 		<meta name="apple-mobile-web-app-capable" content="yes"/>
 		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>

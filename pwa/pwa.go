@@ -125,6 +125,31 @@ func (m Manifest) Handler() http.Handler {
 	return serveJSON(b, "application/manifest+json")
 }
 
+// HandlerFunc serves a manifest that depends on the request, such as one
+// with the colors of the theme of the reader. The root site links it with
+// crossorigin="use-credentials" (layout.Site.Manifest does), so the browser
+// sends the cookies. The response varies by the cookies and by the color
+// scheme hint, and only the browser caches it.
+func HandlerFunc(f func(*http.Request) Manifest) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, err := f(r).JSON()
+		if err != nil {
+			http.Error(w, "manifest error", http.StatusInternalServerError)
+
+			return
+		}
+
+		w.Header().Set("Content-Type", "application/manifest+json")
+		w.Header().Set("Cache-Control", "private, max-age=3600")
+		w.Header().Set("Vary", "Cookie, Sec-CH-Prefers-Color-Scheme")
+		w.Header().Set("Access-Control-Allow-Origin", "*")
+
+		if r.Method != http.MethodHead {
+			_, _ = w.Write(b)
+		}
+	})
+}
+
 // Association serves the association file of a site that the manifest lists
 // in scope_extensions. id is the full id of the app (the manifest id
 // resolved against the root origin), and scope is the part of this site
