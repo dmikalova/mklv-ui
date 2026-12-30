@@ -140,7 +140,7 @@ func TestShellHead(t *testing.T) {
 		`<meta property="og:site_name" content="keyforge.cards">`,
 		`<meta name="twitter:card" content="summary_large_image">`,
 		`media="(prefers-color-scheme: light)"`,
-		`<link rel="manifest" href="/manifest.webmanifest">`,
+		`<link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">`,
 		`<link rel="icon" type="image/svg+xml" href="/static/mklv-theme/favicon/default-dark.svg?v=`,
 		`<script src="/static/mklv-ui/js/ui.js?v=`,
 		`<script src="/static/mklv-ui/js/feedback.js?v=`,
@@ -892,6 +892,19 @@ func TestHelpKeys(t *testing.T) {
 
 	html = render(t, layout.KeysTable(s))
 	contains(t, html, `<table class="mk-keys">`, "<kbd>Tab</kbd>")
+}
+
+func TestManifestLinkSendsCookies(t *testing.T) {
+	t.Parallel()
+
+	s := testSite(t)
+	s.Manifest = "/manifest.webmanifest"
+
+	contains(
+		t,
+		render(t, layout.Shell(s, testPage())),
+		"rel=\"manifest\" href=\"/manifest.webmanifest\" crossorigin=\"use-credentials\"",
+	)
 }
 
 func TestInstallItem(t *testing.T) {
