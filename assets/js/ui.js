@@ -327,9 +327,16 @@
 
   // ---- The install item -------------------------------------------------
 
-  // The Install app item installs the app of the family from any site with
-  // navigator.install (Chromium). Other browsers follow the link to the root
-  // site. The item hides in the installed app.
+  // The Install app item installs the app of the family (see the pwa
+  // package). It hides in the installed app. It works in three ways:
+  // - With navigator.install (Chromium on a desktop) it installs from any
+  //   site.
+  // - On the root site, a browser that sends beforeinstallprompt (Chrome on
+  //   a phone) shows the install prompt on a tap on the item.
+  // - On another site the item is a link to the root site with ?install=1.
+  //   There the page opens the menu with the item, because a prompt needs a
+  //   tap. A browser that cannot prompt gets a toast with the way to
+  //   install by hand.
   const installItem = document.querySelector("[data-mk-install]");
   if (installItem) {
     // The installed app has no browser bar. A page in the minimal-ui mode
@@ -340,20 +347,77 @@
       navigator.standalone === true;
     if (installed) {
       installItem.hidden = true;
-    } else if ("install" in navigator) {
-      installItem.hidden = false;
-      installItem.addEventListener("click", async (e) => {
-        e.preventDefault();
+    } else {
+      const root = "root" in installItem.dataset;
+      const direct = "install" in navigator;
+      let asked = root && new URLSearchParams(location.search).get("install") === "1";
+      let deferred = null;
+
+      const notify = (text, ms) => globalThis.mklvUI?.toast?.(text, { ms });
+      const clean = () => {
+        const u = new URL(location.href);
+        u.searchParams.delete("install");
+        history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+      };
+      // offer opens the menu at the item. The reader taps it, and that tap
+      // may start the prompt.
+      const offer = () => {
+        if (!asked) return;
+        asked = false;
+        clean();
+        installItem.hidden = false;
         try {
-          await navigator.install({
-            manifest: installItem.dataset.manifest,
-            manifestId: installItem.dataset.mkInstall,
-          });
-        } catch (err) {
-          // The reader cancelled, or the browser refused: the root site
-          // is the way that always works.
-          if (err && err.name !== "AbortError") location.href = installItem.dataset.url;
+          document.getElementById("mk-menu")?.showPopover?.();
+        } catch (_) { /* the menu is already open */ }
+        notify("Tap Install app to add it to your device.", 8000);
+      };
+
+      if (direct) {
+        installItem.hidden = false;
+        offer();
+      }
+
+      addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferred = e;
+        installItem.hidden = false;
+        offer();
+      });
+
+      if (asked && !direct) {
+        // No prompt in this browser: say how to install by hand.
+        setTimeout(() => {
+          if (!asked) return;
+          asked = false;
+          clean();
+          notify(
+            "To install, open your browser menu and choose Install app or Add to Home screen.",
+            12000,
+          );
+        }, 2500);
+      }
+
+      installItem.addEventListener("click", async (e) => {
+        if (direct) {
+          e.preventDefault();
+          try {
+            await navigator.install({
+              manifest: installItem.dataset.manifest,
+              manifestId: installItem.dataset.mkInstall,
+            });
+          } catch (err) {
+            // The reader cancelled, or the browser refused: the root site
+            // is the way that always works.
+            if (err && err.name !== "AbortError") location.href = installItem.href;
+          }
+        } else if (deferred) {
+          e.preventDefault();
+          const d = deferred;
+          deferred = null;
+          d.prompt();
+          await d.userChoice;
         }
+        // Otherwise the link leads to the root site.
       });
     }
   }
