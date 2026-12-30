@@ -539,6 +539,12 @@ span.mk-chip:hover {
   transition: background 0.15s;
 }
 
+/* The switch knob is its ::after. The check mark of a plain checkbox is a
+   ::before, so the switch has none. */
+.mk-switch input::before {
+  content: none;
+}
+
 .mk-switch input::after {
   content: "";
   position: absolute;
