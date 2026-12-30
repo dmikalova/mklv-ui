@@ -346,6 +346,12 @@ templ Menu(s *Site, p Page) {
 				@action(a, true)
 			}
 		}
+		if i := s.Install; i != nil {
+			<a class="mk-item" role="menuitem" href={ templ.SafeURL(i.URL) } data-mk-install={ i.ID } data-url={ i.URL } hidden?={ i.Root }>
+				@icons.Download(icons.Size(18))
+				<span>Install app</span>
+			</a>
+		}
 		if s.Feedback {
 			<button type="button" class="mk-item" role="menuitem" data-mk-open="mk-feedback">
 				@icons.Feedback(icons.Size(18))

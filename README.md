@@ -901,6 +901,31 @@ The options of `DateNav`:
 The keys `←` and `→` follow the previous and the next link. Add them to
 `Site.Shortcuts`, so the Help dialog lists them.
 
+## Installed app
+
+The `pwa` package serves one web app manifest for a family of sites on
+subdomains. A manifest belongs to one origin, so the root site serves it and
+lists the other origins in `scope_extensions`. Each other site serves the
+association file for the app id.
+
+```go
+m := pwa.Manifest{ID: "/", Name: "KF Cards", StartURL: "/", Scope: "/", Icons: icons}
+m.Extend("https://decks.example.com")
+m.Shortcuts = []pwa.Shortcut{{Name: "Decks", URL: "https://decks.example.com/"}}
+mux.Handle("GET "+pwa.ManifestPath, m.Handler()) // the root site
+mux.Handle("GET "+pwa.AssociationPath, pwa.Association(pwa.ID("https://example.com", "/"), "/")) // each other site
+```
+
+`Site.Install` adds the Install app item to the menu. A browser with
+`navigator.install` installs the root app from any site. Other browsers follow
+the link to the root site. Safari and Firefox ignore `scope_extensions`, and
+the manifest is not on mobile browsers either. The sites work there as before.
+The item hides in the installed app.
+
+The manifest colors are the same for every reader, because a browser fetches
+the manifest without cookies. The `theme-color` tag of each page follows the
+theme of the reader. A site other than the root must not link a manifest.
+
 ## Preview images
 
 The `preview` package draws the preview images of a site in pure Go: the
