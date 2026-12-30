@@ -2235,3 +2235,44 @@ a.mk-day:hover {
   font-weight: 600;
   text-decoration: none;
 }
+
+/* A hit is an inline link or button that shows a rounded outline on hover
+   and focus, and looks like its text otherwise. Its box bleeds into the
+   margin, so the text stays aligned with the text around it. A parent with
+   overflow hidden (an ellipsis, a nowrap heading) cuts that bleed, and the
+   outline loses its edge. Give such a parent .mk-hit-clip: it takes the same
+   room as padding and gives it back as a negative margin, so nothing moves
+   and the outline of a child fits in the box. */
+.mk-hit {
+  --mk-hit-bleed: 0.25rem;
+
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  margin-inline: calc(-1 * var(--mk-hit-bleed));
+  padding-inline: calc(var(--mk-hit-bleed) - 1px);
+  border: 1px solid transparent;
+  border-radius: 0.35rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.mk-hit-clip {
+  --mk-hit-bleed: 0.25rem;
+
+  overflow: hidden;
+  margin-inline: calc(-1 * var(--mk-hit-bleed));
+  padding-inline: var(--mk-hit-bleed);
+}
+
+@media (hover: hover) {
+  .mk-hit:hover {
+    border-color: var(--on-surface-variant);
+  }
+}
+
+.mk-hit:focus-visible {
+  border-color: var(--primary);
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
