@@ -918,7 +918,10 @@ mux.Handle("GET "+pwa.AssociationPath, pwa.Association(pwa.ID("https://example.c
 
 `Site.Install` adds the Install app item to the menu. A browser with
 `navigator.install` installs the root app from any site. Other browsers follow
-the link to the root site. Safari and Firefox ignore `scope_extensions`, and
+the link to the root site with `?install=1`. There a browser that sends
+`beforeinstallprompt` (Chrome on a phone) gets the menu opened at the item, and
+a tap on it shows the install prompt, because a prompt needs a tap. Any other
+browser gets a toast with the way to install by hand. Safari and Firefox ignore `scope_extensions`, and
 the manifest is not on mobile browsers either. The sites work there as before.
 The item hides in the installed app.
 

@@ -913,6 +913,7 @@ func TestInstallItem(t *testing.T) {
 		`data-mk-install="https://root.example/"`,
 		`data-url="https://root.example/"`,
 		`data-manifest="https://root.example/manifest.webmanifest"`,
+		`href="https://root.example/?install=1"`,
 		"Install app",
 	)
 
@@ -921,6 +922,17 @@ func TestInstallItem(t *testing.T) {
 	}
 
 	s.Install.Root = true
+	if html := render(
+		t,
+		layout.Shell(s, testPage()),
+	); !strings.Contains(
+		html,
+		`href="https://root.example/" data-mk-install`,
+	) ||
+		!strings.Contains(html, "data-root") {
+		t.Error("the install item of the root site links to the page itself, with data-root")
+	}
+
 	if html := render(
 		t,
 		layout.Shell(s, testPage()),

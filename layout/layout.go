@@ -149,6 +149,17 @@ type Install struct {
 	Root bool
 }
 
+// href returns the link of the item: the root site, with install=1 on
+// another site. On the root site, the page then opens the menu at the item
+// (ui.js), because an install prompt needs a tap.
+func (i *Install) href() string {
+	if i.Root {
+		return i.URL
+	}
+
+	return i.URL + "?install=1"
+}
+
 // Alternate is the URL of a page in one language.
 type Alternate struct {
 	// Lang is the hreflang value: a language code, or "x-default".
