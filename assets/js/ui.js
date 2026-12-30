@@ -380,6 +380,11 @@
     // A signed-in reader keeps the choice in the account (account.js), so
     // each device and site of the family gets it.
     globalThis.mklvAccount?.save("lang", code);
+    try {
+      sessionStorage.removeItem("mk-lang-sync");
+    } catch {
+      // No storage, no guard to clear.
+    }
     const url = new URL(location.href);
     if (url.searchParams.has(cfg.mkParam)) {
       if (code === cfg.mkDefault) url.searchParams.delete(cfg.mkParam);
@@ -397,10 +402,20 @@
     const code = e.detail?.settings?.lang;
     const d = document.querySelector("dialog[data-mk-cookie]");
     if (!code || !d || !d.querySelector('[data-mk-lang="' + CSS.escape(code) + '"]')) return;
-    const name = d.dataset.mkCookie;
-    const have = document.cookie.match(new RegExp("(?:^|; )" + name + "=([^;]*)"));
-    if (have && decodeURIComponent(have[1]) === code) return;
-    if (!have && code === d.dataset.mkDefault) return;
+    // A URL with the language parameter shows its own language. The page
+    // is already in the language of the account, or it is not the reader's
+    // choice to change.
+    if (new URL(location.href).searchParams.has(d.dataset.mkParam)) return;
+    const shown = d.querySelector('[data-mk-lang][aria-pressed="true"]')?.dataset.mkLang;
+    if (shown === code) return;
+    // Once for a tab: a server that renders another language than the cookie
+    // must not make a loop.
+    try {
+      if (sessionStorage.getItem("mk-lang-sync") === code) return;
+      sessionStorage.setItem("mk-lang-sync", code);
+    } catch {
+      // Without storage the checks above still hold.
+    }
     storeLang(code, d.dataset);
     location.reload();
   });

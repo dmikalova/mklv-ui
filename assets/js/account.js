@@ -86,11 +86,11 @@
   const account = { settings: null, save: () => {} };
   globalThis.mklvAccount = account;
 
-  account.save = (key, value) => {
-    if (!signedInNow || !account.settings) return;
-    if ((account.settings[key] || "") === value) return;
-    if (value) account.settings[key] = value;
-    else delete account.settings[key];
+  // A choice before the answer of the service waits here, and wins over the
+  // saved value when the answer comes. A signed-out reader drops it.
+  const pending = new Map();
+
+  const put = (key, value) =>
     fetch(me + "/settings", {
       method: "PUT",
       credentials: "include",
@@ -100,6 +100,17 @@
     }).catch(() => {
       // The browser keeps its own choice; the next change saves again.
     });
+
+  account.save = (key, value) => {
+    if (!account.settings) {
+      pending.set(key, value);
+      return;
+    }
+    if (!signedInNow) return;
+    if ((account.settings[key] || "") === value) return;
+    if (value) account.settings[key] = value;
+    else delete account.settings[key];
+    put(key, value);
   };
 
   // settled tells the page the settings, and applies the saved theme.
@@ -200,6 +211,15 @@
     }
     signedInNow = true;
     const s = data.settings;
-    settled(s && typeof s === "object" ? { ...s } : {});
+    const mine = s && typeof s === "object" ? { ...s } : {};
+    // The choice of the reader before the answer wins, so the event has it.
+    const chosen = [...pending].filter(([key, value]) => (mine[key] || "") !== value);
+    pending.clear();
+    for (const [key, value] of chosen) {
+      if (value) mine[key] = value;
+      else delete mine[key];
+    }
+    settled(mine);
+    for (const [key, value] of chosen) put(key, value);
   })();
 })();
