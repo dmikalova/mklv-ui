@@ -55,7 +55,7 @@ func TestWrap(t *testing.T) {
 // shared and the extra ones.
 func TestConfig(t *testing.T) {
 	c := ratelimit.Config("/x")
-	for _, p := range []string{"/static/", "/health", "/robots.txt", "/favicon", "/og.jpg", "/og/", "/x"} {
+	for _, p := range []string{"/static/", "/health", "/robots.txt", "/favicon", "/og.jpg", "/og/", "/manifest.webmanifest", "/pwa/", "/.well-known/", "/x"} {
 		if !slices.Contains(c.Exempt, p) {
 			t.Errorf("Exempt has no %s: %v", p, c.Exempt)
 		}
