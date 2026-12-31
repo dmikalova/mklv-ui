@@ -1143,9 +1143,14 @@ html.mk-gutter {
   border-bottom: 1px solid var(--outline-variant);
 }
 
+/* The one title of every dialog: the heading font, one size, centered with
+   the close button. A site does not restyle it. */
 .mk-dialog-head h2 {
   margin: 0;
-  font-size: 1.15rem;
+  font-family: var(--mk-font-heading, inherit);
+  font-size: 1.2rem;
+  font-weight: var(--mk-font-heading-weight, 700);
+  line-height: 1.75rem;
 }
 
 /* The page link sits right after the title; the close button stays right. */
@@ -1164,9 +1169,38 @@ html.mk-gutter {
   line-height: 1.45;
 }
 
-.mk-dialog-body h3 {
+/* The one heading of a section, and the one indent of its content. The
+   heading is not indented. */
+.mk-dialog-body h3,
+.mk-dialog-section > h3,
+.mk-dialog-section > legend {
   margin: 0 0 0.35rem;
+  padding: 0;
+  color: var(--on-surface);
   font-size: 1rem;
+  font-weight: 600;
+}
+
+.mk-dialog-body .mk-dialog-section > :not(h3, legend) {
+  margin-left: 0.75rem;
+}
+
+.mk-dialog-body .mk-dialog-section > ul {
+  padding-left: 1.1rem;
+}
+
+/* A form in a dialog has the gap of the body. */
+.mk-dialog-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+/* The theme dialog has the mode switch and the tiles, which have their own
+   padding. */
+.mk-theme-body {
+  gap: 0;
+  padding: 0;
 }
 
 .mk-dialog-body p,

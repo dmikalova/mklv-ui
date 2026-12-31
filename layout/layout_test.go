@@ -3,6 +3,7 @@ package layout_test
 import (
 	"bytes"
 	"context"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -414,7 +415,7 @@ func TestDialogs(t *testing.T) {
 		"<kbd>Esc</kbd>",
 		"<kbd>+ / -</kbd>",
 		// Feedback
-		`<form id="feedback-form" class="mk-dialog-body" data-date="2026-12-03">`,
+		`<form id="feedback-form" class="mk-dialog-form" data-date="2026-12-03">`,
 		`id="feedback-text"`,
 		`name="website"`,
 		`id="feedback-status"`,
@@ -738,7 +739,7 @@ func TestLanguage(t *testing.T) {
 		`<link rel="alternate" hreflang="x-default" href="https://gallery.keyforge.cards/syntax">`,
 		`data-mk-open="mk-lang"`,
 		`<span class="mk-item-value">de</span>`,
-		`<dialog id="mk-lang" class="mk-dialog mk-lang-dialog" aria-labelledby="mk-lang-title" data-mk-cookie="kf-lang" data-mk-param="lang" data-mk-default="en" data-mk-domain="keyforge.cards">`,
+		`<dialog id="mk-lang" class="mk-dialog mk-lang-dialog" aria-labelledby="mk-lang-title" data-mk-cookie="kf-lang" data-mk-default="en" data-mk-domain="keyforge.cards" data-mk-param="lang">`,
 		`data-mk-lang="en" aria-pressed="false"><span class="mk-lang-name">English</span>`,
 		`data-mk-lang="de" aria-pressed="true"><span class="mk-lang-name">Deutsch</span> <span class="mk-lang-note">90% of the cards</span>`,
 	)
@@ -955,4 +956,36 @@ func TestInstallItem(t *testing.T) {
 	) {
 		t.Error("the install item of the root site is not hidden by default")
 	}
+}
+
+func TestDialogComponent(t *testing.T) {
+	t.Parallel()
+
+	inner := templ.ComponentFunc(func(ctx context.Context, w io.Writer) error {
+		return layout.DialogSection("Sources").
+			Render(templ.WithChildren(ctx, templ.Raw("<ul>rows</ul>")), w)
+	})
+	ctx := templ.WithChildren(context.Background(), inner)
+
+	var b strings.Builder
+	err := layout.Dialog("own-manage", "Your decks", layout.DialogOptions{
+		Class:     "own",
+		BodyClass: "wide",
+		Page:      "/own",
+		Attrs:     templ.Attributes{"data-x": "1"},
+	}).Render(ctx, &b)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	contains(
+		t,
+		b.String(),
+		`<dialog id="own-manage" class="mk-dialog own" aria-labelledby="own-manage-title" data-x="1">`,
+		`<h2 id="own-manage-title">Your decks</h2>`,
+		`class="mk-icon-btn mk-dialog-page" href="/own"`,
+		`<button type="button" class="mk-icon-btn mk-close" data-mk-close aria-label="Close" title="Close (Esc)">`,
+		`<div class="mk-dialog-body wide">`,
+		`<section class="mk-dialog-section"><h3>Sources</h3><ul>rows</ul></section>`,
+	)
 }

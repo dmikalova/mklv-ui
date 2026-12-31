@@ -1,0 +1,60 @@
+package layout
+
+import "github.com/dmikalova/mklv-ui/icons"
+
+// DialogOptions are the options of Dialog. All are optional.
+type DialogOptions struct {
+	// Class is added to the classes of the dialog element, after mk-dialog.
+	Class string
+	// BodyClass is added to the classes of the body, after mk-dialog-body.
+	BodyClass string
+	// Attrs are more attributes of the dialog element, such as data-*
+	// attributes. Use data-mk-beside to show the dialog under the header.
+	Attrs templ.Attributes
+	// Page is a URL. When set, an icon link before the close button opens
+	// the text of the dialog as a page.
+	Page string
+}
+
+// Dialog is the one modal dialog of the sites. Each dialog has the same
+// head: the title in the heading font, centered with the close button; and
+// the same body. A site does not build its own head.
+//
+//	@layout.Dialog("own-manage", "Your decks", layout.DialogOptions{Class: "own"}) {
+//		@layout.DialogSection("Sources") {
+//			<ul>...</ul>
+//		}
+//	}
+//
+// The element has the id, and the title has the id + "-title", which
+// aria-labelledby names. A button with data-mk-open="<id>" opens the dialog,
+// and the close button (data-mk-close) closes it (assets.UI).
+templ Dialog(id, title string, opts DialogOptions) {
+	<dialog id={ id } class={ joinClass("mk-dialog", opts.Class) } aria-labelledby={ id + "-title" } { opts.Attrs... }>
+		<div class="mk-dialog-head">
+			<h2 id={ id + "-title" }>{ title }</h2>
+			if opts.Page != "" {
+				<a class="mk-icon-btn mk-dialog-page" href={ templ.SafeURL(opts.Page) } aria-label={ "Open " + title + " as a page" } title={ "Open " + title + " as a page" }>
+					@icons.External(icons.Size(16))
+				</a>
+			}
+			<button type="button" class="mk-icon-btn mk-close" data-mk-close aria-label="Close" title="Close (Esc)">
+				@icons.Close(icons.Size(16))
+			</button>
+		</div>
+		<div class={ joinClass("mk-dialog-body", opts.BodyClass) }>
+			{ children... }
+		</div>
+	</dialog>
+}
+
+// DialogSection is a part of a dialog with a heading. The heading has one
+// style, and the content (rows, chips, fields, lists) has one left indent;
+// the heading is not indented. The classes work without this component:
+// .mk-dialog-section holds an h3 or a legend, and then the content.
+templ DialogSection(title string) {
+	<section class="mk-dialog-section">
+		<h3>{ title }</h3>
+		{ children... }
+	</section>
+}
