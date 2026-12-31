@@ -68,7 +68,7 @@
 
 .mk-card-title {
   margin: 0 0 0.5rem;
-  padding-right: 2.5rem;
+  padding-right: 2.75rem;
   font-family: var(--mk-font-heading, inherit);
   font-size: 1.35rem;
   line-height: 1.2;
@@ -114,10 +114,10 @@
   right: 0;
   display: grid;
   place-items: center;
-  width: 2rem;
-  height: 2rem;
+  width: 2.25rem;
+  height: 2.25rem;
   padding: 0;
-  border: 1px solid var(--outline);
+  border: 1px solid var(--outline-variant);
   border-radius: 50%;
   background: var(--surface-container-high);
   color: var(--on-surface);
@@ -428,7 +428,6 @@
 }
 
 @media (hover: hover) {
-  .mk-card-close:hover,
   .mk-peek-step:hover {
     background: var(--surface-container-highest);
   }

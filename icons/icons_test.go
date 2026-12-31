@@ -108,7 +108,7 @@ func TestAll(t *testing.T) {
 // TestDefaults pins the stroke widths of the site copies.
 func TestDefaults(t *testing.T) {
 	cases := map[string]string{
-		"close":    "2.6",
+		"close":    "2",
 		"random":   "2.2",
 		"feedback": "2.2",
 		"menu":     "2.4",
