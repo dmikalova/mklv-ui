@@ -107,6 +107,13 @@ type Site struct {
 	// "keyforge.cards". Then every site of the domain shares one cookie. It
 	// is optional.
 	TZDomain string
+	// Gate loads the gate cookie script (assets.Gate) on each page, for a
+	// site behind the gate package. Then a reader who starts on an open
+	// page does not meet the gate page.
+	Gate bool
+	// GateDomain is the data-domain of the gate cookie script, such as
+	// "keyforge.cards": the Domain of the gate.Config. It is optional.
+	GateDomain string
 
 	// Account shows the sign-in item of a shared sign-in service in the
 	// account slot of each page that has no Page.Account. It is optional.

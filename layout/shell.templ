@@ -119,6 +119,9 @@ templ Head(s *Site, p Page) {
 			<script src={ s.asset(assets.Views) } data-url={ s.Account.Views } data-not-found?={ p.notFound } defer></script>
 		}
 	}
+	if s.Gate {
+		<script src={ s.asset(assets.Gate) } data-domain={ s.GateDomain } defer></script>
+	}
 	for _, sc := range s.Scripts {
 		<script src={ s.asset(sc) } defer></script>
 	}

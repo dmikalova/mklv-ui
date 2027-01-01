@@ -208,6 +208,28 @@ func TestShellTZ(t *testing.T) {
 	contains(t, render(t, layout.Shell(s, testPage())), "<script>// The tz cookie")
 }
 
+func TestShellGate(t *testing.T) {
+	t.Parallel()
+
+	s := testSite(t)
+	gate := `src="/static/` + assets.Gate
+
+	if html := render(t, layout.Shell(s, testPage())); strings.Contains(html, gate) {
+		t.Error("a site without the gate loads gate.js")
+	}
+
+	s.Gate = true
+	s.GateDomain = "keyforge.cards"
+	s.Scripts = []string{"css/app.css"}
+	html := render(t, layout.Shell(s, testPage()))
+
+	contains(t, html, gate, `data-domain="keyforge.cards" defer></script>`)
+
+	if i, j := strings.Index(html, gate), strings.Index(html, `src="/static/css/app.css`); i > j {
+		t.Error("gate.js comes after the site scripts")
+	}
+}
+
 func TestHeader(t *testing.T) {
 	t.Parallel()
 
@@ -442,7 +464,7 @@ func TestAssetsExist(t *testing.T) {
 
 	files := static.New(nil, static.Mount(assets.Prefix, assets.FS))
 	for _, name := range []string{
-		assets.UI, assets.UICSS, assets.Calendar, assets.Datastar, assets.Feedback, assets.TZ,
+		assets.UI, assets.UICSS, assets.Calendar, assets.Datastar, assets.Feedback, assets.TZ, assets.Gate,
 	} {
 		if !files.HasAsset(name) {
 			t.Errorf("no asset %s", name)

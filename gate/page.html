@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="color-scheme" content="light dark" />
+    <title>__TITLE__</title>
+  </head>
+  <body>
+    <p id="msg" hidden>Turn on cookies to __TASK__.</p>
+    <noscript><p>Turn on JavaScript to __TASK__.</p></noscript>
+    <script data-domain="__DOMAIN__">
+      var d = document.currentScript.dataset.domain;
+      var h = location.hostname;
+      var c = "mk_js=1; path=/; max-age=31536000; samesite=lax";
+      if (d && (h === d || h.endsWith("." + d))) c += "; domain=" + d;
+      if (location.protocol === "https:") c += "; secure";
+      document.cookie = c;
+      var to = location.hash.slice(1);
+      if (!/(^|; )mk_js=1/.test(document.cookie)) document.getElementById("msg").hidden = false;
+      else if (location.pathname !== "/_gate") location.reload();
+      else location.replace(/^\/(?![\/\\])/.test(to) ? to : "/");
+    </script>
+  </body>
+</html>

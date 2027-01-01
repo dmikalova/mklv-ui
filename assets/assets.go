@@ -18,6 +18,8 @@ const Prefix = "mklv-ui/"
 const (
 	// TZ writes the tz cookie that the localday package reads.
 	TZ = Prefix + "js/tz.js"
+	// Gate writes the cookie that the gate package asks for.
+	Gate = Prefix + "js/gate.js"
 	// Feedback posts the feedback form to the feedback package.
 	Feedback = Prefix + "js/feedback.js"
 	// Account fills the account slot from a shared sign-in service

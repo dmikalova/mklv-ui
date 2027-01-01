@@ -19,6 +19,7 @@ Run `mage ci:fix && mage ci:check` before you call work done. It must print
 | `sitemap`         | `/sitemap.xml` from a URL list, with an index and parts      |
 | `ratelimit`       | The request limits with the shared exempt paths, and buckets |
 | `lazylink`        | Links whose URL is not in the HTML, against endless crawls   |
+| `gate`            | The script cookie gate of the costly pages, against crawlers |
 | `httpx`           | The security headers and the trailing slash redirect         |
 | `assets`          | The browser files: `ui.js`, `ui.css`, `tz.js`, Datastar      |
 | `localday`        | The date of a reader from the `tz` cookie, up to UTC+14      |

@@ -33,6 +33,8 @@
 | Provider  | A func that gives the sitemap URLs, at start or for each request.                      |
 | Exempt    | A path prefix that the request limit skips, such as `/static/` or `/og/`.              |
 | Bucket    | A token bucket for each client IP for one action, such as a feedback message.          |
+| Gate      | The 403 page that sets the `mk_js` cookie and loads the URL again: `gate.Wrap`.        |
+| Level     | Which clients get a request: `Open`, `Scripts` or `ScriptsOrEngine`.                   |
 | Headers   | The security headers that `httpx.Headers` sets on each response. HSTS is HTTPS only.   |
 | Trim      | The 301 redirect of `httpx.TrimSlash` from `/path/` to `/path`, with the query.        |
 | tz cookie | The IANA time zone of the reader. `assets/js/tz.js` writes it. `localday` reads it.    |

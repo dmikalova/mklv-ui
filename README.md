@@ -479,6 +479,69 @@ httpx.WithFunc("X-Robots-Tag", func(r *http.Request) string {
 - A path that is not clean, such as `//host/`, `/%5Chost/` or `/a/../b/`,
   does not change. So the redirect never goes to another host.
 
+## Script cookie gate
+
+The `gate` package keeps the costly pages of a site for the clients that run
+scripts. A crawler with thousands of IPs passes every limit for each IP, but
+it runs no scripts. The gate answers it with 403 and a page of less than
+1 KB. The page sets the `mk_js` cookie and loads the URL again, so a browser
+passes in one more request. The cookie is not a secret and it identifies
+nobody.
+
+Put the gate before the other middleware, so a stopped request costs almost
+nothing:
+
+```go
+return gate.Wrap(ratelimit.Wrap(compress.Wrap(h, compress.Default)), gate.Config{
+    Title:  "KF Cards Gallery",
+    Task:   "see the cards",
+    Domain: "keyforge.cards",
+    Pass:   []string{client.CookieName},
+    Level: func(r *http.Request) gate.Level {
+        if r.URL.Path == "/" && r.URL.Query().Get("q") != "" {
+            return gate.Scripts
+        }
+
+        return gate.Open
+    },
+})
+```
+
+- `Level` gives the level of each GET or HEAD request. The site decides
+  which pages are costly. Other methods pass.
+  - `gate.Open`: every client passes.
+  - `gate.Scripts`: a client with the cookie and a link preview bot pass.
+  - `gate.ScriptsOrEngine`: a search engine passes too. Use it for a page
+    that must stay in a search index.
+- `Pass` holds the names of other cookies that pass, such as the session
+  cookie of a sign-in.
+- `Domain` is the parent domain of the cookie. Every site of the domain then
+  shares one cookie. On another host, such as localhost, the cookie is for
+  that host only.
+- `Title` and `Task` are the texts of the gate page: "Turn on JavaScript to
+  see the cards."
+- `gate.PreviewAgents` and `gate.SearchAgents` are the bot lists. The gate
+  does not check the address of a client, so a crawler that takes the name of
+  a bot passes.
+- Do not put a route that a server or a bot reads behind the gate, such as an
+  API or an image.
+
+Set `Gate` and `GateDomain` of the `layout.Site`. Each page then loads
+`assets.Gate`, which sets the cookie. A reader who starts on an open page
+does not meet the gate page. List the cookie in the privacy section of the
+site (project-standards ADR 0012).
+
+A test sends `gate.Cookie` to pass the gate:
+
+```go
+r.AddCookie(&http.Cookie{Name: gate.Cookie, Value: "1"})
+```
+
+`gate.Redirect(config)` serves the same page as a 200 that an edge can keep.
+Route it on `gate.RedirectPath` (`/_gate`) when an edge, such as Cloudflare,
+stops the requests before the site. The edge sends a request there with its
+own URL after a `#`, and the page goes back to that path.
+
 ## Request limits
 
 The `ratelimit` package puts the routes of a site behind the per-IP request
@@ -518,6 +581,7 @@ Then `Files.Asset(assets.TZ)` is the URL of the tz cookie script, under
 | `assets.Calendar` | `js/calendar.js`      | The month buttons and the day status            |
 | `assets.Feedback` | `js/feedback.js`      | The feedback form                               |
 | `assets.TZ`       | `js/tz.js`            | The tz cookie                                   |
+| `assets.Gate`     | `js/gate.js`          | The gate cookie                                 |
 | `assets.Account`  | `js/account.js`       | The account slot of a shared sign-in service    |
 | `assets.Views`    | `js/views.js`         | The page view count of `Account.Views`          |
 | `assets.Datastar` | `js/datastar.min.js`  | Datastar v1.0.5, the one copy that sites share  |
