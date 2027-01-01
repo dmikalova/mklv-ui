@@ -91,6 +91,7 @@ var All = map[string]Icon{
 	"feedback":      Feedback,
 	"help":          Help,
 	"home":          Home,
+	"hourglass":     Hourglass,
 	"info":          Info,
 	"language":      Language,
 	"menu":          Menu,

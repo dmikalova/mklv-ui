@@ -40,6 +40,7 @@ func TestAll(t *testing.T) {
 		"gear",
 		"help",
 		"home",
+		"hourglass",
 		"info",
 		"language",
 		"menu",
