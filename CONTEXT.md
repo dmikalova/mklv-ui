@@ -21,6 +21,7 @@
 | System    | The mode choice that follows the reader's system setting. It is not a mode of a theme. |
 | Bundle    | The theme CSS, script and favicons of a site, built in memory at start.                |
 | Mark      | The favicon template as inline SVG, with `var(--role)` colors.                         |
+| Look      | The themes and the mark of a site. The default is the mklv look.                       |
 | Chunk     | One file of the emoji font, with the `unicode-range` of the code points in it.         |
 | Asset     | A static file of a site. Its URL has the version of the file.                          |
 | Version   | A short SHA-256 hash of a static file. The asset URL has it in `?v=`.                  |

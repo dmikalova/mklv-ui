@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!--
+    The default mark: a 2x2 grid of the letters MK and LV. The theme package
+    fills the role placeholders for each theme and mode.
+  -->
+  <rect width="32" height="32" rx="6" fill="{{primary-container}}" />
+  <path
+    d="M4 14V5L8 10L12 5V14M18 5V14M26 5L18 10L26 14M4 18V27H12M18 18L22 27L26 18"
+    fill="none"
+    stroke="{{on-primary-container}}"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>

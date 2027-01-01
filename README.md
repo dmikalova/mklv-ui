@@ -71,6 +71,16 @@ bundle, err := theme.NewBundle(theme.Config{
 files := static.New(siteFS, static.Mount(assets.Prefix, assets.FS), bundle.Mount())
 ```
 
+- Only `Cookie` is required. The mklv look takes the place of each part that
+  the config leaves empty:
+
+  | Field     | Default                                                     |
+  | --------- | ----------------------------------------------------------- |
+  | `Themes`  | `theme.DefaultThemes()`: `slate`, `moss` and `plum`         |
+  | `Default` | `slate`. A config with its own `Themes` must give it        |
+  | `Mode`    | `system`                                                    |
+  | `Favicon` | The mklv mark in `theme/favicon.svg`: the letters MK and LV |
+
 - The bundle has `theme.css`, `theme.js` and `favicon/<theme>-<mode>.svg`
   under `mklv-theme/`. `files.Asset(theme.CSSFile)` and
   `files.Asset(theme.ScriptFile)` give their versioned URLs.

@@ -61,3 +61,6 @@ Run `mage ci:fix && mage ci:check` before you call work done. It must print
   So the frame looks right in each theme, in dark and in light.
 - **The frame is generic.** Do not put the text or the links of one family
   of sites here. keyforge-ui holds the KeyForge texts and settings.
+- **The default look is the mklv look.** A config with no themes or no favicon
+  gets `theme.DefaultThemes` and `theme/favicon.svg`. A family of sites sets
+  its own look in its own library.

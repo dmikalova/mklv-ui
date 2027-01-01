@@ -33,9 +33,11 @@ const (
 // Config is the theme setup of a site. A site defines it in Go and builds
 // the bundle at start, so the site commits no generated theme files.
 type Config struct {
-	// Default is the name of the default theme.
+	// Default is the name of the default theme. It can be empty only if
+	// Themes is empty. It is then "slate".
 	Default string
-	// Mode is the default mode of a new reader: Dark, Light or System.
+	// Mode is the default mode of a new reader: Dark, Light or System. If it
+	// is empty, it is System.
 	Mode Mode
 	// Modes are the modes to build. The first one is the base mode: its CSS
 	// rules need no data-mode. If it is empty, the modes are Dark and Light
@@ -45,13 +47,16 @@ type Config struct {
 	Variant Variant
 	// Cookie is where the script keeps the reader's choice.
 	Cookie Cookie
-	// Themes are the theme specs, in the order of a theme picker.
+	// Themes are the theme specs, in the order of a theme picker. If it is
+	// empty, the themes are DefaultThemes.
 	Themes []Spec
 	// EmojiURL is an optional base URL of one version of the emoji font.
 	// See WriteEmojiCSS.
 	EmojiURL string
 	// Favicon is an optional SVG template with role placeholders. See
-	// WriteFavicon. The bundle then has a favicon for each theme and mode.
+	// WriteFavicon. If it is empty, the template is the mklv mark: the grid
+	// of the letters MK and LV. The bundle has a favicon for each theme and
+	// mode.
 	Favicon string
 	// Base is the URL path of the site's static files. The default is
 	// static.DefaultBase.
@@ -71,8 +76,10 @@ type Bundle struct {
 
 // NewBundle builds every theme in every mode and writes the files. It fails
 // if a theme fails the contrast checks, so a test that calls it catches a
-// bad theme before a deploy.
+// bad theme before a deploy. A config with only a cookie gives the mklv
+// look: DefaultThemes and the mklv mark.
 func NewBundle(cfg Config) (*Bundle, error) {
+	cfg = cfg.withDefaults()
 	if cfg.Base == "" {
 		cfg.Base = static.DefaultBase
 	}
@@ -134,19 +141,19 @@ func (b *Bundle) write() error {
 		}
 		b.add(strings.TrimPrefix(EmojiCSSFile, Prefix), emoji.Bytes())
 	}
-	sc := Script{Default: b.cfg.Default, Mode: b.cfg.Mode, Base: b.base, Cookie: b.cfg.Cookie}
-	if b.cfg.Favicon != "" {
-		sc.Favicons = map[string]string{}
-		for _, t := range b.themes {
-			var svg bytes.Buffer
-			if err := WriteFavicon(&svg, b.cfg.Favicon, t); err != nil {
-				return err
-			}
-			key := t.Name + "-" + string(t.Mode)
-			name := "favicon/" + key + ".svg"
-			b.add(name, svg.Bytes())
-			sc.Favicons[key] = b.cfg.Base + Prefix + name + "?v=" + static.Version(svg.Bytes())
+	sc := Script{
+		Default: b.cfg.Default, Mode: b.cfg.Mode, Base: b.base, Cookie: b.cfg.Cookie,
+		Favicons: map[string]string{},
+	}
+	for _, t := range b.themes {
+		var svg bytes.Buffer
+		if err := WriteFavicon(&svg, b.cfg.Favicon, t); err != nil {
+			return err
 		}
+		key := t.Name + "-" + string(t.Mode)
+		name := "favicon/" + key + ".svg"
+		b.add(name, svg.Bytes())
+		sc.Favicons[key] = b.cfg.Base + Prefix + name + "?v=" + static.Version(svg.Bytes())
 	}
 	var js bytes.Buffer
 	if err := WriteScript(&js, b.themes, sc); err != nil {
@@ -184,7 +191,7 @@ func (b *Bundle) Config() Config { return b.cfg }
 func (b *Bundle) BaseMode() Mode { return b.base }
 
 // Favicon returns the static name of the favicon of a theme and mode, with
-// Prefix, or "" if the bundle has no favicons.
+// Prefix, or "" if the bundle does not have the theme in the mode.
 func (b *Bundle) Favicon(name string, mode Mode) string {
 	file := "favicon/" + name + "-" + string(mode) + ".svg"
 	if _, ok := b.files[file]; !ok {
@@ -202,8 +209,7 @@ func (b *Bundle) DefaultFavicon() string { return b.Favicon(b.cfg.Default, b.bas
 
 // Mark returns the favicon template as inline SVG. Each role placeholder
 // becomes var(--role), so the mark takes the colors of the theme of the
-// element around it and follows a theme change at once. It is "" if the
-// bundle has no favicon.
+// element around it and follows a theme change at once.
 func (b *Bundle) Mark() string { return InlineSVG(b.cfg.Favicon) }
 
 // xmlComment matches an XML comment in an SVG template.
