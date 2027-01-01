@@ -1185,7 +1185,11 @@ html.mk-gutter {
   margin-left: 0.75rem;
 }
 
-.mk-dialog-body .mk-dialog-section > ul {
+.mk-dialog-body .mk-dialog-section > :is(table, input, .mk-form-row, .mk-list) {
+  width: calc(100% - 0.75rem);
+}
+
+.mk-dialog-body .mk-dialog-section > ul:not(.mk-list) {
   padding-left: 1.1rem;
 }
 
