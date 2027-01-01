@@ -34,7 +34,7 @@ const (
 // the bundle at start, so the site commits no generated theme files.
 type Config struct {
 	// Default is the name of the default theme. It can be empty only if
-	// Themes is empty. It is then "slate".
+	// Themes is empty. It is then "moss".
 	Default string
 	// Mode is the default mode of a new reader: Dark, Light or System. If it
 	// is empty, it is System.

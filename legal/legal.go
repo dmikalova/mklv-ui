@@ -109,6 +109,9 @@ type Accounts struct {
 	// Elsewhere tells that the account also works on sites of another family,
 	// so a delete there or here acts on both.
 	Elsewhere bool
+	// Ecosystem is the home page of the wider group of sites that shares the
+	// account. It names the group in the text of Elsewhere.
+	Ecosystem layout.Link
 	// Sections are the account data of each site, at the end of the section.
 	Sections []Section
 }
@@ -210,6 +213,9 @@ func (c Config) cookies() []Cookie {
 
 	return out
 }
+
+// elsewhere reports whether the account works on sites of another family.
+func (a Accounts) elsewhere() bool { return a.Elsewhere || a.Ecosystem.URL != "" }
 
 // cookies returns the rows of the cookies of the sign-in service.
 func (a Accounts) cookies() []Cookie {

@@ -274,3 +274,14 @@ func TestElsewhere(t *testing.T) {
 		}
 	}
 }
+
+// TestEcosystem checks that the policy links the group that shares the
+// account.
+func TestEcosystem(t *testing.T) {
+	c := full()
+	c.Accounts.Ecosystem = layout.Link{URL: "https://example.org", Label: "example.org"}
+	privacy, terms := pages(t, c)
+
+	has(t, "privacy", privacy, `<a href="https://example.org">example.org</a>`)
+	has(t, "terms", terms, "also deletes it on the other sites")
+}

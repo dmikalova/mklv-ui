@@ -21,10 +21,10 @@ func TestBundleDefaultsToTheMklvLook(t *testing.T) {
 			}
 		}
 	}
-	if !slices.Equal(names, []string{"slate", "moss", "plum"}) {
+	if !slices.Equal(names, []string{"moss", "slate", "plum", "firefly", "axolotl", "salamander"}) {
 		t.Errorf("themes = %v", names)
 	}
-	if b.DefaultFavicon() != "mklv-theme/favicon/slate-dark.svg" {
+	if b.DefaultFavicon() != "mklv-theme/favicon/moss-dark.svg" {
 		t.Errorf("DefaultFavicon = %q", b.DefaultFavicon())
 	}
 	if b.Config().Mode != System {
@@ -64,12 +64,12 @@ func TestBundleDefaultsArePickedOneByOne(t *testing.T) {
 	if len(own.Specs()) != 1 || own.Mark() != InlineSVG(defaultFavicon) {
 		t.Error("a site with only its own themes does not get the default mark")
 	}
-	moss, err := NewBundle(Config{Default: "moss", Cookie: cookie, Favicon: testFavicon})
+	plum, err := NewBundle(Config{Default: "plum", Cookie: cookie, Favicon: testFavicon})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if moss.DefaultFavicon() != "mklv-theme/favicon/moss-dark.svg" ||
-		moss.Mark() != InlineSVG(testFavicon) {
+	if plum.DefaultFavicon() != "mklv-theme/favicon/plum-dark.svg" ||
+		plum.Mark() != InlineSVG(testFavicon) {
 		t.Error("a site with only its own mark does not get the default themes")
 	}
 	if _, err := NewBundle(Config{
@@ -77,4 +77,31 @@ func TestBundleDefaultsArePickedOneByOne(t *testing.T) {
 	}); err == nil {
 		t.Error("NewBundle accepted own themes without a default theme")
 	}
+}
+
+// TestSlateIsPureGrey checks that no role of slate has a hue, except the
+// error roles.
+func TestSlateIsPureGrey(t *testing.T) {
+	t.Parallel()
+	for _, s := range DefaultThemes() {
+		if s.Name != "slate" {
+			continue
+		}
+		for _, m := range []Mode{Dark, Light} {
+			built, err := Build(s, m)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for role, c := range built.Colors {
+				if strings.Contains(string(role), "error") {
+					continue
+				}
+				if c[1:3] != c[3:5] || c[3:5] != c[5:7] {
+					t.Errorf("%s: %s = %s", m, role, c)
+				}
+			}
+		}
+		return
+	}
+	t.Error("there is no slate theme")
 }

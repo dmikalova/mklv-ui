@@ -76,8 +76,8 @@ files := static.New(siteFS, static.Mount(assets.Prefix, assets.FS), bundle.Mount
 
   | Field     | Default                                                     |
   | --------- | ----------------------------------------------------------- |
-  | `Themes`  | `theme.DefaultThemes()`: `slate`, `moss` and `plum`         |
-  | `Default` | `slate`. A config with its own `Themes` must give it        |
+  | `Themes`  | `theme.DefaultThemes()`, such as `moss` and `slate`         |
+  | `Default` | `moss`. A config with its own `Themes` must give it         |
   | `Mode`    | `system`                                                    |
   | `Favicon` | The mklv mark in `theme/favicon.svg`: the letters MK and LV |
 

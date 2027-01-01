@@ -51,6 +51,9 @@ const (
 	Content    Variant = "content"
 	Expressive Variant = "expressive"
 	Neutral    Variant = "neutral"
+	// Monochrome makes every role grey, except the error roles. It ignores
+	// the hue of the seed.
+	Monochrome Variant = "monochrome"
 )
 
 var variants = map[Variant]dynamic.Variant{
@@ -60,6 +63,7 @@ var variants = map[Variant]dynamic.Variant{
 	Content:    dynamic.VariantContent,
 	Expressive: dynamic.VariantExpressive,
 	Neutral:    dynamic.VariantNeutral,
+	Monochrome: dynamic.VariantMonochrome,
 }
 
 // Spec is the input for one theme.
@@ -230,6 +234,9 @@ func colors(in inputs, sv Variant, v dynamic.Variant, m Mode, level float64) map
 	out := make(map[Role]string, len(Roles))
 	for _, r := range Roles {
 		out[r] = hex(all[r.material()].GetArgb(scheme))
+		if sv == Monochrome && !strings.Contains(string(r), "error") {
+			out[r] = grey(out[r])
+		}
 	}
 	if sv == Fidelity {
 		keep(out, in.secondary, SecondaryContainer, OnSecondaryContainer)
@@ -237,6 +244,11 @@ func colors(in inputs, sv Variant, v dynamic.Variant, m Mode, level float64) map
 	}
 	return out
 }
+
+// grey gives each channel of a #rrggbb color the value of the green one.
+// Material rounds each channel on its own, so its greys can differ by one or
+// two steps.
+func grey(c string) string { return "#" + strings.Repeat(c[3:5], 3) }
 
 // keep sets a container role to the input color itself, as Material's
 // fidelity variant does for the seed and primary-container. The text role

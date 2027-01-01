@@ -65,7 +65,7 @@ templ (d *Pages) Terms(s *layout.Site, p layout.Page) {
 				<li>Keep your sign-in methods safe. You are responsible for what happens in your account.</li>
 				<li>
 					You can delete your account at any time on your <a href={ templ.SafeURL(d.c.Accounts.Page) }>account page</a>.
-					if d.c.Accounts.Elsewhere {
+					if d.c.Accounts.elsewhere() {
 						This also deletes it on the other sites where it works.
 					}
 				</li>
@@ -237,10 +237,17 @@ templ accountData(a Accounts, views bool) {
 		download all your data as JSON, and you can delete your account. A
 		delete removes your personal data at once and signs you out everywhere.
 	</p>
-	if a.Elsewhere {
+	if a.elsewhere() {
 		<p>
-			The same account also works on other sites that the same person
-			runs. Your user name, your avatar and your sign-in methods are the
+			if a.Ecosystem.URL != "" {
+				Your account is shared as part of the wider
+				<a href={ templ.SafeURL(a.Ecosystem.URL) }>{ a.Ecosystem.Label }</a>
+				ecosystem, so it also works on those sites.
+			} else {
+				The same account also works on other sites that the same person
+				runs.
+			}
+			Your user name, your avatar and your sign-in methods are the
 			same there. A delete of the account, and a sign-out everywhere, also
 			act on those sites.
 		</p>
