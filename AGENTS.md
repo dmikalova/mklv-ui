@@ -32,6 +32,7 @@ Run `mage ci:fix && mage ci:check` before you call work done. It must print
 | `complete`        | The autocomplete combobox of a field, and a name list server |
 | `peek`            | The card view: the hover peek, the dialog and the sections   |
 | `facets`          | The filter sidebar: sections, values, counts, chips, orders  |
+| `legal`           | The privacy policy and the terms of use, from a config       |
 
 ## Rules
 
@@ -62,6 +63,10 @@ Run `mage ci:fix && mage ci:check` before you call work done. It must print
   So the frame looks right in each theme, in dark and in light.
 - **The frame is generic.** Do not put the text or the links of one family
   of sites here. keyforge-ui holds the KeyForge texts and settings.
+- **The legal text is a promise.** A sentence in `legal` is on the page of each
+  family of sites. Write there only what is true for each site on this stack.
+  Put a fact of one family in its `legal.Config`. Do not add an option for one
+  sentence: a site gives an item or a section.
 - **The default look is the mklv look.** A config with no themes or no favicon
   gets `theme.DefaultThemes` and `theme/favicon.svg`. A family of sites sets
   its own look in its own library.

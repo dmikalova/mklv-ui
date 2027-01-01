@@ -1,0 +1,115 @@
+/* The legal pages of the legal package, and each page of text in their
+   style (legal.Page). One column of text at a width that reads well. A wide
+   table scrolls in its box on a phone, so the page does not scroll to the
+   side. */
+
+main.mk-legal {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 2rem 1rem 4rem;
+  line-height: 1.6;
+}
+
+.mk-legal h1 {
+  margin: 0;
+  font-size: clamp(1.6rem, 5vw, 2.4rem);
+  line-height: 1.15;
+}
+
+.mk-legal h2 {
+  margin: 2rem 0 0.5rem;
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+.mk-legal h3 {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.1rem;
+  line-height: 1.3;
+}
+
+.mk-legal p,
+.mk-legal ul,
+.mk-legal ol,
+.mk-legal .mk-legal-table {
+  margin: 0.75rem 0 0;
+}
+
+.mk-legal ul,
+.mk-legal ol {
+  padding-left: 1.25rem;
+}
+
+.mk-legal ul {
+  list-style: disc;
+}
+
+.mk-legal ol {
+  list-style: decimal;
+}
+
+.mk-legal li + li {
+  margin-top: 0.35rem;
+}
+
+.mk-legal a {
+  color: var(--primary);
+}
+
+.mk-legal code {
+  font-size: 0.9em;
+  overflow-wrap: anywhere;
+}
+
+.mk-legal td code {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+.mk-legal .mk-legal-changed {
+  margin-top: 0.5rem;
+  color: var(--on-surface-variant);
+}
+
+.mk-legal-table {
+  overflow-x: auto;
+  border: 1px solid var(--outline-variant);
+  border-radius: 12px;
+}
+
+.mk-legal-table table {
+  width: 100%;
+  min-width: 36rem;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+/* A table of two short columns needs no scroll on a phone. */
+.mk-legal-table.mk-legal-fit table {
+  min-width: 0;
+}
+
+.mk-legal-table :is(th, td) {
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.mk-legal-table thead th {
+  background: var(--surface-container);
+}
+
+.mk-legal-table tbody tr + tr td {
+  border-top: 1px solid var(--outline-variant);
+}
+
+.mk-legal .mk-legal-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--outline-variant);
+}

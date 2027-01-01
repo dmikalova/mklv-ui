@@ -43,6 +43,8 @@ const (
 	Peek = Prefix + "js/peek.js"
 	// PeekCSS styles the card view, the hover peek and the dialog.
 	PeekCSS = Prefix + "css/peek.css"
+	// LegalCSS styles the pages of the legal package. The pages link it.
+	LegalCSS = Prefix + "css/legal.css"
 	// Datastar is the Datastar module, v1.0.5, that every site shares. Its
 	// license is in the NOTICE file.
 	Datastar = Prefix + "js/datastar.min.js"

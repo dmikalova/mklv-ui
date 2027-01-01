@@ -1109,10 +1109,58 @@ renders.
 - `globalThis.mklvPeek.open(source, trigger)` opens the dialog from a site
   script.
 
+## Privacy policy and terms of use
+
+The `legal` package has the privacy policy and the terms of use of a family of
+sites. The package has the structure and the text that is true for each site on
+this stack. The family gives its facts in a `legal.Config`:
+
+```go
+var Legal = must(legal.New(legal.Config{
+    Name:        "example.com",
+    Changed:     time.Date(2027, time.January, 1, 0, 0, 0, 0, time.UTC),
+    Sites:       []string{"example.com", "Lists"},
+    Intro:       "One person makes and runs these sites.",
+    Home:        layout.Link{URL: "/", Label: "All sites"},
+    Email:       "support@example.com",
+    ThemeCookie: "ex-theme",
+    Cookies:     []legal.Cookie{legal.TimeZoneCookie("Lists")},
+    Storage:     []legal.Item{{Name: "Lists:", Text: "the order of a list in `list-order`."}},
+    Accounts: &legal.Accounts{
+        Host:         "login.example.com",
+        Page:         "https://example.com/account",
+        CookiePrefix: "ex_",
+    },
+    Sections: []legal.Section{{Title: "Extension", Body: extensionPrivacy()}},
+    Terms:    []legal.Section{{Title: "A fan project", Body: fanProject()}},
+}))
+```
+
+`Legal.Privacy(site, page)` and `Legal.Terms(site, page)` are whole pages in the
+shell. Serve them at `legal.PrivacyPath` and `legal.TermsPath`. The pages link
+their style sheet, so do not add it to `Site.Styles`.
+
+- A part without a value does not show. `legal.New` fails if the config has no
+  name, date, sites, home link or email.
+- In a text, a name in backticks shows as code. A section is a templ component,
+  so it can have links and lists.
+- `ThemeCookie` adds the row of the two theme cookies.
+- `Accounts` adds the six cookies of the sign-in service, the sign-in state of
+  `layout.Account` in the browser, and the sections about accounts.
+- `PageViews` adds the text about the page view counter of the service.
+- `legal.GateCookie` and `legal.TimeZoneCookie` are the rows of the `gate` and
+  `localday` cookies.
+- `legal.Page` gives another page of text the same style. The class
+  `mk-legal-table` gives a table its box, and `mk-legal-links` gives a row of
+  links.
+
+The pages are not legal advice. Keep them true: change the config and `Changed`
+in the same change as a new cookie, storage key or server data.
+
 ## Development
 
 Run `mage ci:fix && mage ci:check`. It must print `ALL GREEN`.
 
-The `.templ` files are in `icons`, `layout` and `peek`. After a change to one, run `mage templ`
+The `.templ` files are in `icons`, `layout`, `legal` and `peek`. After a change to one, run `mage templ`
 and commit the `_templ.go` files. `ci:check` fails if the generated code is
 not current.

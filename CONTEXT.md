@@ -66,3 +66,4 @@
 | Value     | One choice of a section: a link with the button role, its count and its bar.           |
 | Strip     | The narrow sections on a phone: two columns that scroll sideways.                      |
 | Order     | The order of the values of a section. The heading changes it. The browser keeps it.    |
+| Legal     | The privacy policy or the terms of use of a family of sites: `legal.Pages`.            |
