@@ -44,7 +44,6 @@ templ (d *Pages) Privacy(s *layout.Site, p layout.Page) {
 			}
 			send an email to <a href={ d.c.mailto() }>{ d.c.Email }</a>.
 		</p>
-		@d.Links()
 	}
 }
 
@@ -112,7 +111,6 @@ templ (d *Pages) Terms(s *layout.Site, p layout.Page) {
 			}
 			<a href={ d.c.mailto() }>{ d.c.Email }</a>.
 		</p>
-		@d.Links()
 	}
 }
 
@@ -287,19 +285,6 @@ templ list(items []Item) {
 
 templ changed(day time.Time) {
 	<p class="mk-legal-changed">Last changed: <time datetime={ day.Format(time.DateOnly) }>{ day.Format("2 January 2006") }</time></p>
-}
-
-// Links links the two pages, the other links of the config and the home page.
-// Put it at the end of a page that the links name.
-templ (d *Pages) Links() {
-	<p class="mk-legal-links">
-		<a href={ templ.SafeURL(PrivacyPath) }>Privacy</a>
-		<a href={ templ.SafeURL(TermsPath) }>Terms of use</a>
-		for _, l := range d.c.Links {
-			<a href={ templ.SafeURL(l.URL) }>{ l.Label }</a>
-		}
-		<a href={ templ.SafeURL(d.c.Home.URL) }>{ d.c.Home.Label }</a>
-	</p>
 }
 
 templ stylesheet(href string) {

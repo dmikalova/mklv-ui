@@ -51,10 +51,6 @@ type Config struct {
 	// Intro ends the first paragraph of the policy, such as who runs the
 	// sites.
 	Intro string
-	// Links are more links at the end of both pages, such as a credits page.
-	Links []layout.Link
-	// Home is the last link at the end of both pages.
-	Home layout.Link
 	// Email is the address for questions.
 	Email string
 	// Feedback tells that the menu of each site has the Feedback item.
@@ -179,7 +175,6 @@ func New(c Config) (*Pages, error) {
 	need("Name", c.Name != "")
 	need("Changed", !c.Changed.IsZero())
 	need("Sites", len(c.Sites) > 0)
-	need("Home", c.Home.URL != "" && c.Home.Label != "")
 	need("Email", c.Email != "")
 
 	if a := c.Accounts; a != nil {

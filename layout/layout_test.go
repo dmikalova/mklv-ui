@@ -175,6 +175,13 @@ func TestShellHead(t *testing.T) {
 }
 
 // TestShellPreconnect checks the preconnect link of an image origin.
+func TestShellHasNoFooter(t *testing.T) {
+	html := render(t, layout.Shell(testSite(t), testPage()))
+	if strings.Contains(html, "<footer") {
+		t.Error("the shell has a footer: put the links in the About dialog")
+	}
+}
+
 func TestShellPreconnect(t *testing.T) {
 	t.Parallel()
 

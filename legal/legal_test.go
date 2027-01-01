@@ -24,7 +24,6 @@ func small() legal.Config {
 		Name:    "example.com",
 		Changed: time.Date(2027, time.March, 4, 0, 0, 0, 0, time.UTC),
 		Sites:   []string{"example.com"},
-		Home:    layout.Link{URL: "/", Label: "All sites"},
 		Email:   "support@example.com",
 	}
 }
@@ -136,15 +135,12 @@ func hasNot(t *testing.T, name, page string, bad ...string) {
 	}
 }
 
-func TestBothPagesHaveTheDateTheContactAndTheLinks(t *testing.T) {
+func TestBothPagesHaveTheDateAndTheContact(t *testing.T) {
 	privacy, terms := pages(t, full())
 	for name, page := range map[string]string{"privacy": privacy, "terms": terms} {
 		has(t, name, page,
 			`<time datetime="2027-03-04">4 March 2027</time>`,
 			`<a href="mailto:support@example.com">support@example.com</a>.`,
-			`<a href="/privacy">Privacy</a>`,
-			`<a href="/terms">Terms of use</a>`,
-			`<a href="/">All sites</a>`,
 			"Feedback item in the menu",
 		)
 	}
@@ -220,7 +216,7 @@ func TestNewNamesEachMissingFact(t *testing.T) {
 	}
 
 	has(t, "the error", err.Error(),
-		"Name", "Changed", "Sites", "Home", "Email",
+		"Name", "Changed", "Sites", "Email",
 		"Accounts.Host", "Accounts.Page", "Accounts.CookiePrefix")
 }
 
@@ -286,16 +282,13 @@ func TestEcosystem(t *testing.T) {
 	has(t, "terms", terms, "also deletes it on the other sites")
 }
 
-// TestMoreLinks checks the order of the links at the end of both pages.
-func TestMoreLinks(t *testing.T) {
-	c := full()
-	c.Links = []layout.Link{{URL: "/credits", Label: "Credits"}}
-	privacy, terms := pages(t, c)
-
-	const want = "Privacy Terms of use Credits All sites"
+// The About dialog has the links to the legal pages, so no page ends with a
+// row of links.
+func TestNoPageHasAFooter(t *testing.T) {
+	privacy, terms := pages(t, full())
 	for name, page := range map[string]string{"privacy": privacy, "terms": terms} {
-		if got := plain(page); !strings.HasSuffix(got, want) {
-			t.Errorf("%s ends with %q", name, got[max(0, len(got)-60):])
+		if strings.Contains(page, "<footer") || strings.Contains(page, `href="/terms"`) {
+			t.Errorf("%s has a footer", name)
 		}
 	}
 }

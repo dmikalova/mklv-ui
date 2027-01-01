@@ -63,6 +63,9 @@ Run `mage ci:fix && mage ci:check` before you call work done. It must print
   So the frame looks right in each theme, in dark and in light.
 - **The frame is generic.** Do not put the text or the links of one family
   of sites here. keyforge-ui holds the KeyForge texts and settings.
+- **No page has a footer.** The links to the legal pages, the credits and the
+  source are in the About dialog. Do not add a footer or a row of links at the
+  end of a page to a component.
 - **The legal text is a promise.** A sentence in `legal` is on the page of each
   family of sites. Write there only what is true for each site on this stack.
   Put a fact of one family in its `legal.Config`. Do not add an option for one

@@ -1121,7 +1121,6 @@ var Legal = must(legal.New(legal.Config{
     Changed:     time.Date(2027, time.January, 1, 0, 0, 0, 0, time.UTC),
     Sites:       []string{"example.com", "Lists"},
     Intro:       "One person makes and runs these sites.",
-    Home:        layout.Link{URL: "/", Label: "All sites"},
     Email:       "support@example.com",
     ThemeCookie: "ex-theme",
     Cookies:     []legal.Cookie{legal.TimeZoneCookie("Lists")},
@@ -1141,7 +1140,7 @@ shell. Serve them at `legal.PrivacyPath` and `legal.TermsPath`. The pages link
 their style sheet, so do not add it to `Site.Styles`.
 
 - A part without a value does not show. `legal.New` fails if the config has no
-  name, date, sites, home link or email.
+  name, date, sites or email.
 - In a text, a name in backticks shows as code. A section is a templ component,
   so it can have links and lists.
 - `ThemeCookie` adds the row of the two theme cookies.
@@ -1151,8 +1150,9 @@ their style sheet, so do not add it to `Site.Styles`.
 - `legal.GateCookie` and `legal.TimeZoneCookie` are the rows of the `gate` and
   `localday` cookies.
 - `legal.Page` gives another page of text the same style. The class
-  `mk-legal-table` gives a table its box, and `mk-legal-links` gives a row of
-  links.
+  `mk-legal-table` gives a table its box.
+- The pages have no links at the end. Put the links to them in `About.Links` of
+  the site.
 
 The pages are not legal advice. Keep them true: change the config and `Changed`
 in the same change as a new cookie, storage key or server data.
