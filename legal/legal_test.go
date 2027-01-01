@@ -285,3 +285,17 @@ func TestEcosystem(t *testing.T) {
 	has(t, "privacy", privacy, `<a href="https://example.org">example.org</a>`)
 	has(t, "terms", terms, "also deletes it on the other sites")
 }
+
+// TestMoreLinks checks the order of the links at the end of both pages.
+func TestMoreLinks(t *testing.T) {
+	c := full()
+	c.Links = []layout.Link{{URL: "/credits", Label: "Credits"}}
+	privacy, terms := pages(t, c)
+
+	const want = "Privacy Terms of use Credits All sites"
+	for name, page := range map[string]string{"privacy": privacy, "terms": terms} {
+		if got := plain(page); !strings.HasSuffix(got, want) {
+			t.Errorf("%s ends with %q", name, got[max(0, len(got)-60):])
+		}
+	}
+}

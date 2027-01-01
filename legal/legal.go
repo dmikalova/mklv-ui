@@ -51,6 +51,8 @@ type Config struct {
 	// Intro ends the first paragraph of the policy, such as who runs the
 	// sites.
 	Intro string
+	// Links are more links at the end of both pages, such as a credits page.
+	Links []layout.Link
 	// Home is the last link at the end of both pages.
 	Home layout.Link
 	// Email is the address for questions.
