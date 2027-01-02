@@ -65,6 +65,10 @@
 // - A link with data-mk-href="<base64 URL>" (package lazylink) gets its href
 //   when the reader points at it, focuses it or presses it. A click with
 //   Cmd, Ctrl or Shift on it, or on a filter, opens it as the browser does.
+// - A switch input with data-mk-depends="<id>" sets disabled on that element
+//   (a fieldset.mk-nested) while the switch is off, and when the page loads.
+//   A disabled fieldset locks its inputs for the keyboard and for screen
+//   readers. On an element without disabled it sets inert.
 (() => {
   "use strict";
 
@@ -967,6 +971,17 @@
     b.title = label;
     return b;
   };
+
+  const syncDepends = (sw) => {
+    const t = $(sw.dataset.mkDepends);
+    if (!t) return;
+    if ("disabled" in t) t.disabled = !sw.checked;
+    else t.inert = !sw.checked;
+  };
+  for (const sw of document.querySelectorAll("input[data-mk-depends]")) syncDepends(sw);
+  document.addEventListener("change", (e) => {
+    if (e.target.matches?.("input[data-mk-depends]")) syncDepends(e.target);
+  });
 
   globalThis.mklvUI = { open, close, keys, toast, removeButton };
 })();

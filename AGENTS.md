@@ -87,6 +87,7 @@ Run `mage ci:fix && mage ci:check` before you call work done. It must print
 - **A settings form uses one set of classes.** A card is `section.mk-section`
   (h2), a group is `fieldset.mk-group` with `legend.mk-group-title`, a switch
   is `label.mk-switch`, a radio or checkbox is `label.mk-choice`, and options
-  under a switch are `fieldset.mk-nested` (`mk-depends` greys it while the
-  switch is off). A site does not set the size, weight, height or indent of
+  under a switch are `fieldset.mk-nested` (the switch has
+  `data-mk-depends="<id>"`, so `ui.js` disables it; CSS alone cannot lock
+  inputs). A site does not set the size, weight, height or indent of
   these. See "Settings forms" in the README.

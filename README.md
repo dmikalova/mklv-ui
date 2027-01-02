@@ -922,12 +922,17 @@ Type scale of a settings card:
   <fieldset class="mk-group">
     <legend class="mk-group-title">Archivist</legend>
     <label class="mk-switch">
-      <input type="checkbox" role="switch" name="archivist" checked />
+      <input type="checkbox" role="switch" name="archivist" checked data-mk-depends="archivist-opts" />
       <span>Enable Archivist</span>
     </label>
-    <!-- mk-depends greys the block while the switch is off. For inputs that
-         cannot be used, add disabled to the fieldset, or hidden. -->
-    <fieldset class="mk-nested mk-depends">
+    <span class="mk-list-note">Reads your decks and keeps them up to date.</span>
+    <!-- CSS cannot lock the options. data-mk-depends on the switch makes
+         ui.js set disabled on this fieldset while the switch is off, so the
+         keyboard and screen readers cannot use them. A server render of an
+         off switch gives the fieldset disabled itself. A disabled fieldset
+         greys by itself. mk-depends greys it with no disabled, and works
+         with a note between the switch and the fieldset. -->
+    <fieldset id="archivist-opts" class="mk-nested mk-depends">
       <legend class="mk-group-title">When a deck is rescanned</legend>
       <label class="mk-choice"><input type="radio" name="rescan" value="keep" checked /><span>Keep my edits</span></label>
       <label class="mk-choice"><input type="radio" name="rescan" value="replace" /><span>Replace them</span></label>

@@ -725,19 +725,33 @@ span.mk-chip:hover {
   font-weight: 400;
   line-height: 1.35;
   cursor: pointer;
+  /* The row is as wide as its content, so a click beside it does nothing. */
+  width: fit-content;
+  max-width: 100%;
 }
 
 .mk-choice input {
   flex: none;
 }
 
+/* A disabled row dims once: the label dims, and its input does not dim
+   again. Inside a disabled mk-nested only the fieldset dims. */
 .mk-switch:has(input:disabled),
 .mk-choice:has(input:disabled) {
-  opacity: 0.55;
+  opacity: 0.5;
   cursor: default;
 }
 
-.mk-choice:has(input:focus-visible) input {
+.mk-switch input:disabled,
+.mk-choice input:disabled {
+  opacity: 1;
+}
+
+.mk-nested:disabled :is(.mk-switch, .mk-choice):has(input:disabled) {
+  opacity: 1;
+}
+
+.mk-choice input:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
@@ -786,10 +800,12 @@ span.mk-chip:hover {
   margin-inline-start: 1.5rem;
 }
 
-/* Options that depend on a switch: one more indent, with a guide line. Use
-   hidden to remove it, or disabled on a fieldset to grey it. With class
-   mk-depends right after a switch, it greys by itself while the switch is
-   off. Only a disabled fieldset or inert makes the inputs unusable. */
+/* Options that depend on a switch: one more indent, with a guide line. CSS
+   cannot lock inputs. While the switch is off, the fieldset needs disabled
+   (or inert, or hidden): a disabled fieldset greys by itself. Put
+   data-mk-depends="<fieldset id>" on the switch input and ui.js sets
+   disabled. mk-depends only greys a fieldset after the switch (after a note
+   too), for a page that sets disabled in another way. */
 .mk-nested {
   min-width: 0;
   margin-inline-start: 0.75rem;
@@ -805,12 +821,8 @@ span.mk-chip:hover {
 
 .mk-nested:disabled,
 .mk-nested[aria-disabled="true"],
-.mk-switch:has(input:not(:checked)) + .mk-nested.mk-depends {
-  opacity: 0.55;
-}
-
-.mk-switch:has(input:not(:checked)) + .mk-nested.mk-depends {
-  pointer-events: none;
+.mk-switch:has(input:not(:checked)) ~ .mk-nested.mk-depends {
+  opacity: 0.5;
 }
 
 @media (forced-colors: active) {
@@ -826,13 +838,15 @@ span.mk-chip:hover {
   }
 
   .mk-switch input:checked,
-  .mk-choice input:checked {
+  .mk-choice input:checked,
+  .mk-choice input:indeterminate {
     border-color: Highlight;
     background: Highlight;
   }
 
   .mk-switch input:checked::after,
-  .mk-choice input:checked::before {
+  .mk-choice input:checked::before,
+  .mk-choice input:indeterminate::before {
     background: HighlightText;
   }
 

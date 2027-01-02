@@ -197,7 +197,10 @@ func TestControls(t *testing.T) {
 		`.mk-group-title {`,
 		`.mk-group > :not(legend) {`,
 		`.mk-nested {`,
-		`.mk-switch:has(input:not(:checked)) + .mk-nested.mk-depends {`,
+		`.mk-switch:has(input:not(:checked)) ~ .mk-nested.mk-depends {`,
+		`.mk-nested:disabled :is(.mk-switch, .mk-choice):has(input:disabled) {`,
+		`.mk-choice input:indeterminate {`,
+		`width: fit-content;`,
 		`inset-inline-start: calc(100% - 1.2rem);`,
 		`.mk-choice input:focus-visible {`,
 		`.mk-close.mk-corner {`,
@@ -205,6 +208,63 @@ func TestControls(t *testing.T) {
 	} {
 		if !strings.Contains(css, want) {
 			t.Errorf("ui.css has no %s", want)
+		}
+	}
+}
+
+// TestSettingsForm pins the effective rules of the settings form: the
+// dependent block matches after a note, a disabled row dims once, the forced
+// colors rules are not beaten by a more specific rule, and ui.js locks the
+// dependent fieldset.
+func TestSettingsForm(t *testing.T) {
+	css := read(t, assets.UICSS)
+
+	for _, bad := range []string{
+		`.mk-switch:has(input:not(:checked)) + .mk-nested`,
+		`.mk-choice:has(input:focus-visible) input`,
+	} {
+		if strings.Contains(css, bad) {
+			t.Errorf("ui.css still has %s", bad)
+		}
+	}
+
+	// The focus rule of a choice and its forced colors rule have the same
+	// selector, and the forced colors rule comes later, so it wins.
+	normal := strings.Index(css, ".mk-choice input:focus-visible {")
+	forced := strings.Index(
+		css,
+		"  .mk-choice input:focus-visible {\n    outline: 2px solid Highlight;",
+	)
+
+	if normal < 0 || forced < 0 || forced < normal {
+		t.Errorf("the forced colors focus rule must follow the normal one: %d, %d", normal, forced)
+	}
+
+	// A disabled input does not dim again inside its dimmed row.
+	if !strings.Contains(
+		css,
+		".mk-switch input:disabled,\n.mk-choice input:disabled {\n  opacity: 1;\n}",
+	) {
+		t.Error("a disabled switch or choice input must keep opacity 1")
+	}
+
+	// The indeterminate mark is visible in forced colors.
+	if !strings.Contains(
+		css,
+		".mk-choice input:indeterminate::before {\n    background: HighlightText;",
+	) {
+		t.Error("forced colors: the indeterminate mark has no HighlightText")
+	}
+
+	js := read(t, assets.UI)
+
+	for _, want := range []string{
+		`input[data-mk-depends]`,
+		`t.disabled = !sw.checked`,
+		`t.inert = !sw.checked`,
+	} {
+		if !strings.Contains(js, want) {
+			t.Errorf("ui.js has no %s", want)
 		}
 	}
 }
