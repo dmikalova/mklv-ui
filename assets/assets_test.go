@@ -62,6 +62,23 @@ func TestFeedback(t *testing.T) {
 	}
 }
 
+// TestAutosave pins the parts of the autosave script that the sites rely on.
+func TestAutosave(t *testing.T) {
+	js := read(t, assets.Autosave)
+	for _, want := range []string{
+		`globalThis.mklvAutosave`,
+		`"mk-autosave:"`,
+		`r.status === 401`,
+		`"signin"`,
+		`[data-signin]`,
+		`keepalive`,
+	} {
+		if !strings.Contains(js, want) {
+			t.Errorf("autosave.js has no %s", want)
+		}
+	}
+}
+
 // TestPeek pins the parts of the peek script that the peek package and the
 // sites rely on.
 func TestPeek(t *testing.T) {

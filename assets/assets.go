@@ -25,6 +25,10 @@ const (
 	// Account fills the account slot from a shared sign-in service
 	// (layout.Account).
 	Account = Prefix + "js/account.js"
+	// Autosave is globalThis.mklvAutosave: the save as the reader types, with
+	// a local draft and a sign-in prompt when the session ended. It loads
+	// with Account.
+	Autosave = Prefix + "js/autosave.js"
 	// AccountCache shows the last known account state before the first
 	// paint. The header has it inline (layout.Account).
 	AccountCache = Prefix + "js/account-cache.js"

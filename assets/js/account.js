@@ -54,6 +54,13 @@
     signOut.disabled = true;
     cache.clear();
     try {
+      for (const k of Object.keys(localStorage)) {
+        if (k.startsWith("mk-autosave:")) localStorage.removeItem(k);
+      }
+    } catch {
+      /* storage is blocked */
+    }
+    try {
       await fetch(signOut.dataset.mkSignout, { method: "POST", credentials: "include" });
     } finally {
       location.reload();
