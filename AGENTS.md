@@ -36,6 +36,9 @@ Run `mage ci:fix && mage ci:check` before you call work done. It must print
 
 ## Rules
 
+- **Use a new browser feature as an enhancement.** A Baseline Newly available
+  feature is allowed if the page still works without it. Do not add a
+  polyfill. Do not use a feature that only one browser engine has.
 - **Commit the generated templ code.** After a change to a `.templ` file, run
   `mage templ`. `ci:check` fails if a `_templ.go` file is not current. Add a
   new directory with `.templ` files to `templDirs` in `magefiles`.

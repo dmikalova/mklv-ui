@@ -75,7 +75,7 @@
       image: user.avatar?.image || "",
       style: user.avatar?.style || "",
       admin: user.admin === true,
-      roles: Array.isArray(user.roles) ? [...user.roles].sort() : [],
+      roles: Array.isArray(user.roles) ? user.roles.toSorted() : [],
       account: data.urls?.account || "",
       email: ids.some((i) => i.email),
       discord: ids.some((i) => i.provider === "discord"),

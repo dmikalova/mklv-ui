@@ -156,8 +156,8 @@
         label: li.querySelector(".mk-facet-label")?.textContent.trim() || "",
       }));
     // A value with data-last, such as "(no artist)", stays at the end.
-    const sorted = [...items]
-      .sort((a, b) => a.last - b.last || byMode[mode](a, b))
+    const sorted = items
+      .toSorted((a, b) => a.last - b.last || byMode[mode](a, b))
       .map((x) => x.li);
     if (sorted.every((li, i) => li === items[i].li)) return;
     let at = 0;
