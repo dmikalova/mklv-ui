@@ -887,11 +887,12 @@ and do not write their own.
 
 - A bare `select` has the same look, with low specificity (`:where()`), so a
   site rule can change it. Use the class `mk-select` for the look that holds.
-- **Do not set `padding` on a select.** The class reserves the room of the
-  arrow (`padding-inline-end`) with a rule that a site `padding` shorthand
-  does not beat. The arrow is a background image from the border box, so it
-  stays. A site rule that sets `background` or `appearance` on a select
-  removes it.
+- **Do not set `padding`, `background` or `appearance` on a select.** The
+  class reserves the room of the arrow (`padding-inline-end`) with a doubled
+  class rule. That holds only against class-level site rules. An ID rule, a
+  rule with more specificity or a later rule with a `background` shorthand
+  still removes the padding or the arrow. When a site adds the class, it
+  deletes its own select padding, background and arrow rules.
 - `mk-select` is `width: auto`. `mk-block` makes it full width.
 - A dialog close button stays `mk-icon-btn mk-close` with `data-mk-close`.
   `mk-corner` is for a panel that is not a dialog. The icon has

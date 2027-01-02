@@ -169,6 +169,11 @@ func TestControls(t *testing.T) {
 		`.mk-select.mk-select:focus-visible {`,
 		`:where(input[type="file"])::file-selector-button {`,
 		`.mk-file {`,
+		`.mk-select.mk-select:dir(rtl) {`,
+		`@media (forced-colors: active) {`,
+		`appearance: auto;`,
+		`env(safe-area-inset-top)`,
+		`-webkit-backdrop-filter: blur(4px);`,
 		`.mk-close.mk-corner {`,
 		`.mk-close.mk-corner:focus-visible {`,
 	} {

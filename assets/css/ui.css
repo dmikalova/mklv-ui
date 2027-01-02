@@ -199,6 +199,23 @@ body {
   cursor: default;
 }
 
+/* Right to left: the arrow and its room are at the left. */
+.mk-select.mk-select:dir(rtl) {
+  background-position:
+    left 1.15rem top 50%,
+    left 0.85rem top 50%;
+}
+
+/* Forced colors (Windows High Contrast) drop the gradients, so the select
+   takes the arrow of the system. */
+@media (forced-colors: active) {
+  :where(select),
+  .mk-select.mk-select {
+    appearance: auto;
+    background-image: none;
+  }
+}
+
 .mk-select.mk-select.mk-block {
   display: block;
   flex: 1 1 auto;
@@ -2468,14 +2485,15 @@ a.mk-day:hover {
    red, as for each close button. */
 .mk-close.mk-corner {
   position: absolute;
-  inset-block-start: 0.5rem;
-  inset-inline-end: 0.5rem;
+  inset-block-start: max(0.5rem, env(safe-area-inset-top));
+  inset-inline-end: max(0.5rem, env(safe-area-inset-right));
   z-index: 1;
   width: 2.5rem;
   height: 2.5rem;
   border-color: color-mix(in srgb, var(--on-surface) 35%, transparent);
   background: color-mix(in srgb, var(--surface) 70%, transparent);
   color: var(--on-surface);
+  -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
 }
 
