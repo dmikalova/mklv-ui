@@ -73,3 +73,8 @@ Run `mage ci:fix && mage ci:check` before you call work done. It must print
 - **The default look is the mklv look.** A config with no themes or no favicon
   gets `theme.DefaultThemes` and `theme/favicon.svg`. A family of sites sets
   its own look in its own library.
+- **A select uses `mk-select`, and a site does not set its padding.** The
+  class reserves the room of the arrow with a doubled-class rule. A site
+  `padding` on a select is a bug. A bare `select` keeps the low-specificity
+  look. A file input and a corner close button (`mk-close mk-corner`) have
+  their look here too. See "The controls" in the README.

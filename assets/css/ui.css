@@ -145,6 +145,125 @@ body {
   color: var(--on-surface);
 }
 
+/* The standard select: class mk-select. A bare select gets the low
+   specificity look above, so a site rule can change it. A select with the
+   class gets the look below. The class is doubled, so a site rule with a
+   "padding" shorthand does not remove the room of the arrow. The arrow is a
+   background image placed from the border box, so it stays visible even if
+   a site does override the padding. The colors are roles, so dark mode and
+   each theme follow. */
+.mk-select.mk-select {
+  appearance: none;
+  box-sizing: border-box;
+  flex: none;
+  width: auto;
+  max-width: 100%;
+  min-height: 2.25rem;
+  padding-block: 0.4rem;
+  padding-inline-start: 0.75rem;
+  padding-inline-end: 2.25rem;
+  border: 1px solid var(--outline);
+  border-radius: var(--mk-radius);
+  background-color: var(--surface-container-high);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--on-surface) 50%),
+    linear-gradient(135deg, var(--on-surface) 50%, transparent 50%);
+  background-position:
+    right 1.15rem top 50%,
+    right 0.85rem top 50%;
+  background-size: 0.3rem 0.3rem;
+  background-repeat: no-repeat;
+  background-origin: border-box;
+  color: var(--on-surface);
+  font: inherit;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.mk-select.mk-select:hover:not(:disabled) {
+  border-color: var(--on-surface-variant);
+}
+
+.mk-select.mk-select:focus-visible {
+  border-color: var(--primary);
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+.mk-select.mk-select:disabled {
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--on-surface-variant) 50%),
+    linear-gradient(135deg, var(--on-surface-variant) 50%, transparent 50%);
+  opacity: 0.55;
+  cursor: default;
+}
+
+.mk-select.mk-select.mk-block {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+}
+
+.mk-select option {
+  background-color: var(--surface-container-high);
+  color: var(--on-surface);
+}
+
+/* The file input. The native file name text stays. The button is like an
+   mk-button. The rules are in :where(), so a site rule wins over them. */
+:where(input[type="file"]) {
+  box-sizing: border-box;
+  max-width: 100%;
+  color: var(--on-surface-variant);
+  font: inherit;
+  cursor: pointer;
+}
+
+:where(input[type="file"])::file-selector-button {
+  box-sizing: border-box;
+  min-height: 2.25rem;
+  margin-inline-end: 0.75rem;
+  padding: 0.45rem 0.9rem;
+  border: 1px solid var(--outline);
+  border-radius: var(--mk-radius);
+  background: var(--surface-container-high);
+  color: var(--on-surface);
+  font: inherit;
+  cursor: pointer;
+}
+
+:where(input[type="file"]:hover:not(:disabled))::file-selector-button {
+  border-color: var(--on-surface-variant);
+  background: var(--surface-container-highest);
+}
+
+:where(input[type="file"]:focus-visible) {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+:where(input[type="file"]:disabled) {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* mk-file: a wrapper that frames a file input, with a hint beside it. */
+.mk-file {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem;
+  border: 1px dashed var(--outline);
+  border-radius: var(--mk-radius);
+  background: var(--surface-container);
+}
+
+.mk-file:focus-within {
+  border-color: var(--primary);
+}
+
 /* A checkbox and a radio are a box in the outline role. A checked one fills
    with the primary role, and its mark is a clip-path shape in on-primary. */
 :where(input[type="checkbox"], input[type="radio"]) {
@@ -2337,6 +2456,31 @@ a.mk-day:hover {
 .mk-close:focus-visible,
 .mk-card-close:hover,
 .mk-card-close:focus-visible {
+  border-color: var(--error);
+  background: var(--error);
+  color: var(--on-error);
+}
+
+/* A close button in the corner of a panel that is not a dialog, such as a
+   camera stage or a photo: class "mk-icon-btn mk-close mk-corner". The panel
+   is position: relative. The backdrop is translucent, so the button shows on
+   a video or a photo. The tap target is 40px. The hover and the focus are
+   red, as for each close button. */
+.mk-close.mk-corner {
+  position: absolute;
+  inset-block-start: 0.5rem;
+  inset-inline-end: 0.5rem;
+  z-index: 1;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-color: color-mix(in srgb, var(--on-surface) 35%, transparent);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  color: var(--on-surface);
+  backdrop-filter: blur(4px);
+}
+
+.mk-close.mk-corner:hover,
+.mk-close.mk-corner:focus-visible {
   border-color: var(--error);
   background: var(--error);
   color: var(--on-error);

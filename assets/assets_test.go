@@ -154,3 +154,26 @@ func TestLockAtStart(t *testing.T) {
 		t.Errorf("ui.js does not sync the lock at the start: no %q", want)
 	}
 }
+
+// TestControls pins the select, the file button and the corner close button
+// that the sites use, and that the embedded files are served.
+func TestControls(t *testing.T) {
+	css := read(t, assets.UICSS)
+
+	for _, want := range []string{
+		`.mk-select.mk-select {`,
+		`.mk-select.mk-select.mk-block {`,
+		`padding-inline-end: 2.25rem;`,
+		`background-origin: border-box;`,
+		`.mk-select.mk-select:disabled {`,
+		`.mk-select.mk-select:focus-visible {`,
+		`:where(input[type="file"])::file-selector-button {`,
+		`.mk-file {`,
+		`.mk-close.mk-corner {`,
+		`.mk-close.mk-corner:focus-visible {`,
+	} {
+		if !strings.Contains(css, want) {
+			t.Errorf("ui.css has no %s", want)
+		}
+	}
+}

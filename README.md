@@ -862,6 +862,41 @@ A click on a theme tile applies the theme at once. The dialog stays open.
 | `mk-stepper`   | A number field between a minus and a plus button. It grows with its value. |
 | `mk-float`     | A field and its `label` after it: the label sits on the top border.        |
 
+### The controls
+
+A select, a file button and a corner close button. Sites use these classes
+and do not write their own.
+
+```html
+<!-- A select: the class, and no padding rule of the site. -->
+<select class="mk-select" name="camera">...</select>
+<select class="mk-select mk-block">...</select> <!-- full width -->
+
+<!-- A file input: the button looks like an mk-button, the file name stays. -->
+<input type="file" name="photo" accept="image/*" />
+<label class="mk-file"><span>Photo</span><input type="file" /></label>
+
+<!-- A close button in the corner of a panel that is not a dialog. The
+     panel is position: relative. Give it a label and your own handler. -->
+<div style="position: relative">
+  <button type="button" class="mk-icon-btn mk-close mk-corner" aria-label="Close">
+    {{ @icons.Close() }}
+  </button>
+</div>
+```
+
+- A bare `select` has the same look, with low specificity (`:where()`), so a
+  site rule can change it. Use the class `mk-select` for the look that holds.
+- **Do not set `padding` on a select.** The class reserves the room of the
+  arrow (`padding-inline-end`) with a rule that a site `padding` shorthand
+  does not beat. The arrow is a background image from the border box, so it
+  stays. A site rule that sets `background` or `appearance` on a select
+  removes it.
+- `mk-select` is `width: auto`. `mk-block` makes it full width.
+- A dialog close button stays `mk-icon-btn mk-close` with `data-mk-close`.
+  `mk-corner` is for a panel that is not a dialog. The icon has
+  `aria-hidden`, so the button needs `aria-label`.
+
 ### The keys
 
 `ui.js` sets the standard keys. They do nothing while the reader types in a
