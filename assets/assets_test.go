@@ -70,6 +70,7 @@ func TestAutosave(t *testing.T) {
 		`"mk-autosave:"`,
 		`r.status === 401`,
 		`"signin"`,
+		`mk-autosave:queue`, `PREFIX + "queue:"`,
 		`[data-signin]`,
 		`keepalive`,
 	} {

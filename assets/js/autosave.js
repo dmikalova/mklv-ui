@@ -21,6 +21,9 @@
 // - The draft is restored once at the start, and only into a field that still
 //   has the text of the server (`saved`), so text typed since is not
 //   overwritten. A draft equal to the saved text is dropped.
+// - globalThis.mklvAutosave.watch keeps the other changes of a page (Datastar
+//   posts) on a 401 and sends them after sign-in; expired() is true after a
+//   401 of the note or of a kept change.
 // - globalThis.mklvAutosave.signInURL() is the sign-in URL that comes back
 //   to this page, or "" when the page has no sign-in.
 (() => {
@@ -106,6 +109,7 @@
         });
         if (r.ok) {
           saved = text;
+          expired = false;
           if (o.read() === saved) store.drop(o.key);
         }
         // A newer save owns the state. A text typed after the post is not
@@ -115,6 +119,7 @@
             const same = o.read() === saved;
             show(same ? "saved" : "", same ? "Saved" : "");
           } else if (r.status === 401) {
+            expired = true;
             show("signin", "Your session ended. The text is kept in this browser. Sign in to save it.");
           } else {
             show("error", (await r.text().catch(() => "")).trim() || "It did not save. Try again.");
@@ -163,5 +168,134 @@
     };
   };
 
-  globalThis.mklvAutosave = Object.assign(create, { signInURL });
+  // watch keeps the changes that a page sends with fetch (for example the
+  // posts of Datastar) when the session has ended.
+  //   mklvAutosave.watch({ key, user, match, onReplay })
+  // - match(url, method) says which requests are changes to keep.
+  // - A matching request that gets 401 is stored (url, method, body and the
+  //   plain headers) under "mk-autosave:queue:" + key, with the reader. The
+  //   answer goes on to the page unchanged, and expired() is true.
+  // - A reader who is back (the page loads, or the tab comes to the front)
+  //   sends the kept requests in order. A 401 stops and keeps the rest; a
+  //   network error stops and keeps the rest; any other answer drops the
+  //   request. When the queue is empty after a send, onReplay() runs (the
+  //   page loads again to show the result).
+  // - A queue of another reader is dropped.
+  let expired = false;
+
+  const watch = (o) => {
+    const qkey = PREFIX + "queue:" + o.key;
+    const user = o.user || "";
+    // A kept change older than this is dropped: the reader may have changed
+    // the same thing elsewhere since.
+    const maxAge = o.maxAge ?? 24 * 60 * 60 * 1000;
+    const load = () => {
+      try {
+        const q = JSON.parse(localStorage.getItem(qkey));
+        return q && q.user === user && Array.isArray(q.items) ? q.items : [];
+      } catch {
+        return [];
+      }
+    };
+    const save = (items) => {
+      try {
+        if (items.length) localStorage.setItem(qkey, JSON.stringify({ user, items }));
+        else localStorage.removeItem(qkey);
+      } catch {
+        /* storage is full or blocked: the change is lost */
+      }
+    };
+    // A queue of another reader goes.
+    try {
+      const other = JSON.parse(localStorage.getItem(qkey));
+      if (other && other.user !== user) localStorage.removeItem(qkey);
+    } catch {
+      store.drop("queue:" + o.key);
+    }
+
+    const send = globalThis.fetch.bind(globalThis);
+    let replaying = false;
+    let n = 0;
+
+    globalThis.fetch = async (input, init) => {
+      // The time of the start orders the kept changes, as the reader made them.
+      const at = Date.now();
+      const order = ++n;
+      const res = await send(input, init);
+      const url = typeof input === "string" ? input : input instanceof URL ? input.href : "";
+      const method = (init?.method || "GET").toUpperCase();
+      if (!url || method === "GET" || !o.match(url, method)) return res;
+      if (res.status !== 401) {
+        if (res.ok) expired = false;
+        return res;
+      }
+      expired = true;
+      const headers = {};
+      for (const [k, v] of Object.entries(init?.headers || {})) {
+        if (typeof v === "string") headers[k] = v;
+      }
+      const body = typeof init?.body === "string" ? init.body : null;
+      const items = [...load(), { url, method, body, headers, at, order }];
+      items.sort((a, b) => a.at - b.at || a.order - b.order);
+      save(items);
+      o.onState?.("signin");
+      return res;
+    };
+
+    // replay takes the queue (so another tab does not send it twice), sends
+    // the changes in order and puts back what it did not send.
+    const replay = async () => {
+      if (replaying) return;
+      let items = load().filter((it) => Date.now() - it.at < maxAge);
+      if (!items.length) {
+        save([]);
+        return;
+      }
+      replaying = true;
+      save([]);
+      let done = false;
+      try {
+        while (items.length) {
+          const it = items[0];
+          let res;
+          try {
+            res = await send(it.url, {
+              method: it.method,
+              body: it.body,
+              headers: it.headers,
+              credentials: "same-origin",
+            });
+          } catch {
+            return;
+          }
+          if (res.status === 401) {
+            expired = true;
+            o.onState?.("signin");
+            return;
+          }
+          expired = false;
+          items = items.slice(1);
+        }
+        done = true;
+      } finally {
+        // What is left, and what the page queued meanwhile, stays in order.
+        const rest = [...items, ...load()];
+        rest.sort((a, b) => a.at - b.at || a.order - b.order);
+        save(rest);
+        replaying = false;
+      }
+      if (done) o.onReplay?.();
+    };
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") replay();
+    });
+    replay();
+  };
+
+  globalThis.mklvAutosave = Object.assign(create, {
+    signInURL,
+    watch,
+    expired: () => expired,
+  });
 })();
