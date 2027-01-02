@@ -898,6 +898,59 @@ and do not write their own.
   `mk-corner` is for a panel that is not a dialog. The icon has
   `aria-hidden`, so the button needs `aria-label`.
 
+#### Settings forms
+
+One set of classes for a card of settings, so a site never formats a switch, a
+radio group or a nested option itself. A switch and a choice (a radio or a
+checkbox in a label) have the same size and weight: 1rem, regular, in a 44px
+row. Only a group title is bold.
+
+Type scale of a settings card:
+
+| Element                      | Size       | Weight |
+| ---------------------------- | ---------- | ------ |
+| `.mk-section > h2`           | 1.25rem    | 600    |
+| `legend.mk-group-title`      | 1rem       | 600    |
+| `.mk-switch`, `.mk-choice`   | 1rem       | 400    |
+| `.mk-list-note` (help text)  | 0.85em     | 400    |
+
+```html
+<section class="mk-section">
+  <h2>Archivist settings</h2>
+
+  <!-- A switch, and the options that depend on it. -->
+  <fieldset class="mk-group">
+    <legend class="mk-group-title">Archivist</legend>
+    <label class="mk-switch">
+      <input type="checkbox" role="switch" name="archivist" checked />
+      <span>Enable Archivist</span>
+    </label>
+    <!-- mk-depends greys the block while the switch is off. For inputs that
+         cannot be used, add disabled to the fieldset, or hidden. -->
+    <fieldset class="mk-nested mk-depends">
+      <legend class="mk-group-title">When a deck is rescanned</legend>
+      <label class="mk-choice"><input type="radio" name="rescan" value="keep" checked /><span>Keep my edits</span></label>
+      <label class="mk-choice"><input type="radio" name="rescan" value="replace" /><span>Replace them</span></label>
+    </fieldset>
+  </fieldset>
+
+  <!-- A group of choices. -->
+  <fieldset class="mk-group">
+    <legend class="mk-group-title">How should empty slots be filled</legend>
+    <label class="mk-choice"><input type="radio" name="fill" value="blank" checked /><span>Leave blank</span></label>
+    <label class="mk-choice"><input type="checkbox" name="warn" /><span>Warn me</span></label>
+  </fieldset>
+</section>
+```
+
+- `mk-switch` and `mk-choice` are on the `label`. Put the text in a `span`.
+  Put help text in a `mk-list-note` after the label.
+- Items of a `mk-group` are indented by `0.75rem`; `mk-nested` in a group by
+  `1.5rem` with a guide line. The indent is `margin-inline-start`, so it
+  mirrors in RTL.
+- Focus is the 2px primary outline. Forced colors use system colors.
+- Do not set font size, weight, min-height or margins on these in a site.
+
 ### The keys
 
 `ui.js` sets the standard keys. They do nothing while the reader types in a

@@ -685,13 +685,13 @@ span.mk-chip:hover {
   content: "";
   position: absolute;
   top: 50%;
-  left: 0.2rem;
+  inset-inline-start: 0.2rem;
   width: 1rem;
   height: 1rem;
   border-radius: 50%;
   background: var(--outline);
   transform: translateY(-50%);
-  transition: left 0.15s;
+  transition: inset-inline-start 0.15s;
 }
 
 .mk-switch input:checked {
@@ -700,13 +700,150 @@ span.mk-chip:hover {
 }
 
 .mk-switch input:checked::after {
-  left: calc(100% - 1.2rem);
+  inset-inline-start: calc(100% - 1.2rem);
   background: var(--on-primary);
 }
 
 .mk-switch input:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
+}
+
+/* The settings form. One text size and weight for a switch and for each
+   choice (a radio or a checkbox in a label): 1rem, regular. Only a group
+   title is bold. Each row is 44px high, the touch target. The type scale of
+   a settings card: mk-section h2 1.25rem/600, mk-group-title 1rem/600
+   (sub-heading), choice and switch 1rem/400, mk-list-note 0.85em. */
+.mk-switch,
+.mk-choice {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  color: var(--on-surface);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.mk-choice input {
+  flex: none;
+}
+
+.mk-switch:has(input:disabled),
+.mk-choice:has(input:disabled) {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.mk-choice:has(input:focus-visible) input {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* A card of settings: an h2 for the card and a fieldset.mk-group for each
+   group in it. */
+.mk-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.mk-section > h2 {
+  margin: 0;
+  color: var(--on-surface);
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+/* A group: the title is not indented, and each item after it is indented by
+   the same inline-start amount, in left-to-right and right-to-left. */
+.mk-group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.mk-group-title {
+  float: none;
+  width: 100%;
+  margin: 0 0 0.25rem;
+  padding: 0;
+  color: var(--on-surface);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.mk-group > :not(legend) {
+  margin-inline-start: 0.75rem;
+}
+
+.mk-group > .mk-nested {
+  margin-inline-start: 1.5rem;
+}
+
+/* Options that depend on a switch: one more indent, with a guide line. Use
+   hidden to remove it, or disabled on a fieldset to grey it. With class
+   mk-depends right after a switch, it greys by itself while the switch is
+   off. Only a disabled fieldset or inert makes the inputs unusable. */
+.mk-nested {
+  min-width: 0;
+  margin-inline-start: 0.75rem;
+  padding: 0;
+  padding-inline-start: 0.9rem;
+  border: 0;
+  border-inline-start: 2px solid var(--outline-variant);
+}
+
+.mk-nested[hidden] {
+  display: none;
+}
+
+.mk-nested:disabled,
+.mk-nested[aria-disabled="true"],
+.mk-switch:has(input:not(:checked)) + .mk-nested.mk-depends {
+  opacity: 0.55;
+}
+
+.mk-switch:has(input:not(:checked)) + .mk-nested.mk-depends {
+  pointer-events: none;
+}
+
+@media (forced-colors: active) {
+  .mk-switch input,
+  .mk-choice input {
+    forced-color-adjust: none;
+    border-color: ButtonText;
+    background: Canvas;
+  }
+
+  .mk-switch input::after {
+    background: ButtonText;
+  }
+
+  .mk-switch input:checked,
+  .mk-choice input:checked {
+    border-color: Highlight;
+    background: Highlight;
+  }
+
+  .mk-switch input:checked::after,
+  .mk-choice input:checked::before {
+    background: HighlightText;
+  }
+
+  .mk-switch input:focus-visible,
+  .mk-choice input:focus-visible {
+    outline: 2px solid Highlight;
+  }
+
+  .mk-nested {
+    border-inline-start-color: CanvasText;
+  }
 }
 
 /* The question of a form with data-mk-confirm, in the place of its
